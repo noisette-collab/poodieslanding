@@ -3,8 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Poodies | Clean Bathrooms Everywhere</title>
-  <meta name="description" content="Poodies – Find and rate clean bathrooms in bars, restaurants and places around the world. Community for travelers." />
+  <title>Poodies | Baños limpios en todo el mundo</title>
+  <meta name="description" content="Poodies es la comunidad de viajeros que valoran y comparten la limpieza de los baños de bares, restaurantes y locales de todo el mundo. Únete a la lista." />
+  <meta name="theme-color" content="#1a2332" />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <!-- Share previews (WhatsApp, Instagram, Facebook, X, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Poodies" />
+  <meta property="og:title" content="Poodies · Baños limpios en todo el mundo" />
+  <meta property="og:description" content="La comunidad de viajeros que valoran y comparten baños limpios en bares, restaurantes y locales. Únete a la lista." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Poodies logo" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Poodies · Baños limpios en todo el mundo" />
+  <meta name="twitter:description" content="La comunidad de viajeros que valoran y comparten baños limpios. Únete a la lista." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
   <style>
     :root {
       --bg: #ffffff;
@@ -92,6 +112,13 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
+    .hero .tagline {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      color: #1a202c;
+    }
     .hero p.sub {
       font-size: 1.2rem;
       color: var(--muted);
@@ -127,6 +154,15 @@
       font-size: 1rem;
     }
     .cta-form button:hover { background: var(--teal-hover); }
+    .cta-form button:disabled { opacity: 0.7; cursor: wait; }
+    .form-msg {
+      min-height: 1.6em;
+      margin-top: 14px;
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+    .form-msg.ok { color: var(--teal-hover); }
+    .form-msg.err { color: #c53030; }
     .features {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -178,11 +214,13 @@
     <div id="content-es">
       <section class="hero">
         <img src="poodies-logo-main.png" alt="Poodies" class="big-logo-img" />
+        <h1 class="tagline">Baños limpios, en todo el mundo</h1>
         <p class="sub">Poodies es la comunidad de viajeros que valoran y comparten la limpieza de los baños de bares, restaurantes y locales de todo el mundo.</p>
         <form class="cta-form" onsubmit="handleSubmit(event, 'es')">
-          <input type="email" placeholder="Tu email" required />
+          <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required />
           <button type="submit">Únete a la lista</button>
         </form>
+        <p class="form-msg" role="status" aria-live="polite"></p>
       </section>
       <section class="features">
         <div class="feature">
@@ -204,11 +242,13 @@
     <div id="content-en" class="hidden">
       <section class="hero">
         <img src="poodies-logo-main.png" alt="Poodies" class="big-logo-img" />
+        <h2 class="tagline">Clean bathrooms, everywhere</h2>
         <p class="sub">Poodies is the community of travelers who rate and share the cleanliness of bathrooms in bars, restaurants and venues worldwide.</p>
         <form class="cta-form" onsubmit="handleSubmit(event, 'en')">
-          <input type="email" placeholder="Your email" required />
+          <input type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required />
           <button type="submit">Join the waitlist</button>
         </form>
+        <p class="form-msg" role="status" aria-live="polite"></p>
       </section>
       <section class="features">
         <div class="feature">
@@ -227,30 +267,105 @@
     </div>
 
     <footer>
-      <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank">Instagram</a></p>
+      <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a></p>
     </footer>
   </div>
 
   <script>
-    function setLang(lang) {
+    // Waitlist signups go to the "waitlist" table in the Poodies Supabase project.
+    // The publishable key can only INSERT into that table (row level security); it cannot read the list.
+    const SUPABASE_URL = 'https://mvxpbhtvnjamnortkbec.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6SsuTuk7nj53XFl_hZdP-A_RYQOr0oB';
+
+    const TEXT = {
+      es: {
+        title: 'Poodies | Baños limpios en todo el mundo',
+        footer: 'Próximamente · Global · ',
+        sending: 'Enviando…',
+        ok: '¡Gracias! Te avisaremos cuando lancemos Poodies.',
+        dup: 'Ya estás en la lista. ¡Te avisaremos!',
+        err: 'Algo ha fallado. Inténtalo de nuevo en un momento.'
+      },
+      en: {
+        title: 'Poodies | Clean bathrooms everywhere',
+        footer: 'Coming soon · Global · ',
+        sending: 'Sending…',
+        ok: "Thanks! We'll let you know when Poodies launches.",
+        dup: "You're already on the list. We'll be in touch!",
+        err: 'Something went wrong. Please try again in a moment.'
+      }
+    };
+
+    function setLang(lang, remember) {
+      if (!TEXT[lang]) lang = 'es';
       document.getElementById('content-es').classList.toggle('hidden', lang !== 'es');
       document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
       document.getElementById('btn-es').classList.toggle('active', lang === 'es');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-      document.getElementById('footer-text').innerHTML = lang === 'es'
-        ? 'Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank">Instagram</a>'
-        : 'Coming soon · Global · <a href="https://instagram.com/poodiesbcn" target="_blank">Instagram</a>';
+      document.getElementById('footer-text').innerHTML = TEXT[lang].footer +
+        '<a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>';
       document.documentElement.lang = lang;
+      document.title = TEXT[lang].title;
+      if (remember !== false) {
+        try { localStorage.setItem('poodies-lang', lang); } catch (e) {}
+      }
     }
 
-    function handleSubmit(e, lang) {
+    // Pick the language: ?lang=en in the URL, then a saved choice, then the browser language.
+    function initialLang() {
+      const fromUrl = new URLSearchParams(location.search).get('lang');
+      if (fromUrl === 'es' || fromUrl === 'en') return fromUrl;
+      try {
+        const saved = localStorage.getItem('poodies-lang');
+        if (saved === 'es' || saved === 'en') return saved;
+      } catch (e) {}
+      const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'es'];
+      // Spanish and the other languages of Spain default to Spanish; everyone else gets English.
+      return langs.some(l => /^(es|ca|gl|eu)\b/i.test(l)) ? 'es' : 'en';
+    }
+    setLang(initialLang(), false);
+
+    async function handleSubmit(e, lang) {
       e.preventDefault();
-      const email = e.target.querySelector('input').value;
-      // Placeholder: replace with your real form endpoint later (e.g. Cloudflare Worker, Formspree, etc.)
-      alert(lang === 'es'
-        ? `¡Gracias! Te avisaremos cuando lancemos Poodies. (${email})`
-        : `Thanks! We'll notify you when we launch Poodies. (${email})`);
-      e.target.reset();
+      const form = e.target;
+      const input = form.querySelector('input');
+      const button = form.querySelector('button');
+      const msg = form.parentElement.querySelector('.form-msg');
+      const t = TEXT[lang];
+      const email = input.value.trim();
+
+      button.disabled = true;
+      msg.className = 'form-msg';
+      msg.textContent = t.sending;
+
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/waitlist', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({ email: email, lang: lang })
+        });
+        if (res.ok) {
+          msg.className = 'form-msg ok';
+          msg.textContent = t.ok;
+          form.reset();
+        } else if (res.status === 409) {
+          msg.className = 'form-msg ok';
+          msg.textContent = t.dup;
+          form.reset();
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        console.error('Waitlist signup failed', err);
+        msg.className = 'form-msg err';
+        msg.textContent = t.err;
+      } finally {
+        button.disabled = false;
+      }
     }
   </script>
 </body>

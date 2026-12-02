@@ -1,0 +1,10 @@
+// Cloudflare Workers Builds config: serves this folder as a static site.
+{
+  "name": "poodieslanding",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public"
+  },
+  // Needed by "npx wrangler preview", the deploy command Workers Builds runs for pull requests.
+  "previews": {}
+}
