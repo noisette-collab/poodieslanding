@@ -516,7 +516,7 @@
         if (!b.ratings_count) return 'score-none';
         return b.avg_score >= 7 ? 'score-good' : b.avg_score >= 5 ? 'score-mid' : 'score-bad';
       }
-      function scoreText(b) { return b.ratings_count ? T().num(Number(b.avg_score).toFixed(1)) : '–'; }
+      function scoreText(b) { return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
       function pinIcon(b) {
         return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
           html: '<div class="score-pin ' + scoreClass(b) + '">' + scoreText(b) + '</div>' });
