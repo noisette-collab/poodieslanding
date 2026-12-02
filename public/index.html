@@ -636,7 +636,7 @@
         renderMarkers();
         renderList();
         if (!bathrooms.length) { setStatus('empty'); return; }
-        if (!me) map.fitBounds(L.latLngBounds(bathrooms.map(b => [b.lat, b.lng])).pad(0.2), { maxZoom: 15 });
+        // Without the visitor's location, stay on Barcelona, where most bathrooms are; zoom out to see the rest.
       }
 
       // Location is only requested when the visitor presses the button, never on page load.
