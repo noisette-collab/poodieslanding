@@ -10,13 +10,14 @@ only insert rows; reading the list requires the Supabase dashboard
 
 Export the list: Supabase dashboard → Table Editor → `waitlist` → Export to CSV.
 
-## Going live (GitHub Pages)
-1. Repo **Settings → Pages**.
-2. Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. Save.
-3. After a minute the site is at https://noisette-collab.github.io/poodieslanding/
+## Deploying (Cloudflare Workers)
+The repo is connected to Cloudflare Workers Builds. Every push to `main` deploys
+the `public/` folder as a static site, configured in `wrangler.jsonc`.
+Test locally with `npx wrangler dev`.
 
-If you later use a custom domain, update the `canonical`, `og:url`, `og:image`
-and `twitter:image` URLs in `index.html` to match.
+Put every file the site serves in `public/`. The share image is referenced by its
+raw GitHub URL so link previews work on any domain; if you add a custom domain you
+can point `og:image` and `twitter:image` at it instead.
 
 ## Language
 The page picks Spanish for Spanish/Catalan/Galician/Basque browsers and English
