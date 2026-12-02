@@ -25,6 +25,7 @@
   <meta name="twitter:title" content="Poodies · Baños limpios en todo el mundo" />
   <meta name="twitter:description" content="La comunidad de viajeros que valoran y comparten baños limpios. Únete a la lista." />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
+  <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
   <style>
     :root {
       --bg: #ffffff;
@@ -187,6 +188,55 @@
     }
     footer a { color: var(--teal); text-decoration: none; }
     .hidden { display: none; }
+    /* Map of rated bathrooms */
+    .map-section { padding: 10px 0 70px; }
+    .map-section h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); color: #1a202c; text-align: center; margin-bottom: 8px; }
+    .map-section .map-sub { color: var(--muted); text-align: center; max-width: 620px; margin: 0 auto 20px; }
+    .map-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .locate-btn {
+      background: var(--teal); color: #fff; border: none; padding: 11px 18px; border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    .locate-btn:hover { background: var(--teal-hover); }
+    .locate-btn:disabled { opacity: 0.7; cursor: wait; }
+    .map-status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; }
+    .map-status.err { color: #c53030; }
+    #bath-map {
+      height: min(60vh, 460px); min-height: 320px; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(89, 173, 176, 0.08); z-index: 0;
+    }
+    .score-pin {
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 0.85rem; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .score-good { background: var(--teal); }
+    .score-mid { background: #d69e2e; }
+    .score-bad { background: #c53030; }
+    .score-none { background: #a0aec0; }
+    .me-pin { width: 18px; height: 18px; border-radius: 50%; background: #3b82f6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(59,130,246,0.25); }
+    .bath-popup h4 { font-size: 1rem; margin-bottom: 2px; color: #1a202c; }
+    .bath-popup .addr { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .bath-popup .avg { font-weight: 700; margin-bottom: 8px; }
+    .bath-popup .rate-label { font-size: 0.85rem; margin-bottom: 4px; }
+    .rate-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; }
+    .rate-grid button {
+      border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 5px 0;
+      cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--text);
+    }
+    .rate-grid button:hover { background: var(--lavender); }
+    .rate-grid button:disabled { opacity: 0.6; cursor: wait; }
+    .rate-msg { font-size: 0.85rem; font-weight: 600; color: var(--teal-hover); }
+    .rate-msg.err { color: #c53030; }
+    .bath-list { list-style: none; margin-top: 16px; display: grid; gap: 8px; }
+    .bath-list li {
+      display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border); cursor: pointer;
+    }
+    .bath-list li:hover { border-color: var(--lavender); }
+    .bath-list .score-pin { width: 34px; height: 34px; flex: none; border-width: 2px; box-shadow: none; }
+    .bath-list .info { flex: 1; min-width: 0; }
+    .bath-list .name { font-weight: 700; color: #1a202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bath-list .meta { color: var(--muted); font-size: 0.85rem; }
     @media (max-width: 600px) {
       .cta-form { flex-direction: column; }
       .cta-form button { width: 100%; }
@@ -266,6 +316,18 @@
       </section>
     </div>
 
+    <!-- Map of rated bathrooms (shared by both languages) -->
+    <section class="map-section" id="mapa" aria-labelledby="map-title">
+      <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
+      <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
+      <div class="map-toolbar">
+        <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
+        <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="bath-map" role="region" aria-label="Mapa"></div>
+      <ul class="bath-list" id="bath-list"></ul>
+    </section>
+
     <footer>
       <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a></p>
     </footer>
@@ -296,6 +358,8 @@
       }
     };
 
+    let currentLang = 'es';
+
     function setLang(lang, remember) {
       if (!TEXT[lang]) lang = 'es';
       document.getElementById('content-es').classList.toggle('hidden', lang !== 'es');
@@ -305,6 +369,8 @@
       document.getElementById('footer-text').innerHTML = TEXT[lang].footer +
         '<a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>';
       document.documentElement.lang = lang;
+      currentLang = lang;
+      if (window.onLangChange) window.onLangChange(lang);
       document.title = TEXT[lang].title;
       if (remember !== false) {
         try { localStorage.setItem('poodies-lang', lang); } catch (e) {}
@@ -367,6 +433,249 @@
         button.disabled = false;
       }
     }
+  </script>
+  <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+  <script>
+    // Bathroom map. Bathrooms and their average score come from the "bathrooms_map" view in Supabase.
+    // Visitors can send a 0-10 rating; it is saved as "pending" and only counts once the team approves it.
+    (function () {
+      const MAP_TEXT = {
+        es: {
+          mapTitle: 'Baños cerca de ti',
+          mapSub: 'Mira la nota media de los baños que vamos publicando y valora los que conozcas.',
+          locate: '📍 Usar mi ubicación',
+          locating: 'Buscando tu ubicación…',
+          located: 'Te mostramos los baños más cercanos.',
+          denied: 'No hemos podido acceder a tu ubicación. Puedes moverte por el mapa igualmente.',
+          unsupported: 'Tu navegador no permite la geolocalización.',
+          loadErr: 'No hemos podido cargar los baños. Inténtalo más tarde.',
+          empty: 'Aún no hay baños publicados. ¡Muy pronto!',
+          ratings: n => n === 1 ? '1 valoración' : n + ' valoraciones',
+          noRatings: 'Sin valoraciones todavía',
+          rateLabel: '¿Qué nota le das? (0 = horrible, 10 = impecable)',
+          sending: 'Enviando…',
+          thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
+          already: 'Ya has valorado este baño. ¡Gracias!',
+          rateErr: 'No se ha podido enviar. Inténtalo de nuevo.',
+          away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
+          num: x => String(x).replace('.', ','),
+          you: 'Estás aquí',
+          mapLabel: 'Mapa de baños'
+        },
+        en: {
+          mapTitle: 'Bathrooms near you',
+          mapSub: 'See the average score of the bathrooms we publish, and rate the ones you know.',
+          locate: '📍 Use my location',
+          locating: 'Finding your location…',
+          located: 'Showing the bathrooms closest to you.',
+          denied: "We couldn't access your location. You can still explore the map.",
+          unsupported: "Your browser doesn't support geolocation.",
+          loadErr: "We couldn't load the bathrooms. Please try again later.",
+          empty: 'No bathrooms published yet. Coming very soon!',
+          ratings: n => n === 1 ? '1 rating' : n + ' ratings',
+          noRatings: 'No ratings yet',
+          rateLabel: 'What score would you give it? (0 = awful, 10 = spotless)',
+          sending: 'Sending…',
+          thanks: "Thanks! We'll review your rating before publishing it.",
+          already: "You've already rated this bathroom. Thanks!",
+          rateErr: "Couldn't send it. Please try again.",
+          away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
+          num: x => String(x),
+          you: 'You are here',
+          mapLabel: 'Bathroom map'
+        }
+      };
+      const T = () => MAP_TEXT[currentLang] || MAP_TEXT.es;
+      const BARCELONA = [41.3874, 2.1686];
+
+      const statusEl = document.getElementById('map-status');
+      const listEl = document.getElementById('bath-list');
+      const locateBtn = document.getElementById('locate-btn');
+      const mapEl = document.getElementById('bath-map');
+
+      const map = L.map(mapEl, { scrollWheelZoom: false }).setView(BARCELONA, 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(map);
+      // Let the page scroll normally; zoom with the wheel only after clicking the map.
+      map.on('click', () => map.scrollWheelZoom.enable());
+      map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+      let bathrooms = [];
+      let markers = {};
+      let me = null, meMarker = null, statusKey = null;
+
+      function setStatus(key, isErr) {
+        statusKey = key;
+        statusEl.className = 'map-status' + (isErr ? ' err' : '');
+        statusEl.textContent = key ? T()[key] : '';
+      }
+
+      function scoreClass(b) {
+        if (!b.ratings_count) return 'score-none';
+        return b.avg_score >= 7 ? 'score-good' : b.avg_score >= 5 ? 'score-mid' : 'score-bad';
+      }
+      function scoreText(b) { return b.ratings_count ? T().num(Number(b.avg_score).toFixed(1)) : '–'; }
+      function pinIcon(b) {
+        return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
+          html: '<div class="score-pin ' + scoreClass(b) + '">' + scoreText(b) + '</div>' });
+      }
+      function el(tag, cls, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+      function distanceKm(a, b) {
+        const R = 6371, rad = x => x * Math.PI / 180;
+        const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(h));
+      }
+      function rated(id) { try { return localStorage.getItem('poodies-rated-' + id) === '1'; } catch (e) { return false; } }
+      function markRated(id) { try { localStorage.setItem('poodies-rated-' + id, '1'); } catch (e) {} }
+
+      function popupContent(b) {
+        const t = T();
+        const box = el('div', 'bath-popup');
+        box.appendChild(el('h4', null, b.name));
+        const addr = [b.address, b.city].filter(Boolean).join(', ');
+        if (addr) box.appendChild(el('div', 'addr', addr));
+        box.appendChild(el('div', 'avg', b.ratings_count
+          ? '⭐ ' + scoreText(b) + '/10 · ' + t.ratings(b.ratings_count) : t.noRatings));
+        const msg = el('div', 'rate-msg');
+        if (rated(b.id)) {
+          msg.textContent = t.already;
+        } else {
+          const label = el('div', 'rate-label', t.rateLabel);
+          box.appendChild(label);
+          const grid = el('div', 'rate-grid');
+          for (let n = 0; n <= 10; n++) {
+            const btn = el('button', null, String(n));
+            btn.type = 'button';
+            btn.addEventListener('click', () => sendRating(b, n, grid, msg, label));
+            grid.appendChild(btn);
+          }
+          box.appendChild(grid);
+        }
+        box.appendChild(msg);
+        return box;
+      }
+
+      async function sendRating(b, score, grid, msg, label) {
+        const t = T();
+        grid.querySelectorAll('button').forEach(x => x.disabled = true);
+        msg.className = 'rate-msg';
+        msg.textContent = t.sending;
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/ratings', {
+            method: 'POST',
+            headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ bathroom_id: b.id, score: score })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          markRated(b.id);
+          grid.remove();
+          label.remove();
+          msg.textContent = t.thanks;
+        } catch (err) {
+          console.error('Rating failed', err);
+          msg.className = 'rate-msg err';
+          msg.textContent = t.rateErr;
+          grid.querySelectorAll('button').forEach(x => x.disabled = false);
+        }
+      }
+
+      function renderList() {
+        const t = T();
+        listEl.innerHTML = '';
+        if (!bathrooms.length) return;
+        let items = bathrooms.slice();
+        if (me) items.sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
+        else items.sort((a, b) => (b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1));
+        items.slice(0, 5).forEach(b => {
+          const li = el('li');
+          li.tabIndex = 0;
+          li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
+          const info = el('div', 'info');
+          info.appendChild(el('div', 'name', b.name));
+          const meta = [];
+          if (me) meta.push(t.away(distanceKm(me, b)));
+          if (b.city) meta.push(b.city);
+          meta.push(b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings);
+          info.appendChild(el('div', 'meta', meta.join(' · ')));
+          li.appendChild(info);
+          const open = () => { map.setView([b.lat, b.lng], Math.max(map.getZoom(), 16)); markers[b.id].openPopup(); mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+          li.addEventListener('click', open);
+          li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+          listEl.appendChild(li);
+        });
+      }
+
+      function renderMarkers() {
+        Object.values(markers).forEach(m => m.remove());
+        markers = {};
+        bathrooms.forEach(b => {
+          markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name })
+            .bindPopup(() => popupContent(b), { minWidth: 230 })
+            .addTo(map);
+        });
+      }
+
+      async function loadBathrooms() {
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/bathrooms_map?select=*', { headers: { 'apikey': SUPABASE_KEY } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          bathrooms = await res.json();
+        } catch (err) {
+          console.error('Loading bathrooms failed', err);
+          setStatus('loadErr', true);
+          return;
+        }
+        renderMarkers();
+        renderList();
+        if (!bathrooms.length) { setStatus('empty'); return; }
+        if (!me) map.fitBounds(L.latLngBounds(bathrooms.map(b => [b.lat, b.lng])).pad(0.2), { maxZoom: 15 });
+      }
+
+      // Location is only requested when the visitor presses the button, never on page load.
+      locateBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) { setStatus('unsupported', true); return; }
+        locateBtn.disabled = true;
+        setStatus('locating');
+        navigator.geolocation.getCurrentPosition(pos => {
+          locateBtn.disabled = false;
+          me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (meMarker) meMarker.remove();
+          meMarker = L.marker([me.lat, me.lng], {
+            icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-pin"></div>' }),
+            zIndexOffset: 1000, title: T().you
+          }).bindPopup(() => T().you).addTo(map);
+          const near = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b)).slice(0, 3);
+          const pts = [[me.lat, me.lng]].concat(near.filter(b => distanceKm(me, b) < 15).map(b => [b.lat, b.lng]));
+          if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 16 });
+          else map.setView([me.lat, me.lng], 15);
+          setStatus(bathrooms.length ? 'located' : 'empty');
+          renderList();
+        }, () => {
+          locateBtn.disabled = false;
+          setStatus('denied', true);
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+      });
+
+      window.onLangChange = function () {
+        const t = T();
+        document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
+        mapEl.setAttribute('aria-label', t.mapLabel);
+        if (statusKey) setStatus(statusKey, statusEl.classList.contains('err'));
+        map.closePopup();
+        renderMarkers();
+        renderList();
+      };
+      window.onLangChange(currentLang);
+      loadBathrooms();
+    })();
   </script>
 </body>
 </html>
