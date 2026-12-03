@@ -1114,7 +1114,7 @@
           addTitle: 'Añade un lugar',
           addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
           addSearch: 'Busca un lugar',
-          addPrompt: 'Escribe el nombre del lugar para añadirlo',
+          addPrompt: 'Escribe el nombre del lugar',
           clear: 'Borrar',
           onPoodies: 'En Poodies',
           toAdd: 'Añadir a Poodies',
@@ -1180,7 +1180,7 @@
           addTitle: 'Add a place',
           addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
           addSearch: 'Search for a place',
-          addPrompt: 'Type the name of the place to add it',
+          addPrompt: 'Type the name of the place',
           clear: 'Clear',
           onPoodies: 'On Poodies',
           toAdd: 'Add to Poodies',
@@ -1868,13 +1868,12 @@
           if (adding) closeAdd();
           setStatus(null);
           searchInput.value = ''; hideDrop(); updateClear();
-          searchHint.textContent = T().addPrompt;
-          searchHint.classList.remove('hidden');
+          searchInput.placeholder = T().addPrompt;
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
           searchInput.focus({ preventScroll: true });
         } else if (location.hash === '#valorar') {
           if (adding) closeAdd();
-          searchHint.classList.add('hidden');
+          searchInput.placeholder = T().addSearch;
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
           setStatus('pickToRate');
         }
@@ -1900,10 +1899,9 @@
         const t = T();
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
-        searchInput.placeholder = t.addSearch;
+        searchInput.placeholder = location.hash === '#anadir' ? t.addPrompt : t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
         clearBtn.setAttribute('aria-label', t.clear);
-        if (!searchHint.classList.contains('hidden')) searchHint.textContent = t.addPrompt;
         if (statusKey) setStatus(statusKey, statusEl.classList.contains('err'));
         map.closePopup();
         renderMarkers();
