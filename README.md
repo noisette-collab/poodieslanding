@@ -1,6 +1,6 @@
 # Poodies landing page
 
-Single-page waitlist site for Poodies (ES/EN). Plain HTML, no build step.
+Single-page site for Poodies (ES/EN). Plain HTML, no build step.
 
 ## Waitlist
 Signups are saved to the `waitlist` table in the **poodies** Supabase project
