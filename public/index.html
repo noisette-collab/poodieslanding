@@ -187,7 +187,8 @@
       margin: -40px 0 80px;
     }
     .good-guest h3 { margin-bottom: 6px; font-size: 1.1rem; color: #1a202c; }
-    .good-guest p { color: var(--text); font-size: 0.98rem; }
+    .good-guest p, .good-guest li { color: var(--text); font-size: 0.98rem; }
+    .good-guest ul { margin: 10px 0 0 20px; display: grid; gap: 6px; }
     footer {
       text-align: center;
       padding: 40px 0;
@@ -197,8 +198,12 @@
     }
     footer a { color: var(--teal); text-decoration: none; }
     .hidden { display: none; }
+    .hero.hero-intro { padding-bottom: 10px; }
+    .hero.hero-intro p.sub { margin-bottom: 0; }
+    .signup { text-align: center; padding: 10px 0 20px; }
+    .signup .cta-form { margin-top: 4px; }
     /* Map of rated bathrooms */
-    .map-section { padding: 10px 0 70px; }
+    .map-section { padding: 20px 0 40px; }
     .map-section h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); color: #1a202c; text-align: center; margin-bottom: 8px; }
     .map-section .map-sub { color: var(--muted); text-align: center; max-width: 620px; margin: 0 auto 20px; }
     .map-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-bottom: 14px; }
@@ -227,7 +232,7 @@
     .bath-popup .addr { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
     .bath-popup .avg { font-weight: 700; margin-bottom: 8px; }
     .bath-popup .rate-label { font-size: 0.85rem; margin-bottom: 4px; }
-    .rate-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; }
+    .rate-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
     .rate-grid button {
       border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 5px 0;
       cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--text);
@@ -269,12 +274,37 @@
 
   <div class="container">
 
-    <!-- Spanish -->
-    <div id="content-es">
-      <section class="hero">
+    <!-- Intro (per language) -->
+    <div class="lang lang-es">
+      <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios, en todo el mundo</h1>
         <p class="sub">Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo.</p>
+      </section>
+    </div>
+    <div class="lang lang-en hidden">
+      <section class="hero hero-intro">
+        <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
+        <h2 class="tagline">Clean bathrooms, everywhere</h2>
+        <p class="sub">Poodies is the community that rates and shares the cleanliness of bathrooms in bars, restaurants and venues worldwide.</p>
+      </section>
+    </div>
+
+    <!-- Map of rated bathrooms (shared by both languages) -->
+    <section class="map-section" id="mapa" aria-labelledby="map-title">
+      <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
+      <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
+      <div class="map-toolbar">
+        <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
+        <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="bath-map" role="region" aria-label="Mapa"></div>
+      <ul class="bath-list" id="bath-list"></ul>
+    </section>
+
+    <!-- Waitlist, features and tips (per language) -->
+    <div class="lang lang-es">
+      <section class="signup">
         <form class="cta-form" onsubmit="handleSubmit(event, 'es')">
           <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required />
           <button type="submit">Únete a la lista</button>
@@ -296,17 +326,16 @@
         </div>
       </section>
       <aside class="good-guest">
-        <h3>Sé un buen cliente</h3>
-        <p>Si usas el baño de un bar o restaurante, desde Poodies te recomendamos consumir algo allí. Así los locales también salen ganando y sus baños siguen abiertos para todos.</p>
+        <h3>Poodies depende de todos</h3>
+        <p>Los baños limpios no salen solos: también dependen de nosotros, los que los usamos.</p>
+        <ul>
+          <li><strong>Déjalo limpio.</strong> Deja el baño como te gustaría encontrarlo: tira de la cadena, usa la papelera y no dejes el suelo mojado.</li>
+          <li><strong>Sé un buen cliente.</strong> Si usas el baño de un bar o restaurante, te recomendamos consumir algo allí. Así los locales también salen ganando y sus baños siguen abiertos para todos.</li>
+        </ul>
       </aside>
     </div>
-
-    <!-- English -->
-    <div id="content-en" class="hidden">
-      <section class="hero">
-        <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
-        <h2 class="tagline">Clean bathrooms, everywhere</h2>
-        <p class="sub">Poodies is the community that rates and shares the cleanliness of bathrooms in bars, restaurants and venues worldwide.</p>
+    <div class="lang lang-en hidden">
+      <section class="signup">
         <form class="cta-form" onsubmit="handleSubmit(event, 'en')">
           <input type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required />
           <button type="submit">Join the waitlist</button>
@@ -328,22 +357,14 @@
         </div>
       </section>
       <aside class="good-guest">
-        <h3>Be a good guest</h3>
-        <p>If you use the bathroom at a bar or restaurant, we at Poodies recommend buying something there. That way venues win too, and their bathrooms stay open to everyone.</p>
+        <h3>Poodies depends on all of us</h3>
+        <p>Clean bathrooms don't happen by themselves: they also depend on us, the people who use them.</p>
+        <ul>
+          <li><strong>Leave it clean.</strong> Leave the bathroom the way you'd like to find it: flush, use the bin and don't leave the floor wet.</li>
+          <li><strong>Be a good guest.</strong> If you use the bathroom at a bar or restaurant, we recommend buying something there. That way venues win too, and their bathrooms stay open to everyone.</li>
+        </ul>
       </aside>
     </div>
-
-    <!-- Map of rated bathrooms (shared by both languages) -->
-    <section class="map-section" id="mapa" aria-labelledby="map-title">
-      <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
-      <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
-      <div class="map-toolbar">
-        <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
-        <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
-      </div>
-      <div id="bath-map" role="region" aria-label="Mapa"></div>
-      <ul class="bath-list" id="bath-list"></ul>
-    </section>
 
     <footer>
       <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a></p>
@@ -379,8 +400,7 @@
 
     function setLang(lang, remember) {
       if (!TEXT[lang]) lang = 'es';
-      document.getElementById('content-es').classList.toggle('hidden', lang !== 'es');
-      document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
+      document.querySelectorAll('.lang').forEach(el => el.classList.toggle('hidden', !el.classList.contains('lang-' + lang)));
       document.getElementById('btn-es').classList.toggle('active', lang === 'es');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
       document.getElementById('footer-text').innerHTML = TEXT[lang].footer +
@@ -454,7 +474,7 @@
   <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
   <script>
     // Bathroom map. Bathrooms and their average score come from the "bathrooms_map" view in Supabase.
-    // Visitors can send a 0-10 rating; it is saved as "pending" and only counts once the team approves it.
+    // Visitors can send a 1-5 rating; it is saved as "pending" and only counts once the team approves it.
     (function () {
       const MAP_TEXT = {
         es: {
@@ -469,7 +489,7 @@
           empty: 'Aún no hay baños publicados. ¡Muy pronto!',
           ratings: n => n === 1 ? '1 valoración' : n + ' valoraciones',
           noRatings: 'Sin valoraciones todavía',
-          rateLabel: '¿Qué nota le das? (0 = horrible, 10 = impecable)',
+          rateLabel: '¿Qué nota le das? (1 = horrible, 5 = impecable)',
           sending: 'Enviando…',
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
           already: 'Ya has valorado este baño. ¡Gracias!',
@@ -491,7 +511,7 @@
           empty: 'No bathrooms published yet. Coming very soon!',
           ratings: n => n === 1 ? '1 rating' : n + ' ratings',
           noRatings: 'No ratings yet',
-          rateLabel: 'What score would you give it? (0 = awful, 10 = spotless)',
+          rateLabel: 'What score would you give it? (1 = awful, 5 = spotless)',
           sending: 'Sending…',
           thanks: "Thanks! We'll review your rating before publishing it.",
           already: "You've already rated this bathroom. Thanks!",
@@ -531,7 +551,7 @@
 
       function scoreClass(b) {
         if (!b.ratings_count) return 'score-none';
-        return b.avg_score >= 7 ? 'score-good' : b.avg_score >= 5 ? 'score-mid' : 'score-bad';
+        return b.avg_score >= 3.5 ? 'score-good' : b.avg_score >= 2.5 ? 'score-mid' : 'score-bad';
       }
       function scoreText(b) { return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
       function pinIcon(b) {
@@ -560,7 +580,7 @@
         const addr = [b.address, b.city].filter(Boolean).join(', ');
         if (addr) box.appendChild(el('div', 'addr', addr));
         box.appendChild(el('div', 'avg', b.ratings_count
-          ? '⭐ ' + scoreText(b) + '/10 · ' + t.ratings(b.ratings_count) : t.noRatings));
+          ? '⭐ ' + scoreText(b) + '/5 · ' + t.ratings(b.ratings_count) : t.noRatings));
         const msg = el('div', 'rate-msg');
         if (rated(b.id)) {
           msg.textContent = t.already;
@@ -568,8 +588,8 @@
           const label = el('div', 'rate-label', t.rateLabel);
           box.appendChild(label);
           const grid = el('div', 'rate-grid');
-          for (let n = 0; n <= 10; n++) {
-            const btn = el('button', null, String(n));
+          for (let n = 1; n <= 5; n++) {
+            const btn = el('button', null, n + ' ★');
             btn.type = 'button';
             btn.addEventListener('click', () => sendRating(b, n, grid, msg, label));
             grid.appendChild(btn);
