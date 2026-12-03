@@ -270,7 +270,27 @@
     .add-place { margin-top: 16px; background: var(--card); border: 2px solid var(--teal); border-radius: 16px; padding: 18px; }
     .add-place h3 { font-size: 1.2rem; color: #1a202c; margin-bottom: 4px; }
     .add-help { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
-    .add-search { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+    /* Search bar over the map, like a maps app: places already on Poodies first, then new ones to add */
+    .map-search { position: relative; margin-bottom: 10px; z-index: 700; }
+    .map-search input {
+      width: 100%; padding: 12px 14px 12px 40px; border: 2px solid var(--teal); border-radius: 999px; font-size: 1rem;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .map-search input:focus { outline: none; box-shadow: 0 0 0 3px var(--lavender-soft); }
+    .search-drop {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 60vh; overflow-y: auto; padding: 6px;
+    }
+    .search-drop .drop-head { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 4px; }
+    .search-drop button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--text); font-size: 0.95rem; }
+    .search-drop button:hover, .search-drop button:focus-visible { background: var(--lavender-soft); outline: none; }
+    .search-drop .score-pin { width: 32px; height: 32px; flex: none; font-size: 0.78rem; border-width: 2px; }
+    .search-drop .plus { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 2px dashed var(--teal); color: var(--teal-hover); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .search-drop .r-name { font-weight: 700; color: #1a202c; display: block; line-height: 1.3; }
+    .search-drop .r-meta { color: var(--muted); font-size: 0.83rem; }
+    .search-drop .drop-note { color: var(--muted); font-size: 0.88rem; padding: 8px 10px; }
+    @media (max-width: 859px) { .first-screen .map-search { margin: 0 28px 10px; } }
     .add-results { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
     .add-results button {
       width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
@@ -506,6 +526,10 @@
         <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
         <button type="button" class="add-btn" id="add-btn" data-i18n="addPlace">＋ Añadir un local</button>
         <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="map-search" role="search">
+        <input type="search" id="map-search" autocomplete="off" placeholder="Busca un bar o restaurante" aria-label="Busca un bar o restaurante" aria-controls="search-drop" />
+        <div class="search-drop hidden" id="search-drop"></div>
       </div>
       <div id="bath-map" role="region" aria-label="Mapa"></div>
       <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
@@ -894,8 +918,10 @@
           addPlace: '＋ Añadir un local',
           addTitle: 'Añade un bar o restaurante',
           addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
-          addSearch: 'Nombre del local (p. ej. Bar Pinotxo)',
-          addTapHint: 'También puedes tocar el mapa justo donde está el local.',
+          addSearch: 'Busca un bar o restaurante',
+          onPoodies: 'En Poodies',
+          toAdd: 'Añadir a Poodies',
+          addHint: 'Escribe el nombre en el buscador de arriba y elígelo, o toca el mapa donde está el local.',
           addSearching: 'Buscando…',
           addNone: 'No encontramos ningún local. Prueba con otro nombre o toca el mapa más cerca.',
           addErr: 'No hemos podido buscar ahora mismo. Inténtalo de nuevo.',
@@ -956,8 +982,10 @@
           addPlace: '＋ Add a place',
           addTitle: 'Add a bar or restaurant',
           addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
-          addSearch: 'Place name (e.g. Bar Pinotxo)',
-          addTapHint: 'You can also tap the map right where the place is.',
+          addSearch: 'Search for a bar or restaurant',
+          onPoodies: 'On Poodies',
+          toAdd: 'Add to Poodies',
+          addHint: 'Type the name in the search bar above and pick it, or tap the map where the place is.',
           addSearching: 'Searching…',
           addNone: "We couldn't find a place. Try another name or tap closer on the map.",
           addErr: "We couldn't search right now. Please try again.",
@@ -1344,7 +1372,7 @@
       const addEl = document.getElementById('add-place');
       const PHOTON = 'https://photon.komoot.io/';
       const PLACE_TAGS = ['amenity', 'shop', 'tourism', 'aeroway', 'leisure', 'railway:station', 'public_transport:station'];
-      let adding = false, addResults = [], addChosen = null, addState = 'search', addQuery = '', addNote = '', searchTimer = null, searchSeq = 0;
+      let adding = false, addResults = [], addChosen = null, addState = 'search', addNote = '', searchTimer = null, searchSeq = 0;
       let tapMarker = null;
 
       function placeFromFeature(f) {
@@ -1372,26 +1400,6 @@
           seen.add(key);
           return true;
         });
-      }
-      function searchByName(q) {
-        clearTimeout(searchTimer);
-        addQuery = q;
-        if (q.trim().length < 3) { addResults = []; addNote = ''; renderAddResults(); return; }
-        searchTimer = setTimeout(async () => {
-          const seq = ++searchSeq;
-          addNote = T().addSearching; renderAddResults();
-          const c = map.getCenter();
-          try {
-            const r = await photon('api/?q=' + encodeURIComponent(q.trim()) + '&lat=' + c.lat.toFixed(5) + '&lon=' + c.lng.toFixed(5) + '&limit=8');
-            if (seq !== searchSeq) return;
-            addResults = r; addNote = r.length ? '' : T().addNone;
-          } catch (err) {
-            console.error('Place search failed', err);
-            if (seq !== searchSeq) return;
-            addResults = []; addNote = T().addErr;
-          }
-          renderAddResults();
-        }, 350);
       }
       async function searchAtPoint(latlng) {
         const seq = ++searchSeq;
@@ -1439,7 +1447,7 @@
           li.appendChild(placeButton(pl, () => choosePlace(pl)));
           list.appendChild(li);
         });
-        note.textContent = addNote || T().addTapHint;
+        note.textContent = addNote;
       }
       function choosePlace(pl) {
         addChosen = pl; addState = 'rate';
@@ -1495,15 +1503,7 @@
             addEl.appendChild(msg);
           }
         } else {
-          addEl.appendChild(el('p', 'add-help', t.addHelp));
-          const input = el('input', 'add-search');
-          input.type = 'search';
-          input.placeholder = t.addSearch;
-          input.setAttribute('aria-label', t.addSearch);
-          input.autocomplete = 'off';
-          input.value = addQuery;
-          input.addEventListener('input', () => searchByName(input.value));
-          addEl.appendChild(input);
+          addEl.appendChild(el('p', 'add-help', t.addHint));
           addEl.appendChild(el('ul', 'add-results'));
           addEl.appendChild(el('p', 'add-note'));
           renderAddResults();
@@ -1515,13 +1515,13 @@
         actions.appendChild(cancel);
         addEl.appendChild(actions);
       }
-      function openAdd() {
-        adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = ''; addQuery = '';
-        select(null);
+      function openAdd(pl) {
+        adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = '';
+        selected = null; renderMarkers(); renderList(); renderDetail();
+        if (pl) { choosePlace(pl); return; }
         renderAdd();
-        addEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        const input = addEl.querySelector('.add-search');
-        if (input && window.matchMedia('(min-width: 860px)').matches) input.focus({ preventScroll: true });
+        document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (window.matchMedia('(min-width: 860px)').matches) searchInput.focus({ preventScroll: true });
       }
       function closeAdd() {
         adding = false; searchSeq++;
@@ -1563,6 +1563,88 @@
         }
       }
 
+
+      // ---- Search bar (like a maps app) ---------------------------------------------------
+      // Typing a name shows the bathrooms already on Poodies first and then places from OpenStreetMap
+      // that are not on Poodies yet. Picking one centres the map on it: an existing bathroom opens its
+      // card; a new place opens the "add" form with that place already chosen.
+      const searchInput = document.getElementById('map-search');
+      const dropEl = document.getElementById('search-drop');
+      let barSeq = 0, barTimer = null;
+      const normName = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      function hideDrop() { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; }
+      function renderDrop(q, local, remote, note) {
+        const t = T();
+        dropEl.innerHTML = '';
+        if (local.length) {
+          dropEl.appendChild(el('div', 'drop-head', t.onPoodies));
+          local.forEach(b => {
+            const btn = el('button');
+            btn.type = 'button';
+            btn.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
+            const info = el('span');
+            info.appendChild(el('span', 'r-name', b.name));
+            info.appendChild(el('span', 'r-meta', [b.address, b.city].filter(Boolean).join(', ')));
+            btn.appendChild(info);
+            btn.addEventListener('click', () => {
+              hideDrop(); searchInput.value = b.name; searchInput.blur();
+              map.setView([b.lat, b.lng], Math.max(map.getZoom(), 17));
+              select(b);
+            });
+            dropEl.appendChild(btn);
+          });
+        }
+        if (remote.length) {
+          dropEl.appendChild(el('div', 'drop-head', t.toAdd));
+          remote.forEach(pl => {
+            const btn = el('button');
+            btn.type = 'button';
+            btn.appendChild(el('span', 'plus', '+'));
+            const info = el('span');
+            info.appendChild(el('span', 'r-name', pl.name));
+            info.appendChild(el('span', 'r-meta', [catLabel(pl.category), pl.address, pl.city].filter(Boolean).join(' · ')));
+            btn.appendChild(info);
+            btn.addEventListener('click', () => { hideDrop(); searchInput.value = pl.name; searchInput.blur(); openAdd(pl); });
+            dropEl.appendChild(btn);
+          });
+        }
+        if (note) dropEl.appendChild(el('div', 'drop-note', note));
+        dropEl.classList.toggle('hidden', !dropEl.childNodes.length);
+      }
+      function runSearch() {
+        const q = searchInput.value.trim();
+        clearTimeout(barTimer);
+        const seq = ++barSeq;
+        if (q.length < 2) { hideDrop(); return; }
+        const nq = normName(q);
+        const c = map.getCenter();
+        const all = bathrooms.concat(myPending);
+        const local = all.filter(b => normName(b.name + ' ' + (b.city || '')).includes(nq))
+          .sort((a, b) => distanceKm(c, a) - distanceKm(c, b)).slice(0, 5);
+        renderDrop(q, local, [], q.length >= 3 ? T().addSearching : '');
+        if (q.length < 3) return;
+        barTimer = setTimeout(async () => {
+          let remote = [], note = '';
+          try {
+            const near = me || c;
+            remote = await photon('api/?q=' + encodeURIComponent(q) + '&lat=' + near.lat.toFixed(5) + '&lon=' + near.lng.toFixed(5) + '&limit=10');
+            remote = remote.filter(pl => !existingMatch(pl)).slice(0, 6);
+            if (!remote.length && !local.length) note = T().addNone;
+          } catch (err) {
+            console.error('Place search failed', err);
+            note = T().addErr;
+          }
+          if (seq === barSeq) renderDrop(q, local, remote, note);
+        }, 300);
+      }
+      searchInput.addEventListener('input', runSearch);
+      searchInput.addEventListener('focus', () => { if (searchInput.value.trim().length >= 2) runSearch(); });
+      searchInput.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { hideDrop(); searchInput.blur(); }
+        if (e.key === 'Enter') { e.preventDefault(); const first = dropEl.querySelector('button'); if (first) first.click(); }
+      });
+      document.addEventListener('click', e => { if (!e.target.closest('.map-search')) hideDrop(); });
+
       // Places this person proposed that are still waiting for review: shown only to them, in grey.
       let myPending = [];
       async function loadMyPending(user) {
@@ -1600,6 +1682,8 @@
         const t = T();
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
+        searchInput.placeholder = t.addSearch;
+        searchInput.setAttribute('aria-label', t.addSearch);
         if (statusKey) setStatus(statusKey, statusEl.classList.contains('err'));
         map.closePopup();
         renderMarkers();
