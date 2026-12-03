@@ -229,7 +229,14 @@
       .first-screen .hero.hero-intro { padding-bottom: 12px; }
       .first-screen .map-section h2 { display: none; }
       .first-screen .map-section .map-sub { display: none; }
-      .first-screen #bath-map { height: 56vh; min-height: 260px; }
+      .first-screen #bath-map { height: 60vh; min-height: 260px; }
+      .first-screen .hero .tagline { font-size: 1.6rem; margin-bottom: 6px; }
+      .first-screen .hero p.sub { font-size: 1rem; }
+      /* Location button floats on the map so the map starts right under the intro */
+      .first-screen .map-section { position: relative; }
+      .first-screen .map-toolbar { position: absolute; top: 10px; right: 10px; left: 56px; z-index: 500; margin: 0; flex-direction: column; align-items: flex-end; gap: 6px; }
+      .first-screen .locate-btn { padding: 9px 14px; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+      .first-screen .map-status:not(:empty) { background: rgba(255,255,255,0.95); padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; text-align: right; }
     }
     /* Map of rated bathrooms */
     .map-section { padding: 20px 0 40px; }
@@ -391,14 +398,14 @@
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios, en todo el mundo</h1>
-        <p class="sub">Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo.</p>
+        <p class="sub">Encuentra baños limpios cerca de ti, puntuados por la comunidad.</p>
       </section>
     </div>
     <div class="lang lang-en hidden">
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms, everywhere</h2>
-        <p class="sub">Poodies is the community that rates and shares the cleanliness of bathrooms in bars, restaurants and venues worldwide.</p>
+        <p class="sub">Find clean bathrooms near you, rated by the community.</p>
       </section>
     </div>
 
