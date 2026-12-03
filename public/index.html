@@ -197,8 +197,12 @@
     }
     footer a { color: var(--teal); text-decoration: none; }
     .hidden { display: none; }
+    .hero.hero-intro { padding-bottom: 10px; }
+    .hero.hero-intro p.sub { margin-bottom: 0; }
+    .signup { text-align: center; padding: 10px 0 20px; }
+    .signup .cta-form { margin-top: 4px; }
     /* Map of rated bathrooms */
-    .map-section { padding: 10px 0 70px; }
+    .map-section { padding: 20px 0 40px; }
     .map-section h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); color: #1a202c; text-align: center; margin-bottom: 8px; }
     .map-section .map-sub { color: var(--muted); text-align: center; max-width: 620px; margin: 0 auto 20px; }
     .map-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-bottom: 14px; }
@@ -269,12 +273,37 @@
 
   <div class="container">
 
-    <!-- Spanish -->
-    <div id="content-es">
-      <section class="hero">
+    <!-- Intro (per language) -->
+    <div class="lang lang-es">
+      <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios, en todo el mundo</h1>
         <p class="sub">Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo.</p>
+      </section>
+    </div>
+    <div class="lang lang-en hidden">
+      <section class="hero hero-intro">
+        <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
+        <h2 class="tagline">Clean bathrooms, everywhere</h2>
+        <p class="sub">Poodies is the community that rates and shares the cleanliness of bathrooms in bars, restaurants and venues worldwide.</p>
+      </section>
+    </div>
+
+    <!-- Map of rated bathrooms (shared by both languages) -->
+    <section class="map-section" id="mapa" aria-labelledby="map-title">
+      <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
+      <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
+      <div class="map-toolbar">
+        <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
+        <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="bath-map" role="region" aria-label="Mapa"></div>
+      <ul class="bath-list" id="bath-list"></ul>
+    </section>
+
+    <!-- Waitlist, features and tips (per language) -->
+    <div class="lang lang-es">
+      <section class="signup">
         <form class="cta-form" onsubmit="handleSubmit(event, 'es')">
           <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required />
           <button type="submit">Únete a la lista</button>
@@ -300,13 +329,8 @@
         <p>Si usas el baño de un bar o restaurante, desde Poodies te recomendamos consumir algo allí. Así los locales también salen ganando y sus baños siguen abiertos para todos.</p>
       </aside>
     </div>
-
-    <!-- English -->
-    <div id="content-en" class="hidden">
-      <section class="hero">
-        <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
-        <h2 class="tagline">Clean bathrooms, everywhere</h2>
-        <p class="sub">Poodies is the community that rates and shares the cleanliness of bathrooms in bars, restaurants and venues worldwide.</p>
+    <div class="lang lang-en hidden">
+      <section class="signup">
         <form class="cta-form" onsubmit="handleSubmit(event, 'en')">
           <input type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required />
           <button type="submit">Join the waitlist</button>
@@ -332,18 +356,6 @@
         <p>If you use the bathroom at a bar or restaurant, we at Poodies recommend buying something there. That way venues win too, and their bathrooms stay open to everyone.</p>
       </aside>
     </div>
-
-    <!-- Map of rated bathrooms (shared by both languages) -->
-    <section class="map-section" id="mapa" aria-labelledby="map-title">
-      <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
-      <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
-      <div class="map-toolbar">
-        <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
-        <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
-      </div>
-      <div id="bath-map" role="region" aria-label="Mapa"></div>
-      <ul class="bath-list" id="bath-list"></ul>
-    </section>
 
     <footer>
       <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a></p>
@@ -379,8 +391,7 @@
 
     function setLang(lang, remember) {
       if (!TEXT[lang]) lang = 'es';
-      document.getElementById('content-es').classList.toggle('hidden', lang !== 'es');
-      document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
+      document.querySelectorAll('.lang').forEach(el => el.classList.toggle('hidden', !el.classList.contains('lang-' + lang)));
       document.getElementById('btn-es').classList.toggle('active', lang === 'es');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
       document.getElementById('footer-text').innerHTML = TEXT[lang].footer +
