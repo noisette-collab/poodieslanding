@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Poodies | Baños limpios en todo el mundo</title>
+  <title>Poodies | Baños limpios allá donde vayas</title>
   <meta name="description" content="Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo." />
   <meta name="theme-color" content="#1a2332" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
@@ -13,7 +13,7 @@
   <!-- Share previews (WhatsApp, Instagram, Facebook, X, LinkedIn) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Poodies" />
-  <meta property="og:title" content="Poodies · Baños limpios en todo el mundo" />
+  <meta property="og:title" content="Poodies · Baños limpios allá donde vayas" />
   <meta property="og:description" content="La comunidad que valora y comparte baños limpios en bares, restaurantes y locales." />
   <meta property="og:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -22,7 +22,7 @@
   <meta property="og:locale" content="es_ES" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Poodies · Baños limpios en todo el mundo" />
+  <meta name="twitter:title" content="Poodies · Baños limpios allá donde vayas" />
   <meta name="twitter:description" content="La comunidad que valora y comparte baños limpios." />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
   <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
@@ -248,7 +248,7 @@
       .first-screen .map-section h2 { display: none; }
       .first-screen .map-section .map-sub { display: none; }
       .first-screen #bath-map { height: 52vh; min-height: 240px; margin: 0 40px; }
-      .first-screen .hero .tagline { font-size: 1.6rem; margin-bottom: 6px; }
+      .first-screen .hero .tagline { font-size: min(1.6rem, calc((100vw - 40px) / 16.6)); white-space: nowrap; letter-spacing: -0.01em; margin-bottom: 6px; }
       .first-screen .hero p.sub { font-size: 1rem; }
       /* Location button floats on the map so the map starts right under the intro */
       .first-screen .map-section { position: relative; }
@@ -564,14 +564,14 @@
     <div class="lang lang-es">
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
-        <h1 class="tagline">Baños limpios, en todo el mundo</h1>
+        <h1 class="tagline">Baños limpios allá donde vayas</h1>
         <p class="sub">Encuentra baños limpios cerca de ti, puntuados por la comunidad.</p>
       </section>
     </div>
     <div class="lang lang-en hidden">
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
-        <h2 class="tagline">Clean bathrooms, everywhere</h2>
+        <h2 class="tagline">Clean bathrooms wherever you go</h2>
         <p class="sub">Find clean bathrooms near you, rated by the community.</p>
       </section>
     </div>
@@ -696,7 +696,7 @@
 
     const TEXT = {
       es: {
-        title: 'Poodies | Baños limpios en todo el mundo',
+        title: 'Poodies | Baños limpios allá donde vayas',
         footer: 'Próximamente · Global · ',
         sending: 'Enviando…',
         ok: '¡Gracias! Te avisaremos cuando lancemos Poodies.',
@@ -704,7 +704,7 @@
         err: 'Algo ha fallado. Inténtalo de nuevo en un momento.'
       },
       en: {
-        title: 'Poodies | Clean bathrooms everywhere',
+        title: 'Poodies | Clean bathrooms wherever you go',
         footer: 'Coming soon · Global · ',
         sending: 'Sending…',
         ok: "Thanks! We'll let you know when Poodies launches.",
