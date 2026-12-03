@@ -1536,6 +1536,7 @@
         addEl.appendChild(actions);
       }
       function openAdd(pl) {
+        if (window.poodiesAddReady === false) return;
         adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = '';
         selected = null; renderMarkers(); renderList(); renderDetail();
         if (pl) { choosePlace(pl); return; }
@@ -1641,8 +1642,9 @@
         const all = bathrooms.concat(myPending);
         const local = all.filter(b => normName(b.name + ' ' + (b.city || '')).includes(nq))
           .sort((a, b) => distanceKm(c, a) - distanceKm(c, b)).slice(0, 5);
-        renderDrop(q, local, [], q.length >= 3 ? T().addSearching : '');
-        if (q.length < 3) return;
+        const canAdd = window.poodiesAddReady !== false;
+        renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '');
+        if (q.length < 3 || !canAdd) return;
         barTimer = setTimeout(async () => {
           let remote = [], note = '';
           try {
@@ -1712,6 +1714,17 @@
         renderAdd();
       };
       window.onLangChange(currentLang);
+      // Adding places needs the database change for pending places; until it is in place, hide the option.
+      async function checkAddReady() {
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/bathrooms?select=status&limit=1', { headers: { 'apikey': SUPABASE_KEY } });
+          if (res.ok) return;
+        } catch (err) { /* keep the option if the check itself fails to run */ return; }
+        addBtn.style.display = 'none';
+        document.querySelectorAll('a.action-card[href="#anadir"]').forEach(a => { a.style.display = 'none'; });
+        window.poodiesAddReady = false;
+      }
+      checkAddReady();
       loadBathrooms().then(followHash);
     })();
   </script>
