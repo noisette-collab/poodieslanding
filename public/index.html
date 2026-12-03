@@ -321,6 +321,9 @@
     .pending-note { background: #fffbea; border: 1px solid #f6e05e; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 0.92rem; }
     .map-status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; }
     .map-status.err { color: #c53030; }
+    .map-compass a { display: flex; align-items: center; justify-content: center; background: #fff; }
+    .map-compass svg { transition: transform .15s; }
+    .map-compass.is-rotated a { background: #fff4d6; }
     #bath-map {
       height: min(60vh, 460px); min-height: 320px; border-radius: 16px; border: 1px solid var(--border);
       box-shadow: 0 4px 12px rgba(89, 173, 176, 0.08); z-index: 0;
@@ -1064,6 +1067,7 @@
     })();
   </script>
   <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+  <script src="vendor/leaflet-rotate-0.2.8/leaflet-rotate.js"></script>
   <script>
     // Bathroom map. Bathrooms and their average score come from the "bathrooms_map" view in Supabase.
     // Signed-in visitors rate each bathroom per item (1-5); the rating is saved as "pending" and only counts once the team approves it.
@@ -1108,6 +1112,7 @@
           you: 'Estás aquí',
           bestNear: m => 'Los mejores baños a menos de ' + m + ' metros',
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
+          northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
           pickToRate: 'Toca un baño del mapa para ver su nota y valorarlo.',
           addPlace: '＋ Añadir un local',
@@ -1174,6 +1179,7 @@
           you: 'You are here',
           bestNear: m => 'The best bathrooms within ' + m + ' metres',
           closest: 'No bathrooms within 500 metres. These are the closest:',
+          northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
           pickToRate: 'Tap a bathroom on the map to see its score and rate it.',
           addPlace: '＋ Add a place',
@@ -1215,7 +1221,32 @@
       const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
       const EXTRA_COLS = { has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
 
-      const map = L.map(mapEl, { scrollWheelZoom: false }).setView(BARCELONA, 13);
+      // Two-finger twist rotates the map (shift + drag on a computer), so people
+      // can line it up with the street they are standing on. Pins stay upright.
+      const map = L.map(mapEl, {
+        scrollWheelZoom: false, rotate: true, touchRotate: true, rotateControl: false, bearing: 0
+      }).setView(BARCELONA, 13);
+      // Compass: the needle shows where north is; tapping it puts north back up.
+      const NorthControl = L.Control.extend({
+        options: { position: 'topleft' },
+        onAdd(m) {
+          const box = L.DomUtil.create('div', 'leaflet-bar map-compass');
+          const a = L.DomUtil.create('a', '', box);
+          a.href = '#'; a.setAttribute('role', 'button');
+          a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#e5484d"/><path d="M12 22l-4-10h8z" fill="#9aa0a6"/></svg>';
+          const label = () => { const t = T(); a.title = t.northUp; a.setAttribute('aria-label', t.northUp); };
+          const turn = () => {
+            a.firstChild.style.transform = 'rotate(' + m.getBearing() + 'deg)';
+            box.classList.toggle('is-rotated', Math.round(m.getBearing()) % 360 !== 0);
+          };
+          L.DomEvent.disableClickPropagation(box);
+          L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); m.setBearing(0); turn(); });
+          m.on('rotate', turn);
+          this._label = label; label(); turn();
+          return box;
+        }
+      });
+      const northCtl = new NorthControl().addTo(map);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
@@ -1899,6 +1930,7 @@
         const t = T();
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
+        northCtl._label();
         searchInput.placeholder = location.hash === '#anadir' ? t.addPrompt : t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
         clearBtn.setAttribute('aria-label', t.clear);
