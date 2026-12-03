@@ -26,7 +26,8 @@
     .btn:hover { background: var(--teal-hover); }
     .btn:disabled { opacity: 0.55; cursor: default; }
     .btn.red { background: var(--red); } .btn.red:hover { background: var(--red-hover); }
-    .btn.ghost { background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 5px 12px; font-size: 0.8rem; }
+    a.btn { text-decoration: none; display: inline-block; }
+    .btn.ghost { white-space: nowrap; background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 5px 12px; font-size: 0.8rem; }
     .btn.light { background: white; color: var(--text); border: 1px solid var(--border); }
     .btn.light:hover { background: var(--lavender-soft); }
     main { padding: 28px 0 60px; }
@@ -70,7 +71,7 @@
   <header class="top-header">
     <div class="container">
       <a class="brand" href="/"><img src="poodies-logo-white.svg" alt="Poodies" /> Admin</a>
-      <div class="who hidden" id="who"><span id="who-email"></span><button class="btn ghost" id="logout">Salir</button></div>
+      <div class="who"><a class="btn ghost" href="/">← Ir al mapa</a><span id="who-email"></span><button class="btn ghost hidden" id="logout">Cerrar sesión</button></div>
     </div>
   </header>
 
@@ -78,12 +79,12 @@
     <!-- Login -->
     <section class="panel hidden" id="login-view">
       <h2>Entrar al panel</h2>
-      <p>Con el mismo email y contraseña que usas en Poodies.</p>
-      <form id="login-form">
+      <p>Con el mismo email y contraseña que usas en Poodies. La sesión se queda abierta en este navegador, también en la web principal.</p>
+      <form id="login-form" method="post" action="/admin">
         <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="email" required />
+        <input id="email" name="email" type="email" autocomplete="username" required />
         <label for="password">Contraseña</label>
-        <input id="password" type="password" autocomplete="current-password" required />
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
         <button class="btn" type="submit" id="login-btn">Entrar</button>
         <div class="msg" id="login-msg"></div>
       </form>
@@ -92,8 +93,8 @@
     <!-- Signed in but not an admin -->
     <section class="panel hidden" id="denied-view">
       <h2>Sin acceso</h2>
-      <p>Esta cuenta no es de administrador. Sal y entra con una cuenta de admin.</p>
-      <button class="btn" id="denied-logout">Salir</button>
+      <p>Esta cuenta no es de administrador. Cierra sesión y entra con una cuenta de admin.</p>
+      <button class="btn" id="denied-logout">Cerrar sesión</button>
     </section>
 
     <!-- Moderation -->
@@ -141,7 +142,7 @@
 
     async function route() {
       const { data: { session } } = await sb.auth.getSession();
-      $('who').classList.toggle('hidden', !session);
+      $('logout').classList.toggle('hidden', !session);
       if (!session) { show('login-view'); return; }
       $('who-email').textContent = session.user.email;
       const { data: isAdmin, error } = await sb.rpc('is_admin');
