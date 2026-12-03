@@ -251,7 +251,8 @@
       .first-screen .hero p.sub { font-size: 1rem; }
       /* Location button floats on the map so the map starts right under the intro */
       .first-screen .map-section { position: relative; }
-      .first-screen .map-toolbar { position: absolute; top: 70px; right: 50px; left: 96px; z-index: 500; margin: 0; flex-direction: column; align-items: flex-end; gap: 6px; }
+      .first-screen .map-wrap { position: relative; }
+      .first-screen .map-toolbar { position: absolute; top: 10px; right: 50px; left: 96px; z-index: 500; margin: 0; flex-direction: column; align-items: flex-end; gap: 6px; }
       .first-screen .locate-btn { padding: 9px 14px; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
       .first-screen .map-status:not(:empty) { background: rgba(255,255,255,0.95); padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; text-align: right; }
     }
@@ -282,6 +283,11 @@
       background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
+    .map-search input { padding-right: 44px; }
+    .map-search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+    .search-clear { position: absolute; right: 8px; top: 7px; width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--lavender-soft); color: #4a5568; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .search-clear:hover { background: var(--lavender); }
+    .search-hint { margin-top: 6px; background: var(--teal); color: #fff; font-weight: 600; font-size: 0.92rem; border-radius: 10px; padding: 8px 12px; }
     .map-search input:focus { outline: none; box-shadow: 0 0 0 3px var(--lavender-soft); }
     .search-drop {
       position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border);
@@ -570,15 +576,19 @@
     <section class="map-section" id="mapa" aria-labelledby="map-title">
       <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
       <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
-      <div class="map-toolbar">
-        <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
-        <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
-      </div>
       <div class="map-search" role="search">
-        <input type="search" id="map-search" autocomplete="off" placeholder="Busca un bar o restaurante" aria-label="Busca un bar o restaurante" aria-controls="search-drop" />
+        <input type="search" id="map-search" autocomplete="off" placeholder="Busca un lugar" aria-label="Busca un lugar" aria-controls="search-drop" />
+        <button type="button" class="search-clear hidden" id="search-clear" aria-label="Borrar">✕</button>
+        <div class="search-hint hidden" id="search-hint"></div>
         <div class="search-drop hidden" id="search-drop"></div>
       </div>
-      <div id="bath-map" role="region" aria-label="Mapa"></div>
+      <div class="map-wrap">
+        <div class="map-toolbar">
+          <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
+          <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
+        </div>
+        <div id="bath-map" role="region" aria-label="Mapa"></div>
+      </div>
       <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
       <ul class="bath-list" id="bath-list"></ul>
       <div class="bath-detail hidden" id="bath-detail" aria-live="polite"></div>
@@ -615,7 +625,7 @@
       </aside>
       <section class="why">
         <h3>Por qué nace Poodies</h3>
-        <p>Hoy, ir a comprar, comer en un restaurante o incluso parar a poner gasolina se ha convertido en una experiencia completa. Y con los precios como están, esperamos que cada detalle esté a la altura.</p>
+        <p>Hoy, ir a comprar, comer en un restaurante o incluso parar a poner gasolina se ha convertido en una experiencia completa. Y, en un contexto en el que todo tiene un coste cada vez mayor, esperamos que cada detalle esté a la altura.</p>
         <p>Uno de esos detalles, que todos valoramos aunque pocas veces se diga, es poder usar un baño limpio, cuidado y en condiciones.</p>
         <p class="why-end">Por eso hemos creado Poodies: una comunidad para descubrir, valorar y compartir los baños que sí están a la altura, y para que los que todavía no lo están tengan la oportunidad de mejorar.</p>
         <p>No queremos señalar a nadie. Queremos ayudar a que todos vivamos mejor algo tan básico como ir al baño.</p>
@@ -649,7 +659,7 @@
       </aside>
       <section class="why">
         <h3>Why Poodies exists</h3>
-        <p>Today, going shopping, eating at a restaurant or even stopping for petrol has become a whole experience. And with prices as they are, we expect every detail to live up to it.</p>
+        <p>Today, going shopping, eating at a restaurant or even stopping for petrol has become a whole experience. And at a time when everything costs more and more, we expect every detail to live up to it.</p>
         <p>One of those details, which we all care about even if we rarely say it, is being able to use a bathroom that is clean, well kept and in good shape.</p>
         <p class="why-end">That's why we created Poodies: a community to discover, rate and share the bathrooms that do live up to it, and to give the ones that don't yet the chance to improve.</p>
         <p>We're not here to point fingers at anyone. We want to help everyone enjoy something as basic as going to the bathroom a little more.</p>
@@ -1087,9 +1097,11 @@
           mapLabel: 'Mapa de baños',
           pickToRate: 'Toca un baño del mapa para ver su nota y valorarlo.',
           addPlace: '＋ Añadir un local',
-          addTitle: 'Añade un bar o restaurante',
+          addTitle: 'Añade un lugar',
           addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
-          addSearch: 'Busca un bar o restaurante',
+          addSearch: 'Busca un lugar',
+          addPrompt: 'Escribe el nombre del lugar para añadirlo',
+          clear: 'Borrar',
           onPoodies: 'En Poodies',
           toAdd: 'Añadir a Poodies',
           addHint: 'Escribe el nombre en el buscador de arriba y elígelo, o toca el mapa donde está el local.',
@@ -1151,9 +1163,11 @@
           mapLabel: 'Bathroom map',
           pickToRate: 'Tap a bathroom on the map to see its score and rate it.',
           addPlace: '＋ Add a place',
-          addTitle: 'Add a bar or restaurant',
+          addTitle: 'Add a place',
           addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
-          addSearch: 'Search for a bar or restaurant',
+          addSearch: 'Search for a place',
+          addPrompt: 'Type the name of the place to add it',
+          clear: 'Clear',
           onPoodies: 'On Poodies',
           toAdd: 'Add to Poodies',
           addHint: 'Type the name in the search bar above and pick it, or tap the map where the place is.',
@@ -1541,7 +1555,7 @@
       // pending until an admin approves them.
       const addEl = document.getElementById('add-place');
       const PHOTON = 'https://photon.komoot.io/';
-      const PLACE_TAGS = ['amenity', 'shop', 'tourism', 'aeroway', 'leisure', 'railway:station', 'public_transport:station'];
+      const PLACE_TAGS = ['amenity', 'shop', 'tourism', 'aeroway', 'leisure', 'railway:station', 'railway:halt', 'public_transport:station', 'highway:services', 'highway:rest_area', 'natural:beach', 'historic', 'office', 'building:train_station'];
       let adding = false, addResults = [], addChosen = null, addState = 'search', addNote = '', searchTimer = null, searchSeq = 0;
       let tapMarker = null;
 
@@ -1739,6 +1753,13 @@
       // card; a new place opens the "add" form with that place already chosen.
       const searchInput = document.getElementById('map-search');
       const dropEl = document.getElementById('search-drop');
+      const clearBtn = document.getElementById('search-clear');
+      const searchHint = document.getElementById('search-hint');
+      function updateClear() { clearBtn.classList.toggle('hidden', !searchInput.value); }
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = ''; updateClear(); hideDrop(); searchInput.focus();
+      });
+      searchInput.addEventListener('input', () => { updateClear(); if (searchInput.value) searchHint.classList.add('hidden'); });
       let barSeq = 0, barTimer = null;
       const normName = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       function hideDrop() { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; }
@@ -1756,7 +1777,7 @@
             info.appendChild(el('span', 'r-meta', [b.address, b.city].filter(Boolean).join(', ')));
             btn.appendChild(info);
             btn.addEventListener('click', () => {
-              hideDrop(); searchInput.value = b.name; searchInput.blur();
+              hideDrop(); searchInput.value = b.name; updateClear(); searchHint.classList.add('hidden'); searchInput.blur();
               map.setView([b.lat, b.lng], Math.max(map.getZoom(), 17));
               select(b);
             });
@@ -1773,7 +1794,7 @@
             info.appendChild(el('span', 'r-name', pl.name));
             info.appendChild(el('span', 'r-meta', [catLabel(pl.category), pl.address, pl.city].filter(Boolean).join(' · ')));
             btn.appendChild(info);
-            btn.addEventListener('click', () => { hideDrop(); searchInput.value = pl.name; searchInput.blur(); openAdd(pl); });
+            btn.addEventListener('click', () => { hideDrop(); searchInput.value = pl.name; updateClear(); searchHint.classList.add('hidden'); searchInput.blur(); openAdd(pl); });
             dropEl.appendChild(btn);
           });
         }
@@ -1829,15 +1850,28 @@
       // Links from the cards under the map: #valorar (rate existing) and #anadir (add new).
       function followHash() {
         if (location.hash === '#anadir') {
-          document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
-          if (!adding) openAdd();
+          // Adding is by name: go to the search bar, not the map.
+          if (adding) closeAdd();
+          setStatus(null);
+          searchInput.value = ''; hideDrop(); updateClear();
+          searchHint.textContent = T().addPrompt;
+          searchHint.classList.remove('hidden');
+          document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          searchInput.focus({ preventScroll: true });
         } else if (location.hash === '#valorar') {
           if (adding) closeAdd();
+          searchHint.classList.add('hidden');
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
           setStatus('pickToRate');
         }
       }
       window.addEventListener('hashchange', followHash);
+      // Tapping the same card twice should work too (the hash does not change then).
+      document.querySelectorAll('a.action-card').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        history.replaceState(null, '', a.getAttribute('href'));
+        followHash();
+      }));
 
       window.onAuthChange = async function (auth) {
         map.closePopup();
@@ -1854,6 +1888,8 @@
         mapEl.setAttribute('aria-label', t.mapLabel);
         searchInput.placeholder = t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
+        clearBtn.setAttribute('aria-label', t.clear);
+        if (!searchHint.classList.contains('hidden')) searchHint.textContent = t.addPrompt;
         if (statusKey) setStatus(statusKey, statusEl.classList.contains('err'));
         map.closePopup();
         renderMarkers();
