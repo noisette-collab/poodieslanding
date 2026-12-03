@@ -301,6 +301,9 @@
     .rate-grid button.on, .yes-no button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
     .rate-extras-label { margin-top: 14px; }
     .yes-no { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pick-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pick-3 button { border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 8px 2px; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--text); }
+    .pick-3 button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
     .yes-no button { border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 8px 0; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text); }
     .rate-send { width: 100%; margin: 10px 0 6px; background: var(--teal); color: #fff; border: none; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; }
     .rate-send:disabled { background: #a0aec0; cursor: not-allowed; }
@@ -798,7 +801,7 @@
   <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
   <script>
     // Bathroom map. Bathrooms and their average score come from the "bathrooms_map" view in Supabase.
-    // Signed-in visitors can send one 1-5 rating per bathroom; it is saved as "pending" and only counts once the team approves it.
+    // Signed-in visitors rate each bathroom per item (1-5); the rating is saved as "pending" and only counts once the team approves it.
     (function () {
       const MAP_TEXT = {
         es: {
@@ -814,11 +817,14 @@
           ratings: n => n === 1 ? '1 valoración' : n + ' valoraciones',
           noRatings: 'Sin valoraciones todavía',
           rateLabel: '¿Qué nota le das?',
-          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable). La nota general es la media.',
-          criteria: { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Limpieza del suelo', toilet: 'Limpieza del WC' },
+          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable). En el tamaño, 1 es muy pequeño y 5 muy amplio. La nota general es la media.',
+          criteria: { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Limpieza del suelo', toilet: 'Limpieza del WC', size: 'Tamaño del baño' },
           extrasLabel: '¿Qué hay en este baño? (opcional, no cambia la nota)',
           extras: { has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
           yes: 'Sí', no: 'No',
+          infoLabel: 'Información (opcional, no cambia la nota)',
+          countLabel: 'Número de WC', counts: ['1', '2', '3 o más'],
+          countIs: v => 'WC: ' + ['1', '2', '3 o más'][v - 1],
           send: 'Enviar valoración',
           missing: n => 'Te falta puntuar ' + n + (n === 1 ? ' apartado' : ' apartados'),
           byCriteria: 'Nota por apartados',
@@ -852,11 +858,14 @@
           ratings: n => n === 1 ? '1 rating' : n + ' ratings',
           noRatings: 'No ratings yet',
           rateLabel: 'What score would you give it?',
-          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless). The overall score is the average.',
-          criteria: { paper: 'Toilet paper', soap: 'Soap', smell: 'Smell', floor: 'Floor cleanliness', toilet: 'Toilet cleanliness' },
+          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless). For size, 1 is very cramped and 5 very spacious. The overall score is the average.',
+          criteria: { paper: 'Toilet paper', soap: 'Soap', smell: 'Smell', floor: 'Floor cleanliness', toilet: 'Toilet cleanliness', size: 'Bathroom size' },
           extrasLabel: 'What does this bathroom have? (optional, does not change the score)',
           extras: { has_brush: 'Toilet brush', has_hygiene_products: 'Pads or hygiene products', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer or paper towels', has_lock: 'Lock that works', has_baby_changer: 'Baby changing table', is_accessible: 'Wheelchair accessible' },
           yes: 'Yes', no: 'No',
+          infoLabel: 'Info (optional, does not change the score)',
+          countLabel: 'Number of toilets', counts: ['1', '2', '3 or more'],
+          countIs: v => 'Toilets: ' + ['1', '2', '3 or more'][v - 1],
           send: 'Send rating',
           missing: n => n + (n === 1 ? ' item' : ' items') + ' left to rate',
           byCriteria: 'Score by item',
@@ -887,7 +896,7 @@
       const mapEl = document.getElementById('bath-map');
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
-      const CRITERIA = ['paper', 'soap', 'smell', 'floor', 'toilet'];
+      const CRITERIA = ['paper', 'soap', 'smell', 'floor', 'toilet', 'size'];
       const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
       const EXTRA_COLS = { has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
 
@@ -985,6 +994,23 @@
             row.appendChild(grid);
             form.appendChild(row);
           });
+          form.appendChild(el('div', 'rate-label rate-extras-label', t.infoLabel));
+          [['toilet_count', t.countLabel, t.counts]].forEach(([k, label, opts]) => {
+            const row = el('div', 'extra-row');
+            row.appendChild(el('div', 'rate-row-label', label));
+            const group = el('div', 'pick-3');
+            opts.forEach((txt, i) => {
+              const btn = el('button', null, txt);
+              btn.type = 'button';
+              btn.addEventListener('click', () => {
+                answers[k] = answers[k] === i + 1 ? undefined : i + 1; // tap again to clear
+                group.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', answers[k] === j + 1));
+              });
+              group.appendChild(btn);
+            });
+            row.appendChild(group);
+            form.appendChild(row);
+          });
           form.appendChild(el('div', 'rate-label rate-extras-label', t.extrasLabel));
           EXTRAS.forEach(k => {
             const row = el('div', 'extra-row');
@@ -1070,9 +1096,10 @@
           detailEl.appendChild(list);
         }
         const seen = EXTRAS.filter(k => b[EXTRA_COLS[k] + '_answers'] > 0);
-        if (seen.length) {
+        if (seen.length || b.toilet_count) {
           detailEl.appendChild(el('div', 'detail-sub', t.extrasSeen));
           const chips = el('div', 'extra-chips');
+          if (b.toilet_count) chips.appendChild(el('span', 'extra-chip yes', t.countIs(b.toilet_count)));
           seen.forEach(k => {
             const yes = b[EXTRA_COLS[k] + '_yes'], n = b[EXTRA_COLS[k] + '_answers'];
             const chip = el('span', 'extra-chip ' + (yes * 2 >= n ? 'yes' : 'no'),
@@ -1099,7 +1126,7 @@
         msg.textContent = t.sending;
         const row = { bathroom_id: b.id };
         CRITERIA.forEach(k => { row[k] = answers[k]; });
-        EXTRAS.forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
+        EXTRAS.concat(['toilet_count']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
         // The database also computes this; sent so the row is valid on its own.
         row.score = Math.round(CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length);
         try {
