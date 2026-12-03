@@ -229,12 +229,12 @@
       .first-screen .hero.hero-intro { padding-bottom: 12px; }
       .first-screen .map-section h2 { display: none; }
       .first-screen .map-section .map-sub { display: none; }
-      .first-screen #bath-map { height: 60vh; min-height: 260px; }
+      .first-screen #bath-map { height: 60vh; min-height: 260px; margin: 0 28px; }
       .first-screen .hero .tagline { font-size: 1.6rem; margin-bottom: 6px; }
       .first-screen .hero p.sub { font-size: 1rem; }
       /* Location button floats on the map so the map starts right under the intro */
       .first-screen .map-section { position: relative; }
-      .first-screen .map-toolbar { position: absolute; top: 10px; right: 10px; left: 56px; z-index: 500; margin: 0; flex-direction: column; align-items: flex-end; gap: 6px; }
+      .first-screen .map-toolbar { position: absolute; top: 10px; right: 38px; left: 84px; z-index: 500; margin: 0; flex-direction: column; align-items: flex-end; gap: 6px; }
       .first-screen .locate-btn { padding: 9px 14px; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
       .first-screen .map-status:not(:empty) { background: rgba(255,255,255,0.95); padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; text-align: right; }
     }
@@ -277,7 +277,26 @@
     .rate-grid button:disabled { opacity: 0.6; cursor: wait; }
     .rate-msg { font-size: 0.85rem; font-weight: 600; color: var(--teal-hover); }
     .rate-msg.err { color: #c53030; }
-    .bath-list { list-style: none; margin-top: 16px; display: grid; gap: 8px; }
+    /* Selected bathroom, shown under the map */
+    .bath-detail { margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .detail-head { display: flex; gap: 16px; align-items: center; }
+    .big-score { flex: none; width: 96px; height: 96px; border-radius: 20px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .big-score .num { font-size: 2.3rem; font-weight: 800; line-height: 1; }
+    .big-score .of { font-size: 0.85rem; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+    .big-score .stars { font-size: 0.8rem; letter-spacing: 1px; margin-top: 2px; }
+    .detail-info { min-width: 0; }
+    .detail-name { font-size: 1.25rem; font-weight: 800; color: #1a202c; line-height: 1.25; }
+    .detail-meta { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 6px; }
+    .directions-btn { background: var(--teal); color: #fff; text-decoration: none; padding: 11px 16px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; }
+    .directions-btn:hover { background: var(--teal-hover); }
+    .detail-close { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+    .detail-rate { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .detail-rate .rate-label { font-size: 0.92rem; margin-bottom: 6px; }
+    .detail-rate .rate-grid button { padding: 9px 0; font-size: 0.95rem; }
+    .score-pin.is-selected { transform: scale(1.3); box-shadow: 0 0 0 5px rgba(26,35,50,0.35); }
+    .bath-list-title { margin-top: 16px; font-size: 1.05rem; color: #1a202c; }
+    .bath-list { list-style: none; margin-top: 8px; display: grid; gap: 8px; }
     .bath-list li {
       display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
       background: var(--card); border: 1px solid var(--border); cursor: pointer;
@@ -421,7 +440,9 @@
         <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
       </div>
       <div id="bath-map" role="region" aria-label="Mapa"></div>
+      <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
       <ul class="bath-list" id="bath-list"></ul>
+      <div class="bath-detail hidden" id="bath-detail" aria-live="polite"></div>
     </section>
     </div>
 
@@ -795,9 +816,14 @@
           already: 'Ya has valorado este baño. ¡Gracias!',
           rateErr: 'No se ha podido enviar. Inténtalo de nuevo.',
           loginToRate: 'Entra para puntuar este baño',
+          directions: '🧭 Cómo llegar',
+          close: 'Cerrar',
+          outOf: 'de 5',
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
           num: x => String(x).replace('.', ','),
           you: 'Estás aquí',
+          bestNear: km => 'Los mejores baños a menos de ' + km + ' km',
+          closest: 'No hay baños a menos de 3 km. Estos son los más cercanos:',
           mapLabel: 'Mapa de baños'
         },
         en: {
@@ -818,9 +844,14 @@
           already: "You've already rated this bathroom. Thanks!",
           rateErr: "Couldn't send it. Please try again.",
           loginToRate: 'Log in to rate this bathroom',
+          directions: '🧭 Get directions',
+          close: 'Close',
+          outOf: 'out of 5',
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
           num: x => String(x),
           you: 'You are here',
+          bestNear: km => 'The best bathrooms within ' + km + ' km',
+          closest: 'No bathrooms within 3 km. These are the closest:',
           mapLabel: 'Bathroom map'
         }
       };
@@ -831,6 +862,8 @@
       const listEl = document.getElementById('bath-list');
       const locateBtn = document.getElementById('locate-btn');
       const mapEl = document.getElementById('bath-map');
+      const detailEl = document.getElementById('bath-detail');
+      let selected = null;
 
       const map = L.map(mapEl, { scrollWheelZoom: false }).setView(BARCELONA, 13);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -858,7 +891,7 @@
       function scoreText(b) { return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
       function pinIcon(b) {
         return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
-          html: '<div class="score-pin ' + scoreClass(b) + '">' + scoreText(b) + '</div>' });
+          html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) + '</div>' });
       }
       function el(tag, cls, text) {
         const e = document.createElement(tag);
@@ -884,19 +917,15 @@
         myRated = new Set(data.map(r => r.bathroom_id));
       }
 
-      function popupContent(b) {
+      // Rating controls for one bathroom: log-in button, 1-5 buttons, or "already rated".
+      function ratingBlock(b) {
         const t = T();
-        const box = el('div', 'bath-popup');
-        box.appendChild(el('h4', null, b.name));
-        const addr = [b.address, b.city].filter(Boolean).join(', ');
-        if (addr) box.appendChild(el('div', 'addr', addr));
-        box.appendChild(el('div', 'avg', b.ratings_count
-          ? '⭐ ' + scoreText(b) + '/5 · ' + t.ratings(b.ratings_count) : t.noRatings));
+        const box = el('div', 'detail-rate');
         const msg = el('div', 'rate-msg');
         if (!window.poodiesAuth.profile) {
           const btn = el('button', 'rate-login', t.loginToRate);
           btn.type = 'button';
-          btn.addEventListener('click', () => { map.closePopup(); window.poodiesAuth.open(); });
+          btn.addEventListener('click', () => window.poodiesAuth.open());
           box.appendChild(btn);
         } else if (rated(b.id)) {
           msg.textContent = t.already;
@@ -914,6 +943,56 @@
         }
         box.appendChild(msg);
         return box;
+      }
+
+      // Tapping a bathroom shows only that bathroom under the map: big score, place info,
+      // directions and the rating controls.
+      function renderDetail() {
+        const t = T();
+        detailEl.innerHTML = '';
+        detailEl.classList.toggle('hidden', !selected);
+        if (!selected) return;
+        const b = selected;
+        const head = el('div', 'detail-head');
+        const big = el('div', 'big-score ' + scoreClass(b));
+        big.appendChild(el('div', 'num', scoreText(b)));
+        if (b.ratings_count) {
+          const r = Math.min(5, Math.floor(b.avg_score + 0.25));
+          big.appendChild(el('div', 'stars', '★'.repeat(r) + '☆'.repeat(5 - r)));
+        } else {
+          big.appendChild(el('div', 'of', t.outOf));
+        }
+        head.appendChild(big);
+        const info = el('div', 'detail-info');
+        info.appendChild(el('div', 'detail-name', b.name));
+        const addr = [b.address, b.city].filter(Boolean).join(', ');
+        if (addr) info.appendChild(el('div', 'detail-meta', addr));
+        const meta = [];
+        if (me) meta.push(t.away(distanceKm(me, b)));
+        meta.push(b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings);
+        info.appendChild(el('div', 'detail-meta', meta.join(' · ')));
+        head.appendChild(info);
+        detailEl.appendChild(head);
+        const actions = el('div', 'detail-actions');
+        const go = el('a', 'directions-btn', t.directions);
+        go.href = 'https://www.google.com/maps/dir/?api=1&destination=' + b.lat + ',' + b.lng;
+        go.target = '_blank';
+        go.rel = 'noopener';
+        actions.appendChild(go);
+        const close = el('button', 'detail-close', '✕ ' + t.close);
+        close.type = 'button';
+        close.addEventListener('click', () => select(null));
+        actions.appendChild(close);
+        detailEl.appendChild(actions);
+        detailEl.appendChild(ratingBlock(b));
+      }
+
+      function select(b) {
+        selected = b;
+        renderMarkers();
+        renderList();
+        renderDetail();
+        if (b) detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
       async function sendRating(b, score, grid, msg, label) {
@@ -940,11 +1019,25 @@
       function renderList() {
         const t = T();
         listEl.innerHTML = '';
-        if (!bathrooms.length) return;
-        let items = bathrooms.slice();
-        if (me) items.sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
-        else items.sort((a, b) => (b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1));
-        items.slice(0, 5).forEach(b => {
+        const titleEl = document.getElementById('bath-list-title');
+        titleEl.classList.add('hidden');
+        // The list only appears once the visitor shares their location: a ranking of the
+        // bathrooms near them, best score first. Before that, the map alone avoids suggesting
+        // places that may be far away.
+        if (selected || !me || !bathrooms.length) return;
+        const NEAR_KM = 3;
+        const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
+        let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
+        if (items.length) {
+          items.sort((a, b) => ((b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1)) || (distanceKm(me, a) - distanceKm(me, b)));
+          items = items.slice(0, 10);
+          titleEl.textContent = t.bestNear(NEAR_KM);
+        } else {
+          items = byDistance.slice(0, 5);
+          titleEl.textContent = t.closest;
+        }
+        titleEl.classList.remove('hidden');
+        items.forEach(b => {
           const li = el('li');
           li.tabIndex = 0;
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
@@ -956,7 +1049,7 @@
           meta.push(b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings);
           info.appendChild(el('div', 'meta', meta.join(' · ')));
           li.appendChild(info);
-          const open = () => { map.setView([b.lat, b.lng], Math.max(map.getZoom(), 16)); markers[b.id].openPopup(); mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+          const open = () => { map.setView([b.lat, b.lng], Math.max(map.getZoom(), 16)); select(b); };
           li.addEventListener('click', open);
           li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
           listEl.appendChild(li);
@@ -968,7 +1061,7 @@
         markers = {};
         bathrooms.forEach(b => {
           markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name })
-            .bindPopup(() => popupContent(b), { minWidth: 230 })
+            .on('click', () => select(b))
             .addTo(map);
         });
       }
@@ -1017,6 +1110,7 @@
       window.onAuthChange = async function (auth) {
         map.closePopup();
         await loadMyRatings(auth.user);
+        renderDetail();
       };
 
       window.onLangChange = function () {
@@ -1028,6 +1122,7 @@
         map.closePopup();
         renderMarkers();
         renderList();
+        renderDetail();
       };
       window.onLangChange(currentLang);
       loadBathrooms();
