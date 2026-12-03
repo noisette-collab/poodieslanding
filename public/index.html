@@ -419,7 +419,7 @@
         </label>
         <button type="submit" class="primary" data-auth-i18n="enter">Entrar</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
-        <button type="button" class="link-btn" id="auth-forgot" data-auth-i18n="forgot">¿Has olvidado tu contraseña?</button>
+        <button type="button" class="link-btn hidden" id="auth-forgot" data-auth-i18n="forgot">¿Has olvidado tu contraseña?</button>
       </form>
       <p class="auth-switch"><span data-auth-i18n="switchText">¿Nuevo en Poodies?</span>
         <button type="button" class="link-btn" id="auth-switch" data-auth-i18n="switchBtn">Crea tu cuenta</button></p>
@@ -446,6 +446,7 @@
         <button type="submit" class="primary" data-auth-i18n="savePassword">Guardar contraseña</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
       </form>
+      <button type="button" class="link-btn hidden" id="auth-reset-back" data-auth-i18n="backToProfile">Volver a mi perfil</button>
     </div>
     <div id="auth-step-sent" class="hidden">
       <h2 data-auth-i18n="sentTitle">Mira tu correo</h2>
@@ -467,6 +468,7 @@
         </label>
         <button type="submit" class="primary" data-auth-i18n="save">Guardar</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
+        <button type="button" class="link-btn hidden" id="auth-change-pass" data-auth-i18n="changePassword">Cambiar contraseña</button>
       </form>
     </div>
   </dialog>
@@ -651,6 +653,7 @@
           forgot: '¿Has olvidado tu contraseña?', forgotTitle: 'Recupera tu contraseña',
           forgotSub: 'Pon tu email y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver al login',
           sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en spam.',
+          changePassword: 'Cambiar contraseña', backToProfile: 'Volver a mi perfil', passwordChanged: 'Contraseña cambiada.',
           resetTitle: 'Elige una contraseña nueva', resetSub: 'Mínimo 6 caracteres.', newPassword: 'Contraseña nueva',
           savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!'
         },
@@ -675,6 +678,7 @@
           forgot: 'Forgot your password?', forgotTitle: 'Reset your password',
           forgotSub: "Enter your email and we'll send you a link to choose a new password.", backToLogin: 'Back to login',
           sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check spam too.',
+          changePassword: 'Change password', backToProfile: 'Back to my profile', passwordChanged: 'Password changed.',
           resetTitle: 'Choose a new password', resetSub: 'At least 6 characters.', newPassword: 'New password',
           savePassword: 'Save password', passwordSaved: "Password changed. You're logged in!"
         }
@@ -689,6 +693,10 @@
 
       function showStep(name) {
         Object.entries(steps).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+        // Signed-in people with a profile can change their password from the profile window.
+        const canChange = !!(window.poodiesAuth.user && window.poodiesAuth.profile);
+        $('auth-change-pass').classList.toggle('hidden', !canChange);
+        $('auth-reset-back').classList.toggle('hidden', !canChange);
         $('auth-close').classList.toggle('hidden', name === 'profile' && !window.poodiesAuth.profile);
       }
       function setMsg(form, key, isErr) {
@@ -765,7 +773,11 @@
       dialog.addEventListener('cancel', e => { if (window.poodiesAuth.user && !window.poodiesAuth.profile) e.preventDefault(); });
 
       // Forgotten password: email a reset link; opening it signs the person in and asks for a new password.
+      const RESET_EMAILS_ENABLED = false;
       const forgotForm = $('auth-forgot-form'), resetForm = $('auth-reset-form');
+      let changingPassword = false;
+      $('auth-change-pass').addEventListener('click', () => { changingPassword = true; setMsg(resetForm, ''); showStep('reset'); });
+      $('auth-reset-back').addEventListener('click', () => { setMsg(profileForm, ''); showStep('profile'); });
       let sentKey = 'sent';
       $('auth-forgot').addEventListener('click', () => {
         forgotForm.email.value = emailForm.email.value;
@@ -806,7 +818,8 @@
         btn.disabled = false;
         if (error) { console.error('Password update failed', error); setMsg(resetForm, error.code === 'weak_password' ? 'shortPass' : 'err', true); return; }
         resetForm.reset();
-        setMsg(resetForm, 'passwordSaved');
+        setMsg(resetForm, changingPassword ? 'passwordChanged' : 'passwordSaved');
+        changingPassword = false;
         setTimeout(() => { if (!steps.reset.classList.contains('hidden')) dialog.close(); }, 1500);
       });
 
@@ -823,7 +836,8 @@
           el.textContent = T()[v];
         });
         emailForm.password.autocomplete = su ? 'new-password' : 'current-password';
-        $('auth-forgot').classList.toggle('hidden', su);
+        // Reset emails need a custom SMTP sender in Supabase; until then the link stays hidden.
+        $('auth-forgot').classList.toggle('hidden', su || !RESET_EMAILS_ENABLED);
       }
       function setMode(m) { authMode = m; setMsg(emailForm, ''); applyMode(); }
       $('auth-switch').addEventListener('click', () => setMode(authMode === 'signup' ? 'login' : 'signup'));
