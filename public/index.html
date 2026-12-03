@@ -346,7 +346,7 @@
     </section>
 
     <footer>
-      <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a></p>
+      <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a> · <a href="mailto:info@poodies.app">info@poodies.app</a></p>
     </footer>
   </div>
 
@@ -384,7 +384,8 @@
       document.getElementById('btn-es').classList.toggle('active', lang === 'es');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
       document.getElementById('footer-text').innerHTML = TEXT[lang].footer +
-        '<a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>';
+        '<a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>' +
+        ' · <a href="mailto:info@poodies.app">info@poodies.app</a>';
       document.documentElement.lang = lang;
       currentLang = lang;
       if (window.onLangChange) window.onLangChange(lang);
