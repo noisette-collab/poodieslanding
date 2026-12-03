@@ -862,8 +862,8 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
           num: x => String(x).replace('.', ','),
           you: 'Estás aquí',
-          bestNear: km => 'Los mejores baños a menos de ' + km + ' km',
-          closest: 'No hay baños a menos de 3 km. Estos son los más cercanos:',
+          bestNear: m => 'Los mejores baños a menos de ' + m + ' metros',
+          closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
           mapLabel: 'Mapa de baños'
         },
         en: {
@@ -890,8 +890,8 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
           num: x => String(x),
           you: 'You are here',
-          bestNear: km => 'The best bathrooms within ' + km + ' km',
-          closest: 'No bathrooms within 3 km. These are the closest:',
+          bestNear: m => 'The best bathrooms within ' + m + ' metres',
+          closest: 'No bathrooms within 500 metres. These are the closest:',
           mapLabel: 'Bathroom map'
         }
       };
@@ -1065,13 +1065,13 @@
         // bathrooms near them, best score first. Before that, the map alone avoids suggesting
         // places that may be far away.
         if (selected || !me || !bathrooms.length) return;
-        const NEAR_KM = 3;
+        const NEAR_KM = 0.5; // walking distance when you need a bathroom now
         const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
         let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
         if (items.length) {
           items.sort((a, b) => ((b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1)) || (distanceKm(me, a) - distanceKm(me, b)));
           items = items.slice(0, 10);
-          titleEl.textContent = t.bestNear(NEAR_KM);
+          titleEl.textContent = t.bestNear(Math.round(NEAR_KM * 1000));
         } else {
           items = byDistance.slice(0, 5);
           titleEl.textContent = t.closest;
