@@ -179,15 +179,27 @@
     }
     .feature h3 { margin-bottom: 8px; font-size: 1.15rem; color: #1a202c; }
     .feature p { color: var(--muted); font-size: 0.95rem; }
-    .good-guest {
-      background: var(--lavender-soft);
-      border-left: 4px solid var(--teal);
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin: -40px 0 80px;
+    /* Two actions (rate existing / add new) as tappable cards, then the community line as plain info */
+    .actions { display: grid; gap: 14px; padding: 40px 0 0; max-width: 720px; margin: 0 auto; }
+    a.action-card {
+      display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit;
+      background: var(--card); border: 2px solid var(--teal); border-radius: 16px; padding: 20px 22px;
+      box-shadow: 0 4px 12px rgba(89, 173, 176, 0.12); transition: transform .15s, background .15s;
     }
-    .good-guest h3 { margin-bottom: 6px; font-size: 1.1rem; color: #1a202c; }
-    .good-guest p, .good-guest li { color: var(--text); font-size: 0.98rem; }
+    a.action-card:hover, a.action-card:focus-visible { background: var(--lavender-soft); transform: translateY(-2px); }
+    .action-card .action-text { flex: 1; min-width: 0; }
+    .action-card h3 { font-size: 1.15rem; color: #1a202c; margin-bottom: 4px; }
+    .action-card p { color: var(--muted); font-size: 0.95rem; }
+    .action-card .go { flex: none; background: var(--teal); color: #fff; font-weight: 700; border-radius: 999px; padding: 8px 14px; font-size: 0.92rem; white-space: nowrap; }
+    .community-note { text-align: center; color: #1a2332; font-size: 0.98rem; max-width: 620px; margin: 28px auto 40px; padding: 0 8px; }
+    .community-note strong { color: var(--teal-hover); }
+    /* Information, not an action: plain text between thin rules, no card */
+    .good-guest {
+      max-width: 680px; margin: 0 auto 72px; padding: 22px 4px;
+      border-top: 1px solid #cbd5e0; border-bottom: 1px solid #cbd5e0; background: none;
+    }
+    .good-guest h3 { margin-bottom: 8px; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: #718096; font-weight: 700; }
+    .good-guest p, .good-guest li { color: #2d3748; font-size: 0.98rem; font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
     .good-guest ul { margin: 10px 0 0 20px; display: grid; gap: 6px; }
     footer {
       text-align: center;
@@ -249,6 +261,32 @@
     }
     .locate-btn:hover { background: var(--teal-hover); }
     .locate-btn:disabled { opacity: 0.7; cursor: wait; }
+    .add-btn {
+      background: #fff; color: var(--teal-hover); border: 2px solid var(--teal); padding: 9px 16px; border-radius: 8px;
+      font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    }
+    .add-btn:hover, .add-btn.on { background: var(--lavender-soft); }
+    .first-screen .add-btn { padding: 7px 12px; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .add-place { margin-top: 16px; background: var(--card); border: 2px solid var(--teal); border-radius: 16px; padding: 18px; }
+    .add-place h3 { font-size: 1.2rem; color: #1a202c; margin-bottom: 4px; }
+    .add-help { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    .add-search { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+    .add-results { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+    .add-results button {
+      width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      cursor: pointer; font-size: 0.95rem; color: var(--text);
+    }
+    .add-results button:hover { border-color: var(--teal); background: var(--lavender-soft); }
+    .add-results .r-name { font-weight: 700; color: #1a202c; display: block; }
+    .add-results .r-meta { color: var(--muted); font-size: 0.85rem; }
+    .add-note { color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
+    .add-chosen { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; background: var(--lavender-soft); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+    .add-chosen .detail-name { font-size: 1.1rem; }
+    .add-dup { background: #fffbea; border: 1px solid #f6e05e; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.92rem; }
+    .add-dup button { margin-top: 6px; }
+    .add-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .pending-pin { background: #a0aec0; font-size: 1rem; }
+    .pending-note { background: #fffbea; border: 1px solid #f6e05e; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 0.92rem; }
     .map-status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; }
     .map-status.err { color: #c53030; }
     #bath-map {
@@ -466,31 +504,36 @@
       <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
       <div class="map-toolbar">
         <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
+        <button type="button" class="add-btn" id="add-btn" data-i18n="addPlace">＋ Añadir un local</button>
         <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
       </div>
       <div id="bath-map" role="region" aria-label="Mapa"></div>
       <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
       <ul class="bath-list" id="bath-list"></ul>
       <div class="bath-detail hidden" id="bath-detail" aria-live="polite"></div>
+      <div class="add-place hidden" id="add-place" aria-live="polite"></div>
     </section>
     </div>
 
     <!-- Features and tips (per language) -->
     <div class="lang lang-es">
-      <section class="features">
-        <div class="feature">
-          <h3>Valora baños</h3>
-          <p>Limpieza, papel, jabón, olor y más. Opiniones reales de gente que ya ha estado allí.</p>
-        </div>
-        <div class="feature">
-          <h3>Añade lugares</h3>
-          <p>Comparte los baños limpios que descubras en tu barrio, en tu ciudad o de viaje. Ayuda a otros.</p>
-        </div>
-        <div class="feature">
-          <h3>Comunidad global</h3>
-          <p>Para cualquiera que quiera evitar sorpresas desagradables, esté donde esté.</p>
-        </div>
+      <section class="actions">
+        <a class="action-card" href="#valorar">
+          <div class="action-text">
+            <h3>Valora baños existentes</h3>
+            <p>Papel, jabón, olor, limpieza y más. Elige un baño en el mapa y puntúalo.</p>
+          </div>
+          <span class="go">Valorar →</span>
+        </a>
+        <a class="action-card" href="#anadir">
+          <div class="action-text">
+            <h3>Añade baños nuevos</h3>
+            <p>¿Has estado en un bar o restaurante que no sale? Añádelo y puntúa su baño.</p>
+          </div>
+          <span class="go">Añadir →</span>
+        </a>
       </section>
+      <p class="community-note">🌍 <strong>Una comunidad global</strong> para cualquiera que quiera evitar sorpresas desagradables, esté donde esté.</p>
       <aside class="good-guest">
         <h3>Poodies depende de todos</h3>
         <p>Los baños limpios no salen solos: también dependen de nosotros, los que los usamos.</p>
@@ -501,20 +544,23 @@
       </aside>
     </div>
     <div class="lang lang-en hidden">
-      <section class="features">
-        <div class="feature">
-          <h3>Rate bathrooms</h3>
-          <p>Cleanliness, toilet paper, soap, smell and more. Real opinions from people who have been there.</p>
-        </div>
-        <div class="feature">
-          <h3>Add places</h3>
-          <p>Share the clean bathrooms you find in your neighborhood, your city or on a trip. Help others.</p>
-        </div>
-        <div class="feature">
-          <h3>Global community</h3>
-          <p>For anyone who wants to avoid unpleasant surprises, wherever they are.</p>
-        </div>
+      <section class="actions">
+        <a class="action-card" href="#valorar">
+          <div class="action-text">
+            <h3>Rate existing bathrooms</h3>
+            <p>Toilet paper, soap, smell, cleanliness and more. Pick a bathroom on the map and rate it.</p>
+          </div>
+          <span class="go">Rate →</span>
+        </a>
+        <a class="action-card" href="#anadir">
+          <div class="action-text">
+            <h3>Add new bathrooms</h3>
+            <p>Been to a bar or restaurant that isn't here? Add it and rate its bathroom.</p>
+          </div>
+          <span class="go">Add →</span>
+        </a>
       </section>
+      <p class="community-note">🌍 <strong>A global community</strong> for anyone who wants to avoid unpleasant surprises, wherever they are.</p>
       <aside class="good-guest">
         <h3>Poodies depends on all of us</h3>
         <p>Clean bathrooms don't happen by themselves: they also depend on us, the people who use them.</p>
@@ -843,7 +889,28 @@
           you: 'Estás aquí',
           bestNear: m => 'Los mejores baños a menos de ' + m + ' metros',
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
-          mapLabel: 'Mapa de baños'
+          mapLabel: 'Mapa de baños',
+          pickToRate: 'Toca un baño del mapa para ver su nota y valorarlo.',
+          addPlace: '＋ Añadir un local',
+          addTitle: 'Añade un bar o restaurante',
+          addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
+          addSearch: 'Nombre del local (p. ej. Bar Pinotxo)',
+          addTapHint: 'También puedes tocar el mapa justo donde está el local.',
+          addSearching: 'Buscando…',
+          addNone: 'No encontramos ningún local. Prueba con otro nombre o toca el mapa más cerca.',
+          addErr: 'No hemos podido buscar ahora mismo. Inténtalo de nuevo.',
+          addNear: 'Locales en ese punto del mapa:',
+          addChange: 'Cambiar',
+          addCancel: '✕ Cancelar',
+          addDup: n => 'Parece que «' + n + '» ya está en Poodies.',
+          addOpenDup: 'Ver y puntuar ese baño',
+          addSend: 'Añadir y enviar valoración',
+          addThanks: '¡Gracias! Revisaremos el local y tu valoración antes de publicarlos en el mapa.',
+          addExists: 'Este local ya está en Poodies o alguien lo ha propuesto y lo estamos revisando.',
+          addLimit: 'Tienes muchos locales pendientes de revisión. Espera a que los revisemos.',
+          addLogin: 'Entra para añadir un local',
+          pending: 'Pendiente de revisión: lo verás en el mapa cuando lo aprobemos.',
+          cats: { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' }
         },
         en: {
           mapTitle: 'Bathrooms near you',
@@ -884,7 +951,28 @@
           you: 'You are here',
           bestNear: m => 'The best bathrooms within ' + m + ' metres',
           closest: 'No bathrooms within 500 metres. These are the closest:',
-          mapLabel: 'Bathroom map'
+          mapLabel: 'Bathroom map',
+          pickToRate: 'Tap a bathroom on the map to see its score and rate it.',
+          addPlace: '＋ Add a place',
+          addTitle: 'Add a bar or restaurant',
+          addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
+          addSearch: 'Place name (e.g. Bar Pinotxo)',
+          addTapHint: 'You can also tap the map right where the place is.',
+          addSearching: 'Searching…',
+          addNone: "We couldn't find a place. Try another name or tap closer on the map.",
+          addErr: "We couldn't search right now. Please try again.",
+          addNear: 'Places at that spot on the map:',
+          addChange: 'Change',
+          addCancel: '✕ Cancel',
+          addDup: n => 'Looks like “' + n + '” is already on Poodies.',
+          addOpenDup: 'See and rate that bathroom',
+          addSend: 'Add and send rating',
+          addThanks: "Thanks! We'll review the place and your rating before showing them on the map.",
+          addExists: "This place is already on Poodies, or someone proposed it and we're reviewing it.",
+          addLimit: 'You have many places waiting for review. Please wait until we review them.',
+          addLogin: 'Log in to add a place',
+          pending: "Waiting for review: you'll see it on the map once we approve it.",
+          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
       const T = () => MAP_TEXT[currentLang] || MAP_TEXT.es;
@@ -920,10 +1008,11 @@
       }
 
       function scoreClass(b) {
+        if (b.pending) return 'pending-pin';
         if (!b.ratings_count) return 'score-none';
         return b.avg_score >= 3.5 ? 'score-good' : b.avg_score >= 2.5 ? 'score-mid' : 'score-bad';
       }
-      function scoreText(b) { return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
+      function scoreText(b) { if (b.pending) return '⏳'; return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
       function pinIcon(b) {
         return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
           html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) + '</div>' });
@@ -952,6 +1041,86 @@
         myRated = new Set(data.map(r => r.bathroom_id));
       }
 
+      // The rating form: only choices, never free text (1-5 criteria plus optional info and yes/no extras).
+      function buildRateForm(sendLabel, onSend) {
+        const t = T();
+        const form = el('div', 'rate-form');
+        form.appendChild(el('div', 'rate-label', t.rateLabel));
+        form.appendChild(el('div', 'rate-help', t.rateHelp));
+        const answers = {};
+        const sendBtn = el('button', 'rate-send', sendLabel);
+        const refresh = () => {
+          const left = CRITERIA.filter(k => !answers[k]).length;
+          sendBtn.disabled = left > 0;
+          sendBtn.textContent = left ? t.missing(left) : sendLabel;
+        };
+        CRITERIA.forEach(k => {
+          const row = el('div', 'rate-row');
+          row.appendChild(el('div', 'rate-row-label', t.criteria[k]));
+          const grid = el('div', 'rate-grid');
+          for (let n = 1; n <= 5; n++) {
+            const btn = el('button', null, String(n));
+            btn.type = 'button';
+            btn.setAttribute('aria-label', t.criteria[k] + ' ' + n);
+            btn.addEventListener('click', () => {
+              answers[k] = n;
+              grid.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i + 1 === n));
+              refresh();
+            });
+            grid.appendChild(btn);
+          }
+          row.appendChild(grid);
+          form.appendChild(row);
+        });
+        form.appendChild(el('div', 'rate-label rate-extras-label', t.infoLabel));
+        [['toilet_count', t.countLabel, t.counts]].forEach(([k, label, opts]) => {
+          const row = el('div', 'extra-row');
+          row.appendChild(el('div', 'rate-row-label', label));
+          const group = el('div', 'pick-3');
+          opts.forEach((txt, i) => {
+            const btn = el('button', null, txt);
+            btn.type = 'button';
+            btn.addEventListener('click', () => {
+              answers[k] = answers[k] === i + 1 ? undefined : i + 1; // tap again to clear
+              group.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', answers[k] === j + 1));
+            });
+            group.appendChild(btn);
+          });
+          row.appendChild(group);
+          form.appendChild(row);
+        });
+        form.appendChild(el('div', 'rate-label rate-extras-label', t.extrasLabel));
+        EXTRAS.forEach(k => {
+          const row = el('div', 'extra-row');
+          row.appendChild(el('div', 'rate-row-label', t.extras[k]));
+          const pair = el('div', 'yes-no');
+          [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
+            const btn = el('button', null, txt);
+            btn.type = 'button';
+            btn.addEventListener('click', () => {
+              answers[k] = answers[k] === v ? undefined : v; // tap again to clear
+              pair.querySelectorAll('button').forEach(x => x.classList.toggle('on', answers[k] === (x.textContent === t.yes)));
+            });
+            pair.appendChild(btn);
+          });
+          row.appendChild(pair);
+          form.appendChild(row);
+        });
+        sendBtn.type = 'button';
+        sendBtn.addEventListener('click', () => onSend(answers, form, sendBtn));
+        form.appendChild(sendBtn);
+        refresh();
+        return form;
+      }
+      function ratingRow(bathroomId, answers) {
+        const row = { bathroom_id: bathroomId };
+        CRITERIA.forEach(k => { row[k] = answers[k]; });
+        EXTRAS.concat(['toilet_count']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
+        // The database also computes this; sent so the row is valid on its own.
+        row.score = Math.round(CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length);
+        return row;
+      }
+
       // Rating controls for one bathroom: log-in button, 1-5 buttons, or "already rated".
       function ratingBlock(b) {
         const t = T();
@@ -965,74 +1134,7 @@
         } else if (rated(b.id)) {
           msg.textContent = t.already;
         } else {
-          // Only choices, never free text: five 1-5 criteria plus optional yes/no extras.
-          const form = el('div', 'rate-form');
-          form.appendChild(el('div', 'rate-label', t.rateLabel));
-          form.appendChild(el('div', 'rate-help', t.rateHelp));
-          const answers = {};
-          const sendBtn = el('button', 'rate-send', t.send);
-          const refresh = () => {
-            const left = CRITERIA.filter(k => !answers[k]).length;
-            sendBtn.disabled = left > 0;
-            sendBtn.textContent = left ? t.missing(left) : t.send;
-          };
-          CRITERIA.forEach(k => {
-            const row = el('div', 'rate-row');
-            row.appendChild(el('div', 'rate-row-label', t.criteria[k]));
-            const grid = el('div', 'rate-grid');
-            for (let n = 1; n <= 5; n++) {
-              const btn = el('button', null, String(n));
-              btn.type = 'button';
-              btn.setAttribute('aria-label', t.criteria[k] + ' ' + n);
-              btn.addEventListener('click', () => {
-                answers[k] = n;
-                grid.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i + 1 === n));
-                refresh();
-              });
-              grid.appendChild(btn);
-            }
-            row.appendChild(grid);
-            form.appendChild(row);
-          });
-          form.appendChild(el('div', 'rate-label rate-extras-label', t.infoLabel));
-          [['toilet_count', t.countLabel, t.counts]].forEach(([k, label, opts]) => {
-            const row = el('div', 'extra-row');
-            row.appendChild(el('div', 'rate-row-label', label));
-            const group = el('div', 'pick-3');
-            opts.forEach((txt, i) => {
-              const btn = el('button', null, txt);
-              btn.type = 'button';
-              btn.addEventListener('click', () => {
-                answers[k] = answers[k] === i + 1 ? undefined : i + 1; // tap again to clear
-                group.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', answers[k] === j + 1));
-              });
-              group.appendChild(btn);
-            });
-            row.appendChild(group);
-            form.appendChild(row);
-          });
-          form.appendChild(el('div', 'rate-label rate-extras-label', t.extrasLabel));
-          EXTRAS.forEach(k => {
-            const row = el('div', 'extra-row');
-            row.appendChild(el('div', 'rate-row-label', t.extras[k]));
-            const pair = el('div', 'yes-no');
-            [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
-              const btn = el('button', null, txt);
-              btn.type = 'button';
-              btn.addEventListener('click', () => {
-                answers[k] = answers[k] === v ? undefined : v; // tap again to clear
-                pair.querySelectorAll('button').forEach(x => x.classList.toggle('on', answers[k] === (x.textContent === t.yes)));
-              });
-              pair.appendChild(btn);
-            });
-            row.appendChild(pair);
-            form.appendChild(row);
-          });
-          sendBtn.type = 'button';
-          sendBtn.addEventListener('click', () => sendRating(b, answers, form, sendBtn, msg));
-          form.appendChild(sendBtn);
-          refresh();
-          box.appendChild(form);
+          box.appendChild(buildRateForm(t.send, (answers, form, sendBtn) => sendRating(b, answers, form, sendBtn, msg)));
         }
         box.appendChild(msg);
         return box;
@@ -1108,10 +1210,12 @@
           });
           detailEl.appendChild(chips);
         }
+        if (b.pending) { detailEl.appendChild(el('div', 'pending-note', t.pending)); return; }
         detailEl.appendChild(ratingBlock(b));
       }
 
       function select(b) {
+        if (b && adding) closeAdd();
         selected = b;
         renderMarkers();
         renderList();
@@ -1124,11 +1228,7 @@
         sendBtn.disabled = true;
         msg.className = 'rate-msg';
         msg.textContent = t.sending;
-        const row = { bathroom_id: b.id };
-        CRITERIA.forEach(k => { row[k] = answers[k]; });
-        EXTRAS.concat(['toilet_count']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
-        // The database also computes this; sent so the row is valid on its own.
-        row.score = Math.round(CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length);
+        const row = ratingRow(b.id, answers);
         try {
           const { error } = await sb.from('ratings').insert(row);
           // 23505 = this person already rated this bathroom.
@@ -1187,7 +1287,7 @@
       function renderMarkers() {
         Object.values(markers).forEach(m => m.remove());
         markers = {};
-        bathrooms.forEach(b => {
+        bathrooms.concat(myPending).forEach(b => {
           markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name })
             .on('click', () => select(b))
             .addTo(map);
@@ -1235,10 +1335,264 @@
         }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
       });
 
+
+      // ---- Add a new place --------------------------------------------------------------
+      // People pick the place from OpenStreetMap (search by name or tap the map), so the name and
+      // address come from the map data, never typed in. The place and its first rating stay
+      // pending until an admin approves them.
+      const addBtn = document.getElementById('add-btn');
+      const addEl = document.getElementById('add-place');
+      const PHOTON = 'https://photon.komoot.io/';
+      const PLACE_TAGS = ['amenity', 'shop', 'tourism', 'aeroway', 'leisure', 'railway:station', 'public_transport:station'];
+      let adding = false, addResults = [], addChosen = null, addState = 'search', addQuery = '', addNote = '', searchTimer = null, searchSeq = 0;
+      let tapMarker = null;
+
+      function placeFromFeature(f) {
+        const p = f.properties || {};
+        const [lng, lat] = f.geometry.coordinates;
+        const street = [p.street, p.housenumber].filter(Boolean).join(', ');
+        return {
+          name: (p.name || '').trim().slice(0, 120),
+          address: (street || p.district || p.locality || '').slice(0, 200) || null,
+          city: (p.city || p.town || p.village || p.county || '').slice(0, 80) || null,
+          lat, lng,
+          osm_type: p.osm_type, osm_id: p.osm_id,
+          category: (p.osm_value || '').slice(0, 40) || null
+        };
+      }
+      function catLabel(c) { return (c && T().cats[c]) || ''; }
+      async function photon(path) {
+        const res = await fetch(PHOTON + path + PLACE_TAGS.map(x => '&osm_tag=' + encodeURIComponent(x)).join(''));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const seen = new Set();
+        return (data.features || []).map(placeFromFeature).filter(pl => {
+          const key = pl.osm_type + pl.osm_id;
+          if (!pl.name || !pl.osm_id || !['N', 'W', 'R'].includes(pl.osm_type) || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+      function searchByName(q) {
+        clearTimeout(searchTimer);
+        addQuery = q;
+        if (q.trim().length < 3) { addResults = []; addNote = ''; renderAddResults(); return; }
+        searchTimer = setTimeout(async () => {
+          const seq = ++searchSeq;
+          addNote = T().addSearching; renderAddResults();
+          const c = map.getCenter();
+          try {
+            const r = await photon('api/?q=' + encodeURIComponent(q.trim()) + '&lat=' + c.lat.toFixed(5) + '&lon=' + c.lng.toFixed(5) + '&limit=8');
+            if (seq !== searchSeq) return;
+            addResults = r; addNote = r.length ? '' : T().addNone;
+          } catch (err) {
+            console.error('Place search failed', err);
+            if (seq !== searchSeq) return;
+            addResults = []; addNote = T().addErr;
+          }
+          renderAddResults();
+        }, 350);
+      }
+      async function searchAtPoint(latlng) {
+        const seq = ++searchSeq;
+        if (tapMarker) tapMarker.remove();
+        tapMarker = L.circleMarker(latlng, { radius: 9, color: '#59adb0', weight: 3, fillOpacity: 0.2 }).addTo(map);
+        addState = 'search'; addChosen = null; addResults = []; addNote = T().addSearching;
+        renderAdd();
+        try {
+          const r = await photon('reverse?lat=' + latlng.lat.toFixed(6) + '&lon=' + latlng.lng.toFixed(6) + '&radius=0.08&limit=10');
+          if (seq !== searchSeq) return;
+          r.sort((a, b) => distanceKm(latlng, a) - distanceKm(latlng, b));
+          addResults = r; addNote = r.length ? T().addNear : T().addNone;
+        } catch (err) {
+          console.error('Place lookup failed', err);
+          if (seq !== searchSeq) return;
+          addResults = []; addNote = T().addErr;
+        }
+        renderAdd();
+      }
+      // An existing (or own pending) bathroom that is probably the same place.
+      function existingMatch(pl) {
+        const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        const n = norm(pl.name);
+        return bathrooms.concat(myPending).find(b =>
+          (b.osm_id && String(b.osm_id) === String(pl.osm_id) && b.osm_type === pl.osm_type) ||
+          (distanceKm(b, pl) < 0.06 && n && (norm(b.name).includes(n) || n.includes(norm(b.name))))
+        ) || null;
+      }
+      function placeButton(pl, onPick) {
+        const btn = el('button');
+        btn.type = 'button';
+        btn.appendChild(el('span', 'r-name', pl.name));
+        const meta = [catLabel(pl.category), pl.address, pl.city].filter(Boolean).join(' · ');
+        if (meta) btn.appendChild(el('span', 'r-meta', meta));
+        btn.addEventListener('click', onPick);
+        return btn;
+      }
+      function renderAddResults() {
+        const list = addEl.querySelector('.add-results');
+        const note = addEl.querySelector('.add-note');
+        if (!list) return;
+        list.innerHTML = '';
+        addResults.forEach(pl => {
+          const li = el('li');
+          li.appendChild(placeButton(pl, () => choosePlace(pl)));
+          list.appendChild(li);
+        });
+        note.textContent = addNote || T().addTapHint;
+      }
+      function choosePlace(pl) {
+        addChosen = pl; addState = 'rate';
+        if (tapMarker) tapMarker.remove();
+        tapMarker = L.circleMarker([pl.lat, pl.lng], { radius: 11, color: '#59adb0', weight: 4, fillOpacity: 0.35 }).addTo(map);
+        map.setView([pl.lat, pl.lng], Math.max(map.getZoom(), 17));
+        renderAdd();
+        addEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function renderAdd() {
+        const t = T();
+        addBtn.classList.toggle('on', adding);
+        addEl.classList.toggle('hidden', !adding);
+        addEl.innerHTML = '';
+        if (!adding) return;
+        addEl.appendChild(el('h3', null, t.addTitle));
+        if (!window.poodiesAuth.profile) {
+          addEl.appendChild(el('p', 'add-help', t.addHelp));
+          const btn = el('button', 'rate-login', t.addLogin);
+          btn.type = 'button';
+          btn.addEventListener('click', () => window.poodiesAuth.open());
+          addEl.appendChild(btn);
+        } else if (addState === 'done') {
+          addEl.appendChild(el('div', 'rate-msg', t.addThanks));
+        } else if (addState === 'rate' && addChosen) {
+          const pl = addChosen;
+          const chosen = el('div', 'add-chosen');
+          const info = el('div', 'detail-info');
+          info.appendChild(el('div', 'detail-name', pl.name));
+          const meta = [catLabel(pl.category), pl.address, pl.city].filter(Boolean).join(' · ');
+          if (meta) info.appendChild(el('div', 'detail-meta', meta));
+          chosen.appendChild(info);
+          const change = el('button', 'detail-close', t.addChange);
+          change.type = 'button';
+          change.addEventListener('click', () => { addChosen = null; addState = 'search'; renderAdd(); });
+          chosen.appendChild(change);
+          addEl.appendChild(chosen);
+          const dup = existingMatch(pl);
+          if (dup) {
+            const box = el('div', 'add-dup', t.addDup(dup.name));
+            if (!dup.pending) {
+              const open = el('button', 'detail-close', t.addOpenDup);
+              open.type = 'button';
+              open.addEventListener('click', () => { closeAdd(); map.setView([dup.lat, dup.lng], 17); select(dup); });
+              box.appendChild(el('br'));
+              box.appendChild(open);
+            }
+            addEl.appendChild(box);
+          }
+          if (!dup || !dup.pending) {
+            const msg = el('div', 'rate-msg');
+            addEl.appendChild(buildRateForm(t.addSend, (answers, form, sendBtn) => sendNewPlace(pl, answers, form, sendBtn, msg)));
+            addEl.appendChild(msg);
+          }
+        } else {
+          addEl.appendChild(el('p', 'add-help', t.addHelp));
+          const input = el('input', 'add-search');
+          input.type = 'search';
+          input.placeholder = t.addSearch;
+          input.setAttribute('aria-label', t.addSearch);
+          input.autocomplete = 'off';
+          input.value = addQuery;
+          input.addEventListener('input', () => searchByName(input.value));
+          addEl.appendChild(input);
+          addEl.appendChild(el('ul', 'add-results'));
+          addEl.appendChild(el('p', 'add-note'));
+          renderAddResults();
+        }
+        const actions = el('div', 'add-actions');
+        const cancel = el('button', 'detail-close', addState === 'done' ? '✕ ' + t.close : t.addCancel);
+        cancel.type = 'button';
+        cancel.addEventListener('click', closeAdd);
+        actions.appendChild(cancel);
+        addEl.appendChild(actions);
+      }
+      function openAdd() {
+        adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = ''; addQuery = '';
+        select(null);
+        renderAdd();
+        addEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const input = addEl.querySelector('.add-search');
+        if (input && window.matchMedia('(min-width: 860px)').matches) input.focus({ preventScroll: true });
+      }
+      function closeAdd() {
+        adding = false; searchSeq++;
+        if (tapMarker) { tapMarker.remove(); tapMarker = null; }
+        renderAdd();
+        if (location.hash === '#anadir') history.replaceState(null, '', location.pathname + location.search);
+      }
+      addBtn.addEventListener('click', () => adding ? closeAdd() : openAdd());
+      map.on('click', e => { if (adding && addState !== 'done' && window.poodiesAuth.profile) searchAtPoint(e.latlng); });
+
+      async function sendNewPlace(pl, answers, form, sendBtn, msg) {
+        const t = T();
+        sendBtn.disabled = true;
+        msg.className = 'rate-msg';
+        msg.textContent = t.sending;
+        try {
+          const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
+            osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category, status: 'pending',
+            created_by: window.poodiesAuth.user.id };
+          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id').single();
+          if (error) {
+            msg.className = 'rate-msg err';
+            if (error.code === '23505') { msg.textContent = t.addExists; return; }
+            if (error.code === 'P0001') { msg.textContent = t.addLimit; return; }
+            throw error;
+          }
+          const { error: rErr } = await sb.from('ratings').insert(ratingRow(data.id, answers));
+          if (rErr && rErr.code !== '23505') throw rErr;
+          markRated(data.id);
+          myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
+          renderMarkers();
+          addState = 'done';
+          renderAdd();
+        } catch (err) {
+          console.error('Adding a place failed', err);
+          msg.className = 'rate-msg err';
+          msg.textContent = t.rateErr;
+          sendBtn.disabled = false;
+        }
+      }
+
+      // Places this person proposed that are still waiting for review: shown only to them, in grey.
+      let myPending = [];
+      async function loadMyPending(user) {
+        myPending = [];
+        if (!user) return;
+        const { data, error } = await sb.from('bathrooms').select('id, name, address, city, lat, lng, osm_type, osm_id')
+          .eq('created_by', user.id).eq('status', 'pending');
+        if (error) { console.error('Loading my pending places failed', error); return; }
+        myPending = data.map(b => Object.assign({ pending: true, ratings_count: 0 }, b));
+      }
+
+      // Links from the cards under the map: #valorar (rate existing) and #anadir (add new).
+      function followHash() {
+        if (location.hash === '#anadir') {
+          document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
+          if (!adding) openAdd();
+        } else if (location.hash === '#valorar') {
+          if (adding) closeAdd();
+          document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
+          setStatus('pickToRate');
+        }
+      }
+      window.addEventListener('hashchange', followHash);
+
       window.onAuthChange = async function (auth) {
         map.closePopup();
-        await loadMyRatings(auth.user);
+        await Promise.all([loadMyRatings(auth.user), loadMyPending(auth.user)]);
+        renderMarkers();
         renderDetail();
+        renderAdd();
       };
 
       window.onLangChange = function () {
@@ -1251,9 +1605,10 @@
         renderMarkers();
         renderList();
         renderDetail();
+        renderAdd();
       };
       window.onLangChange(currentLang);
-      loadBathrooms();
+      loadBathrooms().then(followHash);
     })();
   </script>
 </body>

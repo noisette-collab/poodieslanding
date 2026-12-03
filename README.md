@@ -30,3 +30,10 @@ see everything in the dashboard). Only signed-in people with a profile can rate 
 one rating per person and bathroom; ratings stay `pending` until the team approves them.
 The schema is in `supabase/migrations/`. In Supabase → Authentication → URL Configuration,
 the Site URL must be `https://poodies.app` and the redirect list must include the preview domains.
+
+## Adding new places
+Signed-in people can add a bar or restaurant with "＋ Añadir un local" (or the `#anadir` link). They pick
+the place from OpenStreetMap (search by name with Photon, or tap the map), so the name and address come
+from the map data, and then rate it. The new row in `bathrooms` has `status = 'pending'` (hidden from the
+public map, `published` follows `status`), and its rating is pending too. An admin approves both; after that
+everyone can rate it. The person who added it sees it on the map as a grey ⏳ pin until then.
