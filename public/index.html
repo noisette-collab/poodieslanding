@@ -277,7 +277,8 @@
     .rate-grid button:disabled { opacity: 0.6; cursor: wait; }
     .rate-msg { font-size: 0.85rem; font-weight: 600; color: var(--teal-hover); }
     .rate-msg.err { color: #c53030; }
-    .bath-list { list-style: none; margin-top: 16px; display: grid; gap: 8px; }
+    .bath-list-title { margin-top: 16px; font-size: 1.05rem; color: #1a202c; }
+    .bath-list { list-style: none; margin-top: 8px; display: grid; gap: 8px; }
     .bath-list li {
       display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
       background: var(--card); border: 1px solid var(--border); cursor: pointer;
@@ -418,6 +419,7 @@
         <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
       </div>
       <div id="bath-map" role="region" aria-label="Mapa"></div>
+      <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
       <ul class="bath-list" id="bath-list"></ul>
     </section>
     </div>
@@ -783,6 +785,8 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
           num: x => String(x).replace('.', ','),
           you: 'Estás aquí',
+          bestNear: km => 'Los mejores baños a menos de ' + km + ' km',
+          closest: 'No hay baños a menos de 3 km. Estos son los más cercanos:',
           mapLabel: 'Mapa de baños'
         },
         en: {
@@ -806,6 +810,8 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
           num: x => String(x),
           you: 'You are here',
+          bestNear: km => 'The best bathrooms within ' + km + ' km',
+          closest: 'No bathrooms within 3 km. These are the closest:',
           mapLabel: 'Bathroom map'
         }
       };
@@ -925,11 +931,25 @@
       function renderList() {
         const t = T();
         listEl.innerHTML = '';
-        if (!bathrooms.length) return;
-        let items = bathrooms.slice();
-        if (me) items.sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
-        else items.sort((a, b) => (b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1));
-        items.slice(0, 5).forEach(b => {
+        const titleEl = document.getElementById('bath-list-title');
+        titleEl.classList.add('hidden');
+        // The list only appears once the visitor shares their location: a ranking of the
+        // bathrooms near them, best score first. Before that, the map alone avoids suggesting
+        // places that may be far away.
+        if (!me || !bathrooms.length) return;
+        const NEAR_KM = 3;
+        const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
+        let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
+        if (items.length) {
+          items.sort((a, b) => ((b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1)) || (distanceKm(me, a) - distanceKm(me, b)));
+          items = items.slice(0, 10);
+          titleEl.textContent = t.bestNear(NEAR_KM);
+        } else {
+          items = byDistance.slice(0, 5);
+          titleEl.textContent = t.closest;
+        }
+        titleEl.classList.remove('hidden');
+        items.forEach(b => {
           const li = el('li');
           li.tabIndex = 0;
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
