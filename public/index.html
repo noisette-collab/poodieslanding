@@ -434,6 +434,15 @@
     .auth-dialog .auth-msg.err { color: #c53030; }
     .auth-dialog .link-btn { background: none; border: none; color: var(--teal-hover); cursor: pointer; font-size: 0.9rem; text-decoration: underline; justify-self: start; }
     #auth-forgot { justify-self: center; font-size: 0.88rem; }
+    .pw-wrap { position: relative; display: block; }
+    .pw-wrap input { width: 100%; padding-right: 46px; }
+    .pw-toggle {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: none;
+      font-size: 1.15rem; padding: 6px 8px; cursor: pointer; opacity: 0.55; line-height: 1;
+    }
+    .pw-toggle[aria-pressed="true"] { opacity: 1; }
+    .auth-dialog label.remember { display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; }
+    .auth-dialog label.remember input { width: 18px; height: 18px; padding: 0; accent-color: var(--teal); }
     .auth-switch {
       margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.95rem; color: var(--text);
     }
@@ -478,8 +487,9 @@
           <input type="email" name="email" autocomplete="username" required />
         </label>
         <label><span data-auth-i18n="password">Contraseña</span>
-          <input type="password" name="password" autocomplete="current-password" minlength="6" required />
+          <span class="pw-wrap"><input type="password" name="password" autocomplete="current-password" minlength="6" required /><button type="button" class="pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">👁</button></span>
         </label>
+        <label class="remember"><input type="checkbox" name="remember" checked /> <span data-auth-i18n="remember">Recordarme en este dispositivo</span></label>
         <button type="submit" class="primary" data-auth-i18n="enter">Entrar</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
         <button type="button" class="link-btn hidden" id="auth-forgot" data-auth-i18n="forgot">¿Has olvidado tu contraseña?</button>
@@ -504,7 +514,7 @@
       <p class="auth-sub" data-auth-i18n="resetSub">Mínimo 6 caracteres.</p>
       <form id="auth-reset-form">
         <label><span data-auth-i18n="newPassword">Contraseña nueva</span>
-          <input type="password" name="password" autocomplete="new-password" minlength="6" required />
+          <span class="pw-wrap"><input type="password" name="password" autocomplete="new-password" minlength="6" required /><button type="button" class="pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">👁</button></span>
         </label>
         <button type="submit" class="primary" data-auth-i18n="savePassword">Guardar contraseña</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
@@ -715,8 +725,22 @@
     // Sign-in with Supabase Auth (email + password, no confirmation email). The first time, people fill in name, age and city,
     // saved in the "profiles" table (each person can only read and edit their own row).
     // Only signed-in people with a profile can rate bathrooms (row level security on "ratings").
+    // "Recordarme": the session lives in localStorage (survives closing the browser) when checked,
+    // or in sessionStorage (gone when the browser closes) when not.
+    const authStorage = (function () {
+      const safe = fn => { try { return fn(); } catch (e) { return null; } };
+      const remember = () => safe(() => localStorage.getItem('poodies-remember')) !== '0';
+      return {
+        getItem: k => safe(() => localStorage.getItem(k)) ?? safe(() => sessionStorage.getItem(k)),
+        setItem: (k, v) => {
+          if (remember()) { safe(() => localStorage.setItem(k, v)); safe(() => sessionStorage.removeItem(k)); }
+          else { safe(() => sessionStorage.setItem(k, v)); safe(() => localStorage.removeItem(k)); }
+        },
+        removeItem: k => { safe(() => localStorage.removeItem(k)); safe(() => sessionStorage.removeItem(k)); }
+      };
+    })();
     window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
     });
     window.poodiesAuth = { user: null, profile: null, open: null };
 
@@ -743,6 +767,7 @@
           forgot: '¿Has olvidado tu contraseña?', forgotTitle: 'Recupera tu contraseña',
           forgotSub: 'Pon tu email y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver al login',
           sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en spam.',
+          remember: 'Recordarme en este dispositivo', showPass: 'Mostrar contraseña', hidePass: 'Ocultar contraseña',
           changePassword: 'Cambiar contraseña', backToProfile: 'Volver a mi perfil', passwordChanged: 'Contraseña cambiada.',
           resetTitle: 'Elige una contraseña nueva', resetSub: 'Mínimo 6 caracteres.', newPassword: 'Contraseña nueva',
           savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!'
@@ -768,6 +793,7 @@
           forgot: 'Forgot your password?', forgotTitle: 'Reset your password',
           forgotSub: "Enter your email and we'll send you a link to choose a new password.", backToLogin: 'Back to login',
           sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check spam too.',
+          remember: 'Remember me on this device', showPass: 'Show password', hidePass: 'Hide password',
           changePassword: 'Change password', backToProfile: 'Back to my profile', passwordChanged: 'Password changed.',
           resetTitle: 'Choose a new password', resetSub: 'At least 6 characters.', newPassword: 'New password',
           savePassword: 'Save password', passwordSaved: "Password changed. You're logged in!"
@@ -863,6 +889,21 @@
       dialog.addEventListener('cancel', e => { if (window.poodiesAuth.user && !window.poodiesAuth.profile) e.preventDefault(); });
 
       // Forgotten password: email a reset link; opening it signs the person in and asks for a new password.
+      // Show / hide the password.
+      document.querySelectorAll('.pw-toggle').forEach(btn => {
+        const input = btn.previousElementSibling;
+        const label = () => btn.setAttribute('aria-label', T()[input.type === 'password' ? 'showPass' : 'hidePass']);
+        btn.addEventListener('click', () => {
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', String(show));
+          label();
+          input.focus();
+        });
+        label();
+      });
+      try { emailForm.remember.checked = localStorage.getItem('poodies-remember') !== '0'; } catch (e) {}
+
       const RESET_EMAILS_ENABLED = false;
       const forgotForm = $('auth-forgot-form'), resetForm = $('auth-reset-form');
       let changingPassword = false;
@@ -901,7 +942,7 @@
         e.preventDefault();
         const password = resetForm.password.value;
         if (password.length < 6) { setMsg(resetForm, 'shortPass', true); return; }
-        const btn = resetForm.querySelector('button');
+        const btn = resetForm.querySelector('button[type=submit]');
         btn.disabled = true;
         setMsg(resetForm, 'saving');
         const { error } = await sb.auth.updateUser({ password });
@@ -935,10 +976,11 @@
 
       emailForm.addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = emailForm.querySelector('button');
+        const btn = emailForm.querySelector('button[type=submit]');
         const email = emailForm.email.value.trim();
         const password = emailForm.password.value;
         if (password.length < 6) { setMsg(emailForm, 'shortPass', true); return; }
+        try { localStorage.setItem('poodies-remember', emailForm.remember.checked ? '1' : '0'); } catch (e) {}
         btn.disabled = true;
         setMsg(emailForm, 'entering');
         let error;
@@ -963,6 +1005,8 @@
           return;
         }
         emailForm.reset();
+        try { emailForm.remember.checked = localStorage.getItem('poodies-remember') !== '0'; } catch (e) {}
+        emailForm.password.type = 'password';
         setMsg(emailForm, '');
       });
 
@@ -973,7 +1017,7 @@
         const age = parseInt(profileForm.age.value, 10);
         if (!(age >= 13 && age <= 120)) { setMsg(profileForm, 'ageErr', true); return; }
         const row = { id: user.id, name: profileForm.name.value.trim(), age, city: profileForm.city.value.trim() };
-        const btn = profileForm.querySelector('button');
+        const btn = profileForm.querySelector('button[type=submit]');
         btn.disabled = true;
         setMsg(profileForm, 'saving');
         const { data, error } = await sb.from('profiles').upsert(row).select('name, age, city').single();
