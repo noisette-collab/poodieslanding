@@ -202,6 +202,35 @@
     .hero.hero-intro p.sub { margin-bottom: 0; }
     .signup { text-align: center; padding: 10px 0 20px; }
     .signup .cta-form { margin-top: 4px; }
+    /* First screen: the map must be visible without scrolling */
+    .first-screen { padding: 28px 0 8px; }
+    .first-screen .hero.hero-intro { padding: 0 0 18px; }
+    .first-screen .big-logo-img { width: min(70%, 320px); margin: 0 auto 16px; }
+    .first-screen .hero .tagline { font-size: clamp(1.5rem, 3.4vw, 2.2rem); margin-bottom: 10px; }
+    .first-screen .hero p.sub { font-size: 1.05rem; }
+    .first-screen .map-section { padding: 0; }
+    .first-screen .map-section h2 { font-size: 1.3rem; margin-bottom: 4px; }
+    .first-screen .map-section .map-sub { font-size: 0.95rem; margin-bottom: 12px; }
+    .first-screen .map-toolbar { margin-bottom: 10px; }
+    @media (min-width: 860px) {
+      .first-screen { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 36px; align-items: start; padding-top: 36px; }
+      .first-screen > .lang { grid-column: 1; grid-row: 1; align-self: center; }
+      .first-screen > .map-section { grid-column: 2; grid-row: 1; }
+      .first-screen .hero { text-align: left; }
+      .first-screen .big-logo-img { margin: 0 0 18px; width: min(100%, 340px); }
+      .first-screen .hero p.sub { margin: 0; }
+      .first-screen .map-section h2, .first-screen .map-section .map-sub { text-align: left; margin-left: 0; }
+      .first-screen .map-toolbar { justify-content: flex-start; }
+      .first-screen #bath-map { height: min(calc(100vh - 260px), 440px); min-height: 300px; }
+    }
+    @media (max-width: 859px) {
+      .first-screen { padding-top: 16px; }
+      .first-screen .big-logo-img { display: none; }
+      .first-screen .hero.hero-intro { padding-bottom: 12px; }
+      .first-screen .map-section h2 { display: none; }
+      .first-screen .map-section .map-sub { display: none; }
+      .first-screen #bath-map { height: 56vh; min-height: 260px; }
+    }
     /* Map of rated bathrooms */
     .map-section { padding: 20px 0 40px; }
     .map-section h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); color: #1a202c; text-align: center; margin-bottom: 8px; }
@@ -274,6 +303,8 @@
 
   <div class="container">
 
+    <!-- First screen: intro + map, side by side on wide screens -->
+    <div class="first-screen">
     <!-- Intro (per language) -->
     <div class="lang lang-es">
       <section class="hero hero-intro">
@@ -301,6 +332,7 @@
       <div id="bath-map" role="region" aria-label="Mapa"></div>
       <ul class="bath-list" id="bath-list"></ul>
     </section>
+    </div>
 
     <!-- Waitlist, features and tips (per language) -->
     <div class="lang lang-es">
