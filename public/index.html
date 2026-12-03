@@ -342,6 +342,10 @@
     .auth-dialog .auth-msg { min-height: 1.4em; font-size: 0.92rem; font-weight: 600; color: var(--teal-hover); }
     .auth-dialog .auth-msg.err { color: #c53030; }
     .auth-dialog .link-btn { background: none; border: none; color: var(--teal-hover); cursor: pointer; font-size: 0.9rem; text-decoration: underline; justify-self: start; }
+    .auth-switch {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.95rem; color: var(--text);
+    }
+    .auth-switch .link-btn { font-size: 0.95rem; font-weight: 700; }
     .rate-login {
       width: 100%; padding: 8px 10px; background: var(--teal); color: #fff; border: none; border-radius: 8px;
       font-weight: 600; cursor: pointer; font-size: 0.88rem; margin-bottom: 4px;
@@ -363,7 +367,7 @@
           <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
           <button id="btn-en" onclick="setLang('en')">EN</button>
         </div>
-        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Entrar</button>
+        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
         <button type="button" class="hello-btn hidden" id="hello-btn"></button>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
@@ -375,7 +379,7 @@
     <button type="button" class="close-x" id="auth-close" aria-label="Cerrar">×</button>
     <div id="auth-step-email">
       <h2 id="auth-title" data-auth-i18n="emailTitle">Entra en Poodies</h2>
-      <p class="auth-sub" data-auth-i18n="emailSub">Con tu email y una contraseña. Si es tu primera vez, te creamos la cuenta.</p>
+      <p class="auth-sub" data-auth-i18n="emailSub">Con tu email y tu contraseña.</p>
       <form id="auth-email-form">
         <label><span data-auth-i18n="email">Email</span>
           <input type="email" name="email" autocomplete="email" required />
@@ -386,6 +390,8 @@
         <button type="submit" class="primary" data-auth-i18n="enter">Entrar</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
       </form>
+      <p class="auth-switch"><span data-auth-i18n="switchText">¿Nuevo en Poodies?</span>
+        <button type="button" class="link-btn" id="auth-switch" data-auth-i18n="switchBtn">Crea tu cuenta</button></p>
     </div>
     <div id="auth-step-sent" class="hidden">
       <h2 data-auth-i18n="sentTitle">Mira tu correo</h2>
@@ -628,8 +634,14 @@
     (function () {
       const AUTH_TEXT = {
         es: {
-          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name,
-          emailTitle: 'Entra en Poodies', emailSub: 'Con tu email y una contraseña. Si es tu primera vez, te creamos la cuenta.',
+          login: 'Login', logout: 'Salir', hello: name => 'Hola, ' + name,
+          emailTitle: 'Entra en Poodies', emailSub: 'Con tu email y tu contraseña.',
+          signupTitle: 'Crea tu cuenta', signupSub: 'Solo un email y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
+          createBtn: 'Crear cuenta', creating: 'Creando tu cuenta…',
+          switchText: '¿Nuevo en Poodies?', switchBtn: 'Crea tu cuenta',
+          switchTextSignup: '¿Ya tienes cuenta?', switchBtnSignup: 'Entra',
+          badLogin: 'Email o contraseña incorrectos. Si es tu primera vez, crea tu cuenta abajo.',
+          exists: 'Ese email ya tiene cuenta. Entra con tu contraseña.',
           password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', shortPass: 'La contraseña necesita al menos 6 caracteres.',
           wrongPass: 'Ese email ya tiene cuenta y la contraseña no coincide.',
           email: 'Email', sendLink: 'Envíame el enlace', sending: 'Enviando…',
@@ -641,8 +653,14 @@
           ageErr: 'Pon una edad entre 13 y 120.', linkErr: 'El enlace ha caducado o ya se usó. Pide otro.'
         },
         en: {
-          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name,
-          emailTitle: 'Log in to Poodies', emailSub: "With your email and a password. If it's your first time, we'll create your account.",
+          login: 'Login', logout: 'Log out', hello: name => 'Hi, ' + name,
+          emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
+          signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
+          createBtn: 'Create account', creating: 'Creating your account…',
+          switchText: 'New to Poodies?', switchBtn: 'Create your account',
+          switchTextSignup: 'Already have an account?', switchBtnSignup: 'Log in',
+          badLogin: "Wrong email or password. If it's your first time, create your account below.",
+          exists: 'That email already has an account. Log in with your password.',
           password: 'Password', enter: 'Log in', entering: 'Logging in…', shortPass: 'The password needs at least 6 characters.',
           wrongPass: 'That email already has an account and the password does not match.',
           email: 'Email', sendLink: 'Send me the link', sending: 'Sending…',
@@ -733,6 +751,24 @@
       $('auth-back').addEventListener('click', () => { setMsg(emailForm, ''); showStep('email'); });
       dialog.addEventListener('cancel', e => { if (window.poodiesAuth.user && !window.poodiesAuth.profile) e.preventDefault(); });
 
+      // The same form logs in or creates an account; the link under it switches between the two.
+      let authMode = 'login';
+      function applyMode() {
+        const su = authMode === 'signup';
+        const map = { emailTitle: su ? 'signupTitle' : 'emailTitle', emailSub: su ? 'signupSub' : 'emailSub',
+          enter: su ? 'createBtn' : 'enter', switchText: su ? 'switchTextSignup' : 'switchText', switchBtn: su ? 'switchBtnSignup' : 'switchBtn' };
+        Object.entries(map).forEach(([k, v]) => {
+          const el = steps.email.querySelector('[data-auth-key="' + k + '"]') || steps.email.querySelector('[data-auth-i18n="' + k + '"]');
+          el.dataset.authKey = k;
+          el.dataset.authI18n = v;
+          el.textContent = T()[v];
+        });
+        emailForm.password.autocomplete = su ? 'new-password' : 'current-password';
+      }
+      function setMode(m) { authMode = m; setMsg(emailForm, ''); applyMode(); }
+      $('auth-switch').addEventListener('click', () => setMode(authMode === 'signup' ? 'login' : 'signup'));
+      loginBtn.addEventListener('click', () => setMode('login'));
+
       emailForm.addEventListener('submit', async e => {
         e.preventDefault();
         const btn = emailForm.querySelector('button');
@@ -741,21 +777,25 @@
         if (password.length < 6) { setMsg(emailForm, 'shortPass', true); return; }
         btn.disabled = true;
         setMsg(emailForm, 'entering');
-        // Log in; if there is no account with these details, create one (email confirmation is off).
-        let { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error && error.status === 400) {
+        let error;
+        if (authMode === 'signup') {
+          // Email confirmation is off, so a new account is signed in straight away.
+          setMsg(emailForm, 'creating');
           const up = await sb.auth.signUp({ email, password });
           error = up.error;
           // signUp for an existing email returns a user without identities and no session.
           if (!error && (!up.data.session || (up.data.user && up.data.user.identities && !up.data.user.identities.length))) {
-            error = { code: 'wrong_password' };
+            error = { code: 'user_already_exists' };
           }
+        } else {
+          error = (await sb.auth.signInWithPassword({ email, password })).error;
         }
         btn.disabled = false;
         if (error) {
           console.error('Login failed', error);
-          setMsg(emailForm, error.code === 'wrong_password' || error.code === 'user_already_exists' ? 'wrongPass'
-            : error.code === 'weak_password' ? 'shortPass' : error.status === 429 ? 'tooMany' : 'err', true);
+          setMsg(emailForm, error.code === 'user_already_exists' ? 'exists'
+            : error.code === 'weak_password' ? 'shortPass' : error.status === 429 ? 'tooMany'
+            : error.status === 400 ? 'badLogin' : 'err', true);
           return;
         }
         emailForm.reset();
