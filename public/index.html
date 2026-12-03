@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Poodies | Baños limpios en todo el mundo</title>
-  <meta name="description" content="Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo. Únete a la lista." />
+  <meta name="description" content="Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo." />
   <meta name="theme-color" content="#1a2332" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Poodies" />
   <meta property="og:title" content="Poodies · Baños limpios en todo el mundo" />
-  <meta property="og:description" content="La comunidad que valora y comparte baños limpios en bares, restaurantes y locales. Únete a la lista." />
+  <meta property="og:description" content="La comunidad que valora y comparte baños limpios en bares, restaurantes y locales." />
   <meta property="og:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -23,7 +23,7 @@
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Poodies · Baños limpios en todo el mundo" />
-  <meta name="twitter:description" content="La comunidad que valora y comparte baños limpios. Únete a la lista." />
+  <meta name="twitter:description" content="La comunidad que valora y comparte baños limpios." />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
   <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
   <style>
@@ -452,15 +452,8 @@
     </section>
     </div>
 
-    <!-- Waitlist, features and tips (per language) -->
+    <!-- Features and tips (per language) -->
     <div class="lang lang-es">
-      <section class="signup">
-        <form class="cta-form" onsubmit="handleSubmit(event, 'es')">
-          <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required />
-          <button type="submit">Únete a la lista</button>
-        </form>
-        <p class="form-msg" role="status" aria-live="polite"></p>
-      </section>
       <section class="features">
         <div class="feature">
           <h3>Valora baños</h3>
@@ -485,13 +478,6 @@
       </aside>
     </div>
     <div class="lang lang-en hidden">
-      <section class="signup">
-        <form class="cta-form" onsubmit="handleSubmit(event, 'en')">
-          <input type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required />
-          <button type="submit">Join the waitlist</button>
-        </form>
-        <p class="form-msg" role="status" aria-live="polite"></p>
-      </section>
       <section class="features">
         <div class="feature">
           <h3>Rate bathrooms</h3>
@@ -522,8 +508,7 @@
   </div>
 
   <script>
-    // Waitlist signups go to the "waitlist" table in the Poodies Supabase project.
-    // The publishable key can only INSERT into that table (row level security); it cannot read the list.
+    // Poodies Supabase project. The publishable key is safe in the page: row level security decides what it can do.
     const SUPABASE_URL = 'https://mvxpbhtvnjamnortkbec.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6SsuTuk7nj53XFl_hZdP-A_RYQOr0oB';
 
@@ -578,48 +563,6 @@
     }
     setLang(initialLang(), false);
 
-    async function handleSubmit(e, lang) {
-      e.preventDefault();
-      const form = e.target;
-      const input = form.querySelector('input');
-      const button = form.querySelector('button');
-      const msg = form.parentElement.querySelector('.form-msg');
-      const t = TEXT[lang];
-      const email = input.value.trim();
-
-      button.disabled = true;
-      msg.className = 'form-msg';
-      msg.textContent = t.sending;
-
-      try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/waitlist', {
-          method: 'POST',
-          headers: {
-            'apikey': SUPABASE_KEY,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=minimal'
-          },
-          body: JSON.stringify({ email: email, lang: lang })
-        });
-        if (res.ok) {
-          msg.className = 'form-msg ok';
-          msg.textContent = t.ok;
-          form.reset();
-        } else if (res.status === 409) {
-          msg.className = 'form-msg ok';
-          msg.textContent = t.dup;
-          form.reset();
-        } else {
-          throw new Error('HTTP ' + res.status);
-        }
-      } catch (err) {
-        console.error('Waitlist signup failed', err);
-        msg.className = 'form-msg err';
-        msg.textContent = t.err;
-      } finally {
-        button.disabled = false;
-      }
-    }
   </script>
   <script src="vendor/supabase-js-2.45.4/supabase.js"></script>
   <script>
