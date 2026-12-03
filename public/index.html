@@ -294,6 +294,26 @@
     .detail-rate { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
     .detail-rate .rate-label { font-size: 0.92rem; margin-bottom: 6px; }
     .detail-rate .rate-grid button { padding: 9px 0; font-size: 0.95rem; }
+    .rate-help { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+    .rate-row, .extra-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+    .rate-row .rate-grid { margin-bottom: 0; }
+    .rate-row-label { font-size: 0.92rem; font-weight: 600; color: #1a202c; }
+    .rate-grid button.on, .yes-no button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .rate-extras-label { margin-top: 14px; }
+    .yes-no { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .yes-no button { border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 8px 0; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text); }
+    .rate-send { width: 100%; margin: 10px 0 6px; background: var(--teal); color: #fff; border: none; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .rate-send:disabled { background: #a0aec0; cursor: not-allowed; }
+    .detail-sub { font-weight: 700; font-size: 0.95rem; color: #1a202c; margin: 14px 0 8px; }
+    .criteria-list { display: grid; gap: 6px; }
+    .criteria-row { display: grid; grid-template-columns: minmax(0, 1fr) 1.2fr 2.4em; gap: 10px; align-items: center; font-size: 0.92rem; }
+    .criteria-bar { height: 8px; background: var(--lavender-soft); border-radius: 4px; overflow: hidden; }
+    .criteria-fill { display: block; height: 100%; background: var(--teal); }
+    .criteria-row strong { text-align: right; }
+    .extra-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .extra-chip { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .extra-chip.yes { background: #e6f6f6; color: #2c6e70; }
+    .extra-chip.no { background: #f7fafc; color: var(--muted); }
     .score-pin.is-selected { transform: scale(1.3); box-shadow: 0 0 0 5px rgba(26,35,50,0.35); }
     .bath-list-title { margin-top: 16px; font-size: 1.05rem; color: #1a202c; }
     .bath-list { list-style: none; margin-top: 8px; display: grid; gap: 8px; }
@@ -793,7 +813,17 @@
           empty: 'Aún no hay baños publicados. ¡Muy pronto!',
           ratings: n => n === 1 ? '1 valoración' : n + ' valoraciones',
           noRatings: 'Sin valoraciones todavía',
-          rateLabel: '¿Qué nota le das? (1 = horrible, 5 = impecable)',
+          rateLabel: '¿Qué nota le das?',
+          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable). La nota general es la media.',
+          criteria: { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Limpieza del suelo', toilet: 'Limpieza del WC' },
+          extrasLabel: '¿Qué hay en este baño? (opcional, no cambia la nota)',
+          extras: { has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
+          yes: 'Sí', no: 'No',
+          send: 'Enviar valoración',
+          missing: n => 'Te falta puntuar ' + n + (n === 1 ? ' apartado' : ' apartados'),
+          byCriteria: 'Nota por apartados',
+          extrasSeen: 'Lo que dice la gente',
+          votes: (y, n) => y + ' de ' + n,
           sending: 'Enviando…',
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
           already: 'Ya has valorado este baño. ¡Gracias!',
@@ -821,7 +851,17 @@
           empty: 'No bathrooms published yet. Coming very soon!',
           ratings: n => n === 1 ? '1 rating' : n + ' ratings',
           noRatings: 'No ratings yet',
-          rateLabel: 'What score would you give it? (1 = awful, 5 = spotless)',
+          rateLabel: 'What score would you give it?',
+          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless). The overall score is the average.',
+          criteria: { paper: 'Toilet paper', soap: 'Soap', smell: 'Smell', floor: 'Floor cleanliness', toilet: 'Toilet cleanliness' },
+          extrasLabel: 'What does this bathroom have? (optional, does not change the score)',
+          extras: { has_brush: 'Toilet brush', has_hygiene_products: 'Pads or hygiene products', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer or paper towels', has_lock: 'Lock that works', has_baby_changer: 'Baby changing table', is_accessible: 'Wheelchair accessible' },
+          yes: 'Yes', no: 'No',
+          send: 'Send rating',
+          missing: n => n + (n === 1 ? ' item' : ' items') + ' left to rate',
+          byCriteria: 'Score by item',
+          extrasSeen: 'What people say',
+          votes: (y, n) => y + ' of ' + n,
           sending: 'Sending…',
           thanks: "Thanks! We'll review your rating before publishing it.",
           already: "You've already rated this bathroom. Thanks!",
@@ -847,6 +887,9 @@
       const mapEl = document.getElementById('bath-map');
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
+      const CRITERIA = ['paper', 'soap', 'smell', 'floor', 'toilet'];
+      const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
+      const EXTRA_COLS = { has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
 
       const map = L.map(mapEl, { scrollWheelZoom: false }).setView(BARCELONA, 13);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -913,16 +956,57 @@
         } else if (rated(b.id)) {
           msg.textContent = t.already;
         } else {
-          const label = el('div', 'rate-label', t.rateLabel);
-          box.appendChild(label);
-          const grid = el('div', 'rate-grid');
-          for (let n = 1; n <= 5; n++) {
-            const btn = el('button', null, n + ' ★');
-            btn.type = 'button';
-            btn.addEventListener('click', () => sendRating(b, n, grid, msg, label));
-            grid.appendChild(btn);
-          }
-          box.appendChild(grid);
+          // Only choices, never free text: five 1-5 criteria plus optional yes/no extras.
+          const form = el('div', 'rate-form');
+          form.appendChild(el('div', 'rate-label', t.rateLabel));
+          form.appendChild(el('div', 'rate-help', t.rateHelp));
+          const answers = {};
+          const sendBtn = el('button', 'rate-send', t.send);
+          const refresh = () => {
+            const left = CRITERIA.filter(k => !answers[k]).length;
+            sendBtn.disabled = left > 0;
+            sendBtn.textContent = left ? t.missing(left) : t.send;
+          };
+          CRITERIA.forEach(k => {
+            const row = el('div', 'rate-row');
+            row.appendChild(el('div', 'rate-row-label', t.criteria[k]));
+            const grid = el('div', 'rate-grid');
+            for (let n = 1; n <= 5; n++) {
+              const btn = el('button', null, String(n));
+              btn.type = 'button';
+              btn.setAttribute('aria-label', t.criteria[k] + ' ' + n);
+              btn.addEventListener('click', () => {
+                answers[k] = n;
+                grid.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i + 1 === n));
+                refresh();
+              });
+              grid.appendChild(btn);
+            }
+            row.appendChild(grid);
+            form.appendChild(row);
+          });
+          form.appendChild(el('div', 'rate-label rate-extras-label', t.extrasLabel));
+          EXTRAS.forEach(k => {
+            const row = el('div', 'extra-row');
+            row.appendChild(el('div', 'rate-row-label', t.extras[k]));
+            const pair = el('div', 'yes-no');
+            [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
+              const btn = el('button', null, txt);
+              btn.type = 'button';
+              btn.addEventListener('click', () => {
+                answers[k] = answers[k] === v ? undefined : v; // tap again to clear
+                pair.querySelectorAll('button').forEach(x => x.classList.toggle('on', answers[k] === (x.textContent === t.yes)));
+              });
+              pair.appendChild(btn);
+            });
+            row.appendChild(pair);
+            form.appendChild(row);
+          });
+          sendBtn.type = 'button';
+          sendBtn.addEventListener('click', () => sendRating(b, answers, form, sendBtn, msg));
+          form.appendChild(sendBtn);
+          refresh();
+          box.appendChild(form);
         }
         box.appendChild(msg);
         return box;
@@ -967,6 +1051,36 @@
         close.addEventListener('click', () => select(null));
         actions.appendChild(close);
         detailEl.appendChild(actions);
+        if (CRITERIA.some(k => b['avg_' + k] != null)) {
+          detailEl.appendChild(el('div', 'detail-sub', t.byCriteria));
+          const list = el('div', 'criteria-list');
+          CRITERIA.forEach(k => {
+            const v = b['avg_' + k];
+            if (v == null) return;
+            const row = el('div', 'criteria-row');
+            row.appendChild(el('span', null, t.criteria[k]));
+            const bar = el('span', 'criteria-bar');
+            const fill = el('span', 'criteria-fill');
+            fill.style.width = (Number(v) / 5 * 100) + '%';
+            bar.appendChild(fill);
+            row.appendChild(bar);
+            row.appendChild(el('strong', null, t.num(String(Math.round(v * 10) / 10))));
+            list.appendChild(row);
+          });
+          detailEl.appendChild(list);
+        }
+        const seen = EXTRAS.filter(k => b[EXTRA_COLS[k] + '_answers'] > 0);
+        if (seen.length) {
+          detailEl.appendChild(el('div', 'detail-sub', t.extrasSeen));
+          const chips = el('div', 'extra-chips');
+          seen.forEach(k => {
+            const yes = b[EXTRA_COLS[k] + '_yes'], n = b[EXTRA_COLS[k] + '_answers'];
+            const chip = el('span', 'extra-chip ' + (yes * 2 >= n ? 'yes' : 'no'),
+              (yes * 2 >= n ? '✓ ' : '✗ ') + t.extras[k] + ' · ' + t.votes(yes, n));
+            chips.appendChild(chip);
+          });
+          detailEl.appendChild(chips);
+        }
         detailEl.appendChild(ratingBlock(b));
       }
 
@@ -978,24 +1092,28 @@
         if (b) detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      async function sendRating(b, score, grid, msg, label) {
+      async function sendRating(b, answers, form, sendBtn, msg) {
         const t = T();
-        grid.querySelectorAll('button').forEach(x => x.disabled = true);
+        sendBtn.disabled = true;
         msg.className = 'rate-msg';
         msg.textContent = t.sending;
+        const row = { bathroom_id: b.id };
+        CRITERIA.forEach(k => { row[k] = answers[k]; });
+        EXTRAS.forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
+        // The database also computes this; sent so the row is valid on its own.
+        row.score = Math.round(CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length);
         try {
-          const { error } = await sb.from('ratings').insert({ bathroom_id: b.id, score: score });
+          const { error } = await sb.from('ratings').insert(row);
           // 23505 = this person already rated this bathroom.
           if (error && error.code !== '23505') throw error;
           markRated(b.id);
-          grid.remove();
-          label.remove();
+          form.remove();
           msg.textContent = error ? t.already : t.thanks;
         } catch (err) {
           console.error('Rating failed', err);
           msg.className = 'rate-msg err';
           msg.textContent = t.rateErr;
-          grid.querySelectorAll('button').forEach(x => x.disabled = false);
+          sendBtn.disabled = false;
         }
       }
 
