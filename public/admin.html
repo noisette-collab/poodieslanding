@@ -62,6 +62,11 @@
     .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
     .status { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
     .status.approved { color: var(--green); } .status.rejected { color: var(--red); } .status.pending { color: #b7791f; }
+    .card.nested { background: white; margin: 8px 0; padding: 12px; }
+    .card.nested .score { background: var(--card); }
+    .card.place { border-color: var(--lavender); }
+    .sub-title { font-weight: 700; font-size: 0.9rem; margin-top: 6px; color: #1a202c; }
+    .map-link { color: var(--teal); text-decoration: none; display: inline-block; }
     .empty { text-align: center; color: var(--muted); padding: 40px 0; }
     .hidden { display: none !important; }
     @media (max-width: 520px) { .who span { display: none; } }
@@ -100,9 +105,10 @@
     <!-- Moderation -->
     <section class="hidden" id="admin-view">
       <h1>Valoraciones</h1>
-      <p class="sub">Aprueba las valoraciones para que cuenten en el mapa, o recházalas.</p>
+      <p class="sub">Aprueba las valoraciones y los baños nuevos para que salgan en el mapa, o recházalos.</p>
       <div class="tabs" id="tabs">
         <button data-status="pending" class="active">Pendientes <span class="count" id="count-pending">0</span></button>
+        <button data-status="places">Baños nuevos <span class="count" id="count-places">0</span></button>
         <button data-status="approved">Aprobadas <span class="count" id="count-approved">0</span></button>
         <button data-status="rejected">Rechazadas <span class="count" id="count-rejected">0</span></button>
       </div>
@@ -117,18 +123,33 @@
     // read every rating or change its status. Everyone else sees nothing extra, even with this page open.
     const SUPABASE_URL = 'https://mvxpbhtvnjamnortkbec.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6SsuTuk7nj53XFl_hZdP-A_RYQOr0oB';
-    // Same options as the main page, so a session from poodies.app carries over here.
+    // Same storage as the main page ("Recordarme": localStorage, otherwise sessionStorage), so a session carries over both ways.
+    const authStorage = (function () {
+      const safe = fn => { try { return fn(); } catch (e) { return null; } };
+      const remember = () => safe(() => localStorage.getItem('poodies-remember')) !== '0';
+      return {
+        getItem: k => safe(() => localStorage.getItem(k)) ?? safe(() => sessionStorage.getItem(k)),
+        setItem: (k, v) => {
+          if (remember()) { safe(() => localStorage.setItem(k, v)); safe(() => sessionStorage.removeItem(k)); }
+          else { safe(() => sessionStorage.setItem(k, v)); safe(() => localStorage.removeItem(k)); }
+        },
+        removeItem: k => { safe(() => localStorage.removeItem(k)); safe(() => sessionStorage.removeItem(k)); }
+      };
+    })();
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
     });
 
     const CRITERIA = { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Suelo', toilet: 'WC', size: 'Tamaño' };
     const EXTRAS = { has_brush: 'Escobilla', has_hygiene_products: 'Productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' };
     const COUNTS = ['1', '2', '3 o más'];
+    const CATS = { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' };
     const STATUS_TEXT = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' };
 
     const $ = id => document.getElementById(id);
-    let ratings = [], profiles = {}, bathrooms = {}, tab = 'pending';
+    let ratings = [], profiles = {}, bathrooms = {}, newPlaces = [], tab = 'pending';
+    // Ratings of a place that is still waiting for approval are handled in the "Baños nuevos" tab, together with the place.
+    const onNewPlace = r => (bathrooms[r.bathroom_id] || {}).status === 'pending';
 
     function el(tag, cls, text) {
       const e = document.createElement(tag);
@@ -153,26 +174,37 @@
 
     async function load() {
       $('list-msg').textContent = '';
-      const { data, error } = await sb.from('ratings').select('*').order('created_at', { ascending: false });
-      if (error) { $('list-msg').textContent = 'No se han podido cargar las valoraciones: ' + error.message; return; }
+      const [rr, np] = await Promise.all([
+        sb.from('ratings').select('*').order('created_at', { ascending: false }),
+        sb.from('bathrooms').select('*').eq('status', 'pending').order('created_at', { ascending: false })
+      ]);
+      if (rr.error || np.error) { $('list-msg').textContent = 'No se han podido cargar los datos: ' + (rr.error || np.error).message; return; }
+      const data = rr.data;
       ratings = data;
-      const userIds = [...new Set(data.map(r => r.user_id).filter(Boolean))];
+      newPlaces = np.data;
+      const userIds = [...new Set(data.map(r => r.user_id).concat(newPlaces.map(b => b.created_by)).filter(Boolean))];
       const bathIds = [...new Set(data.map(r => r.bathroom_id))];
       const [p, b] = await Promise.all([
         userIds.length ? sb.from('profiles').select('id,name,age,city,email').in('id', userIds) : { data: [] },
-        bathIds.length ? sb.from('bathrooms').select('id,name,address,city').in('id', bathIds) : { data: [] }
+        bathIds.length ? sb.from('bathrooms').select('id,name,address,city,status,category').in('id', bathIds) : { data: [] }
       ]);
       profiles = Object.fromEntries((p.data || []).map(x => [x.id, x]));
-      bathrooms = Object.fromEntries((b.data || []).map(x => [x.id, x]));
+      bathrooms = Object.fromEntries((b.data || []).concat(newPlaces).map(x => [x.id, x]));
       render();
     }
 
     function render() {
-      ['pending', 'approved', 'rejected'].forEach(s => { $('count-' + s).textContent = ratings.filter(r => r.status === s).length; });
+      ['pending', 'approved', 'rejected'].forEach(s => { $('count-' + s).textContent = ratings.filter(r => r.status === s && !(s === 'pending' && onNewPlace(r))).length; });
+      $('count-places').textContent = newPlaces.length;
       document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.status === tab));
       const list = $('list');
       list.replaceChildren();
-      const rows = ratings.filter(r => r.status === tab);
+      if (tab === 'places') {
+        if (!newPlaces.length) { list.appendChild(el('div', 'empty', 'No hay baños nuevos por revisar. 🎉')); return; }
+        newPlaces.forEach(b => list.appendChild(placeCard(b)));
+        return;
+      }
+      const rows = ratings.filter(r => r.status === tab && !(tab === 'pending' && onNewPlace(r)));
       if (!rows.length) {
         list.appendChild(el('div', 'empty', tab === 'pending' ? 'No hay valoraciones pendientes. 🎉' : 'Nada por aquí todavía.'));
         return;
@@ -180,17 +212,78 @@
       rows.forEach(r => list.appendChild(card(r)));
     }
 
-    function card(r) {
-      const c = el('article', 'card');
+    function author(id) {
+      const prof = profiles[id];
+      return prof ? prof.name + ' · ' + prof.age + ' años · ' + prof.city + (prof.email ? ' · ' + prof.email : '') : (id ? 'Usuario sin perfil' : 'Anónimo');
+    }
+
+    // A place a user proposed, with its pending rating(s) inside. Approving publishes the place and its ratings together.
+    function placeCard(b) {
+      const c = el('article', 'card place');
+      const head = el('div', 'card-head');
+      const left = el('div');
+      left.appendChild(el('div', 'bath', '📍 ' + b.name));
+      left.appendChild(el('div', 'meta', [CATS[b.category] || b.category, b.address, b.city].filter(Boolean).join(' · ')));
+      if (b.lat != null && b.lng != null) {
+        const a = el('a', 'meta map-link', 'Ver en el mapa ↗');
+        a.href = b.osm_type && b.osm_id
+          ? 'https://www.openstreetmap.org/' + ({ N: 'node', W: 'way', R: 'relation' }[b.osm_type] || 'node') + '/' + b.osm_id
+          : 'https://www.openstreetmap.org/?mlat=' + b.lat + '&mlon=' + b.lng + '#map=19/' + b.lat + '/' + b.lng;
+        a.target = '_blank'; a.rel = 'noopener';
+        left.appendChild(a);
+      }
+      left.appendChild(el('div', 'meta', '👤 Propuesto por ' + author(b.created_by)));
+      left.appendChild(el('div', 'meta', '🕒 ' + new Date(b.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
+      head.appendChild(left);
+      c.appendChild(head);
+
+      const its = ratings.filter(r => r.bathroom_id === b.id && r.status === 'pending');
+      if (its.length) {
+        c.appendChild(el('div', 'sub-title', its.length === 1 ? 'Su valoración' : 'Sus valoraciones (' + its.length + ')'));
+        its.forEach(r => c.appendChild(card(r, true)));
+      } else {
+        c.appendChild(el('div', 'meta', 'Sin valoración todavía.'));
+      }
+
+      const actions = el('div', 'actions');
+      const approve = el('button', 'btn', its.length ? 'Aprobar baño y valoración' : 'Aprobar baño');
+      const reject = el('button', 'btn red', 'Rechazar');
+      const go = async status => {
+        actions.querySelectorAll('button').forEach(x => x.disabled = true);
+        const res = await sb.from('bathrooms').update({ status }).eq('id', b.id).select('id,status');
+        let error = res.error || (!res.data || !res.data.length ? { message: 'sin permiso' } : null);
+        if (!error && its.length) {
+          const rr = await sb.from('ratings').update({ status }).in('id', its.map(r => r.id)).select('id,status');
+          error = rr.error;
+          if (!error) rr.data.forEach(x => { const r = ratings.find(y => y.id === x.id); if (r) r.status = x.status; });
+        }
+        if (error) {
+          $('list-msg').textContent = 'No se ha podido guardar: ' + error.message;
+          actions.querySelectorAll('button').forEach(x => x.disabled = false);
+          return;
+        }
+        b.status = status;
+        newPlaces = newPlaces.filter(x => x.id !== b.id);
+        render();
+      };
+      approve.addEventListener('click', () => go('approved'));
+      reject.addEventListener('click', () => go('rejected'));
+      actions.append(approve, reject);
+      c.appendChild(actions);
+      return c;
+    }
+
+    function card(r, nested) {
+      const c = el('article', nested ? 'card nested' : 'card');
       const bath = bathrooms[r.bathroom_id] || {};
-      const prof = profiles[r.user_id];
 
       const head = el('div', 'card-head');
       const left = el('div');
-      left.appendChild(el('div', 'bath', bath.name || ('Baño #' + r.bathroom_id)));
-      if (bath.address || bath.city) left.appendChild(el('div', 'meta', [bath.address, bath.city].filter(Boolean).join(' · ')));
-      const author = prof ? prof.name + ' · ' + prof.age + ' años · ' + prof.city : (r.user_id ? 'Usuario sin perfil' : 'Anónimo (valoración antigua)');
-      left.appendChild(el('div', 'meta', '👤 ' + author + (prof && prof.email ? ' · ' + prof.email : '')));
+      if (!nested) {
+        left.appendChild(el('div', 'bath', bath.name || ('Baño #' + r.bathroom_id)));
+        if (bath.address || bath.city) left.appendChild(el('div', 'meta', [bath.address, bath.city].filter(Boolean).join(' · ')));
+      }
+      left.appendChild(el('div', 'meta', '👤 ' + (r.user_id ? author(r.user_id) : 'Anónimo (valoración antigua)')));
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
 
@@ -220,6 +313,7 @@
       if (r.toilet_count) chips.appendChild(el('span', 'chip yes', 'WC: ' + COUNTS[r.toilet_count - 1]));
       if (chips.children.length) c.appendChild(chips);
 
+      if (nested) return c;
       const actions = el('div', 'actions');
       if (r.status !== 'approved') actions.appendChild(actionBtn(r, 'approved', 'Aprobar', 'btn'));
       if (r.status !== 'rejected') actions.appendChild(actionBtn(r, 'rejected', 'Rechazar', 'btn red'));
