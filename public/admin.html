@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Poodies · Admin</title>
+  <meta name="theme-color" content="#1a2332" />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <style>
+    :root {
+      --bg: #ffffff; --header-bg: #1a2332; --card: #f5f3ff; --text: #2d3748; --muted: #718096;
+      --teal: #59adb0; --teal-hover: #4a9a9d; --lavender: #c4b5fd; --lavender-soft: #ede9fe; --border: #e9d5ff;
+      --red: #e05d5d; --red-hover: #c94b4b; --green: #3f9a6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+    .top-header { background: var(--header-bg); color: white; padding: 14px 0; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    .top-header .container { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: white; text-decoration: none; font-weight: 700; }
+    .brand img { height: 30px; width: auto; }
+    .who { font-size: 0.85rem; color: #cbd5e0; display: flex; align-items: center; gap: 10px; }
+    button { font: inherit; cursor: pointer; }
+    .btn { border: none; border-radius: 8px; padding: 9px 16px; font-weight: 600; font-size: 0.9rem; color: white; background: var(--teal); }
+    .btn:hover { background: var(--teal-hover); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn.red { background: var(--red); } .btn.red:hover { background: var(--red-hover); }
+    .btn.ghost { background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 5px 12px; font-size: 0.8rem; }
+    .btn.light { background: white; color: var(--text); border: 1px solid var(--border); }
+    .btn.light:hover { background: var(--lavender-soft); }
+    main { padding: 28px 0 60px; }
+    h1 { font-size: 1.6rem; color: #1a202c; margin-bottom: 4px; }
+    .sub { color: var(--muted); margin-bottom: 20px; }
+    .panel { max-width: 380px; margin: 40px auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .panel h2 { font-size: 1.25rem; margin-bottom: 6px; color: #1a202c; }
+    .panel p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: white; }
+    .panel .btn { width: 100%; margin-top: 16px; }
+    .msg { margin-top: 12px; font-size: 0.88rem; color: var(--red); min-height: 1em; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs button { background: white; border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 0.9rem; color: var(--text); }
+    .tabs button.active { background: var(--teal); border-color: var(--teal); color: white; }
+    .count { display: inline-block; min-width: 1.4em; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--lavender-soft); color: var(--text); font-size: 0.78rem; font-weight: 700; }
+    .tabs button.active .count { background: rgba(255,255,255,0.25); color: white; }
+    .list { display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .bath { font-weight: 700; font-size: 1.05rem; color: #1a202c; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .overall { font-size: 1.5rem; font-weight: 800; color: var(--teal); text-align: right; line-height: 1.1; }
+    .overall small { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+    .scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 14px; margin: 8px 0; }
+    .score { display: flex; justify-content: space-between; font-size: 0.88rem; background: white; border-radius: 8px; padding: 5px 10px; }
+    .score b { color: #1a202c; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+    .chip { font-size: 0.78rem; border-radius: 999px; padding: 3px 10px; background: white; border: 1px solid var(--border); }
+    .chip.yes { border-color: var(--teal); color: #2c7a7d; }
+    .chip.no { color: var(--muted); text-decoration: line-through; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    .status { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .status.approved { color: var(--green); } .status.rejected { color: var(--red); } .status.pending { color: #b7791f; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+    .hidden { display: none !important; }
+    @media (max-width: 520px) { .who span { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="poodies-logo-white.svg" alt="Poodies" /> Admin</a>
+      <div class="who hidden" id="who"><span id="who-email"></span><button class="btn ghost" id="logout">Salir</button></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login -->
+    <section class="panel hidden" id="login-view">
+      <h2>Entrar al panel</h2>
+      <p>Con el mismo email y contraseña que usas en Poodies.</p>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required />
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+        <button class="btn" type="submit" id="login-btn">Entrar</button>
+        <div class="msg" id="login-msg"></div>
+      </form>
+    </section>
+
+    <!-- Signed in but not an admin -->
+    <section class="panel hidden" id="denied-view">
+      <h2>Sin acceso</h2>
+      <p>Esta cuenta no es de administrador. Sal y entra con una cuenta de admin.</p>
+      <button class="btn" id="denied-logout">Salir</button>
+    </section>
+
+    <!-- Moderation -->
+    <section class="hidden" id="admin-view">
+      <h1>Valoraciones</h1>
+      <p class="sub">Aprueba las valoraciones para que cuenten en el mapa, o recházalas.</p>
+      <div class="tabs" id="tabs">
+        <button data-status="pending" class="active">Pendientes <span class="count" id="count-pending">0</span></button>
+        <button data-status="approved">Aprobadas <span class="count" id="count-approved">0</span></button>
+        <button data-status="rejected">Rechazadas <span class="count" id="count-rejected">0</span></button>
+      </div>
+      <div class="msg" id="list-msg"></div>
+      <div class="list" id="list"></div>
+    </section>
+  </main>
+
+  <script src="vendor/supabase-js-2.45.4/supabase.js"></script>
+  <script>
+    // Admin page. The publishable key is safe here: row level security only lets accounts listed in public.admins
+    // read every rating or change its status. Everyone else sees nothing extra, even with this page open.
+    const SUPABASE_URL = 'https://mvxpbhtvnjamnortkbec.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6SsuTuk7nj53XFl_hZdP-A_RYQOr0oB';
+    // Same options as the main page, so a session from poodies.app carries over here.
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    const CRITERIA = { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Suelo', toilet: 'WC', size: 'Tamaño' };
+    const EXTRAS = { has_brush: 'Escobilla', has_hygiene_products: 'Productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' };
+    const COUNTS = ['1', '2', '3 o más'];
+    const STATUS_TEXT = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' };
+
+    const $ = id => document.getElementById(id);
+    let ratings = [], profiles = {}, bathrooms = {}, tab = 'pending';
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    function show(view) {
+      ['login-view', 'denied-view', 'admin-view'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+    }
+
+    async function route() {
+      const { data: { session } } = await sb.auth.getSession();
+      $('who').classList.toggle('hidden', !session);
+      if (!session) { show('login-view'); return; }
+      $('who-email').textContent = session.user.email;
+      const { data: isAdmin, error } = await sb.rpc('is_admin');
+      if (error || !isAdmin) { show('denied-view'); return; }
+      show('admin-view');
+      load();
+    }
+
+    async function load() {
+      $('list-msg').textContent = '';
+      const { data, error } = await sb.from('ratings').select('*').order('created_at', { ascending: false });
+      if (error) { $('list-msg').textContent = 'No se han podido cargar las valoraciones: ' + error.message; return; }
+      ratings = data;
+      const userIds = [...new Set(data.map(r => r.user_id).filter(Boolean))];
+      const bathIds = [...new Set(data.map(r => r.bathroom_id))];
+      const [p, b] = await Promise.all([
+        userIds.length ? sb.from('profiles').select('id,name,age,city,email').in('id', userIds) : { data: [] },
+        bathIds.length ? sb.from('bathrooms').select('id,name,address,city').in('id', bathIds) : { data: [] }
+      ]);
+      profiles = Object.fromEntries((p.data || []).map(x => [x.id, x]));
+      bathrooms = Object.fromEntries((b.data || []).map(x => [x.id, x]));
+      render();
+    }
+
+    function render() {
+      ['pending', 'approved', 'rejected'].forEach(s => { $('count-' + s).textContent = ratings.filter(r => r.status === s).length; });
+      document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.status === tab));
+      const list = $('list');
+      list.replaceChildren();
+      const rows = ratings.filter(r => r.status === tab);
+      if (!rows.length) {
+        list.appendChild(el('div', 'empty', tab === 'pending' ? 'No hay valoraciones pendientes. 🎉' : 'Nada por aquí todavía.'));
+        return;
+      }
+      rows.forEach(r => list.appendChild(card(r)));
+    }
+
+    function card(r) {
+      const c = el('article', 'card');
+      const bath = bathrooms[r.bathroom_id] || {};
+      const prof = profiles[r.user_id];
+
+      const head = el('div', 'card-head');
+      const left = el('div');
+      left.appendChild(el('div', 'bath', bath.name || ('Baño #' + r.bathroom_id)));
+      if (bath.address || bath.city) left.appendChild(el('div', 'meta', [bath.address, bath.city].filter(Boolean).join(' · ')));
+      const author = prof ? prof.name + ' · ' + prof.age + ' años · ' + prof.city : (r.user_id ? 'Usuario sin perfil' : 'Anónimo (valoración antigua)');
+      left.appendChild(el('div', 'meta', '👤 ' + author + (prof && prof.email ? ' · ' + prof.email : '')));
+      left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
+      head.appendChild(left);
+
+      const overall = r.overall != null ? Number(r.overall) : (r.score != null ? Number(r.score) : null);
+      const o = el('div', 'overall', overall != null ? overall.toFixed(1).replace('.', ',') : '–');
+      o.appendChild(el('small', null, 'nota general'));
+      head.appendChild(o);
+      c.appendChild(head);
+
+      if (r.paper != null) {
+        const scores = el('div', 'scores');
+        Object.entries(CRITERIA).forEach(([k, label]) => {
+          if (r[k] == null) return;
+          const s = el('div', 'score');
+          s.appendChild(el('span', null, label));
+          s.appendChild(el('b', null, r[k] + '/5'));
+          scores.appendChild(s);
+        });
+        c.appendChild(scores);
+      }
+
+      const chips = el('div', 'chips');
+      Object.entries(EXTRAS).forEach(([k, label]) => {
+        if (r[k] == null) return;
+        chips.appendChild(el('span', 'chip ' + (r[k] ? 'yes' : 'no'), (r[k] ? '✓ ' : '') + label));
+      });
+      if (r.toilet_count) chips.appendChild(el('span', 'chip yes', 'WC: ' + COUNTS[r.toilet_count - 1]));
+      if (chips.children.length) c.appendChild(chips);
+
+      const actions = el('div', 'actions');
+      if (r.status !== 'approved') actions.appendChild(actionBtn(r, 'approved', 'Aprobar', 'btn'));
+      if (r.status !== 'rejected') actions.appendChild(actionBtn(r, 'rejected', 'Rechazar', 'btn red'));
+      if (r.status !== 'pending') actions.appendChild(actionBtn(r, 'pending', 'Volver a pendiente', 'btn light'));
+      actions.appendChild(el('span', 'status ' + r.status, STATUS_TEXT[r.status]));
+      c.appendChild(actions);
+      return c;
+    }
+
+    function actionBtn(r, status, label, cls) {
+      const b = el('button', cls, label);
+      b.addEventListener('click', async () => {
+        b.closest('.actions').querySelectorAll('button').forEach(x => x.disabled = true);
+        const { data, error } = await sb.from('ratings').update({ status }).eq('id', r.id).select('id,status');
+        if (error || !data || !data.length) {
+          $('list-msg').textContent = 'No se ha podido guardar: ' + (error ? error.message : 'sin permiso');
+          b.closest('.actions').querySelectorAll('button').forEach(x => x.disabled = false);
+          return;
+        }
+        r.status = data[0].status;
+        render();
+      });
+      return b;
+    }
+
+    document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.status; render(); }));
+
+    $('login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('login-msg').textContent = '';
+      $('login-btn').disabled = true;
+      $('login-btn').textContent = 'Entrando…';
+      const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+      $('login-btn').disabled = false;
+      $('login-btn').textContent = 'Entrar';
+      if (error) { $('login-msg').textContent = 'Email o contraseña incorrectos.'; return; }
+      $('password').value = '';
+      route();
+    });
+
+    async function logout() { await sb.auth.signOut(); route(); }
+    $('logout').addEventListener('click', logout);
+    $('denied-logout').addEventListener('click', logout);
+
+    route();
+  </script>
+</body>
+</html>
