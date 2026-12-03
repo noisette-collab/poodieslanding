@@ -356,12 +356,15 @@
     <button type="button" class="close-x" id="auth-close" aria-label="Cerrar">×</button>
     <div id="auth-step-email">
       <h2 id="auth-title" data-auth-i18n="emailTitle">Entra en Poodies</h2>
-      <p class="auth-sub" data-auth-i18n="emailSub">Pon tu email y te enviamos un enlace para entrar. Sin contraseñas.</p>
+      <p class="auth-sub" data-auth-i18n="emailSub">Con tu email y una contraseña. Si es tu primera vez, te creamos la cuenta.</p>
       <form id="auth-email-form">
         <label><span data-auth-i18n="email">Email</span>
           <input type="email" name="email" autocomplete="email" required />
         </label>
-        <button type="submit" class="primary" data-auth-i18n="sendLink">Envíame el enlace</button>
+        <label><span data-auth-i18n="password">Contraseña</span>
+          <input type="password" name="password" autocomplete="current-password" minlength="6" required />
+        </label>
+        <button type="submit" class="primary" data-auth-i18n="enter">Entrar</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -593,7 +596,7 @@
   </script>
   <script src="vendor/supabase-js-2.45.4/supabase.js"></script>
   <script>
-    // Sign-in with Supabase Auth (email magic link). The first time, people fill in name, age and city,
+    // Sign-in with Supabase Auth (email + password, no confirmation email). The first time, people fill in name, age and city,
     // saved in the "profiles" table (each person can only read and edit their own row).
     // Only signed-in people with a profile can rate bathrooms (row level security on "ratings").
     window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -605,7 +608,9 @@
       const AUTH_TEXT = {
         es: {
           login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name,
-          emailTitle: 'Entra en Poodies', emailSub: 'Pon tu email y te enviamos un enlace para entrar. Sin contraseñas.',
+          emailTitle: 'Entra en Poodies', emailSub: 'Con tu email y una contraseña. Si es tu primera vez, te creamos la cuenta.',
+          password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', shortPass: 'La contraseña necesita al menos 6 caracteres.',
+          wrongPass: 'Ese email ya tiene cuenta y la contraseña no coincide.',
           email: 'Email', sendLink: 'Envíame el enlace', sending: 'Enviando…',
           sentTitle: 'Mira tu correo', sent: e => 'Te hemos enviado un enlace a ' + e + '. Ábrelo en este móvil u ordenador para entrar.',
           otherEmail: 'Usar otro email', tooMany: 'Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.',
@@ -616,7 +621,9 @@
         },
         en: {
           login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name,
-          emailTitle: 'Log in to Poodies', emailSub: "Enter your email and we'll send you a link to log in. No passwords.",
+          emailTitle: 'Log in to Poodies', emailSub: "With your email and a password. If it's your first time, we'll create your account.",
+          password: 'Password', enter: 'Log in', entering: 'Logging in…', shortPass: 'The password needs at least 6 characters.',
+          wrongPass: 'That email already has an account and the password does not match.',
           email: 'Email', sendLink: 'Send me the link', sending: 'Sending…',
           sentTitle: 'Check your email', sent: e => 'We sent a link to ' + e + '. Open it on this phone or computer to log in.',
           otherEmail: 'Use another email', tooMany: "You've asked for several links in a row. Wait a minute and try again.",
@@ -709,21 +716,29 @@
         e.preventDefault();
         const btn = emailForm.querySelector('button');
         const email = emailForm.email.value.trim();
+        const password = emailForm.password.value;
+        if (password.length < 6) { setMsg(emailForm, 'shortPass', true); return; }
         btn.disabled = true;
-        setMsg(emailForm, 'sending');
-        const { error } = await sb.auth.signInWithOtp({
-          email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
-        });
+        setMsg(emailForm, 'entering');
+        // Log in; if there is no account with these details, create one (email confirmation is off).
+        let { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error && error.status === 400) {
+          const up = await sb.auth.signUp({ email, password });
+          error = up.error;
+          // signUp for an existing email returns a user without identities and no session.
+          if (!error && (!up.data.session || (up.data.user && up.data.user.identities && !up.data.user.identities.length))) {
+            error = { code: 'wrong_password' };
+          }
+        }
         btn.disabled = false;
         if (error) {
-          console.error('Magic link failed', error);
-          setMsg(emailForm, error.status === 429 ? 'tooMany' : 'err', true);
+          console.error('Login failed', error);
+          setMsg(emailForm, error.code === 'wrong_password' || error.code === 'user_already_exists' ? 'wrongPass'
+            : error.code === 'weak_password' ? 'shortPass' : error.status === 429 ? 'tooMany' : 'err', true);
           return;
         }
-        sentTo = email;
-        $('auth-sent-text').textContent = T().sent(email);
+        emailForm.reset();
         setMsg(emailForm, '');
-        showStep('sent');
       });
 
       profileForm.addEventListener('submit', async e => {
