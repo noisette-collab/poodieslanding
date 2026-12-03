@@ -1,0 +1,5 @@
+# Always revalidate the page so visitors get new versions right after a deploy.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
