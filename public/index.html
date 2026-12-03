@@ -335,6 +335,11 @@
       padding: 6px 4px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .hello-btn:hover { text-decoration: underline; }
+    .admin-link {
+      color: #fff; background: rgba(89, 173, 176, 0.25); border: 1px solid var(--teal); padding: 6px 12px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+    }
+    .admin-link:hover { background: var(--teal); }
     .logout-btn {
       background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
       cursor: pointer; font-size: 0.85rem;
@@ -393,6 +398,7 @@
         </div>
         <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
         <button type="button" class="hello-btn hidden" id="hello-btn"></button>
+        <a href="/admin" class="admin-link hidden" id="admin-link">Admin</a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
     </div>
@@ -406,7 +412,7 @@
       <p class="auth-sub" data-auth-i18n="emailSub">Con tu email y tu contraseña.</p>
       <form id="auth-email-form">
         <label><span data-auth-i18n="email">Email</span>
-          <input type="email" name="email" autocomplete="email" required />
+          <input type="email" name="email" autocomplete="username" required />
         </label>
         <label><span data-auth-i18n="password">Contraseña</span>
           <input type="password" name="password" autocomplete="current-password" minlength="6" required />
@@ -701,7 +707,8 @@
       window.poodiesAuth.open = () => openDialog(window.poodiesAuth.user ? 'profile' : 'email');
 
       function renderHeader() {
-        const { user, profile } = window.poodiesAuth;
+        const { user, profile, isAdmin } = window.poodiesAuth;
+        $('admin-link').classList.toggle('hidden', !(user && isAdmin));
         loginBtn.classList.toggle('hidden', !!user);
         logoutBtn.classList.toggle('hidden', !user);
         helloBtn.classList.toggle('hidden', !profile);
@@ -716,6 +723,9 @@
         const { data, error } = await sb.from('profiles').select('name, age, city').eq('id', user.id).maybeSingle();
         if (error) { console.error('Loading profile failed', error); return; }
         window.poodiesAuth.profile = data;
+        // Admins (public.admins, checked by Supabase) get a shortcut to the moderation page.
+        const adm = await sb.rpc('is_admin');
+        window.poodiesAuth.isAdmin = !adm.error && adm.data === true;
         notify();
         // First visit after the magic link: ask for name, age and city.
         if (!data) openDialog('profile');
@@ -728,6 +738,7 @@
         if (!user) {
           lastUserId = null;
           window.poodiesAuth.profile = null;
+          window.poodiesAuth.isAdmin = false;
           notify();
           return;
         }
