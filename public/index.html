@@ -280,6 +280,47 @@
     .bath-list .info { flex: 1; min-width: 0; }
     .bath-list .name { font-weight: 700; color: #1a202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bath-list .meta { color: var(--muted); font-size: 0.85rem; }
+    /* Sign-in */
+    .hello-btn {
+      background: transparent; border: none; color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      padding: 6px 4px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hello-btn:hover { text-decoration: underline; }
+    .logout-btn {
+      background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 0.85rem;
+    }
+    .auth-dialog {
+      border: none; border-radius: 16px; padding: 28px 24px 22px; width: min(92vw, 400px); margin: auto;
+      box-shadow: 0 20px 50px rgba(26, 35, 50, 0.35); color: var(--text);
+    }
+    .auth-dialog::backdrop { background: rgba(26, 35, 50, 0.55); }
+    .auth-dialog h2 { font-size: 1.35rem; color: #1a202c; margin-bottom: 6px; }
+    .auth-dialog p.auth-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .auth-dialog form { display: grid; gap: 12px; }
+    .auth-dialog label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; }
+    .auth-dialog input {
+      padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fafafa; font-size: 1rem; color: var(--text);
+      font-weight: 400;
+    }
+    .auth-dialog .primary {
+      padding: 13px 20px; background: var(--teal); color: #fff; border: none; border-radius: 8px; font-weight: 600;
+      cursor: pointer; font-size: 1rem; margin-top: 4px;
+    }
+    .auth-dialog .primary:hover { background: var(--teal-hover); }
+    .auth-dialog .primary:disabled { opacity: 0.7; cursor: wait; }
+    .auth-dialog .close-x {
+      position: absolute; top: 10px; right: 12px; background: none; border: none; font-size: 1.5rem; line-height: 1;
+      color: var(--muted); cursor: pointer;
+    }
+    .auth-dialog .auth-msg { min-height: 1.4em; font-size: 0.92rem; font-weight: 600; color: var(--teal-hover); }
+    .auth-dialog .auth-msg.err { color: #c53030; }
+    .auth-dialog .link-btn { background: none; border: none; color: var(--teal-hover); cursor: pointer; font-size: 0.9rem; text-decoration: underline; justify-self: start; }
+    .rate-login {
+      width: 100%; padding: 8px 10px; background: var(--teal); color: #fff; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-size: 0.88rem; margin-bottom: 4px;
+    }
+    .rate-login:hover { background: var(--teal-hover); }
     @media (max-width: 600px) {
       .cta-form { flex-direction: column; }
       .cta-form button { width: 100%; }
@@ -296,10 +337,50 @@
           <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
           <button id="btn-en" onclick="setLang('en')">EN</button>
         </div>
-        <button class="login-btn" onclick="alert('Login próximamente / Login coming soon')">Login</button>
+        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Entrar</button>
+        <button type="button" class="hello-btn hidden" id="hello-btn"></button>
+        <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
     </div>
   </header>
+
+  <!-- Sign in / sign up: email magic link, then name, age and city the first time -->
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
+    <button type="button" class="close-x" id="auth-close" aria-label="Cerrar">×</button>
+    <div id="auth-step-email">
+      <h2 id="auth-title" data-auth-i18n="emailTitle">Entra en Poodies</h2>
+      <p class="auth-sub" data-auth-i18n="emailSub">Pon tu email y te enviamos un enlace para entrar. Sin contraseñas.</p>
+      <form id="auth-email-form">
+        <label><span data-auth-i18n="email">Email</span>
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <button type="submit" class="primary" data-auth-i18n="sendLink">Envíame el enlace</button>
+        <p class="auth-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="auth-step-sent" class="hidden">
+      <h2 data-auth-i18n="sentTitle">Mira tu correo</h2>
+      <p class="auth-sub" id="auth-sent-text"></p>
+      <button type="button" class="link-btn" id="auth-back" data-auth-i18n="otherEmail">Usar otro email</button>
+    </div>
+    <div id="auth-step-profile" class="hidden">
+      <h2 data-auth-i18n="profileTitle">Cuéntanos un poco de ti</h2>
+      <p class="auth-sub" data-auth-i18n="profileSub">Solo lo necesario para que puedas puntuar baños.</p>
+      <form id="auth-profile-form">
+        <label><span data-auth-i18n="name">Nombre</span>
+          <input type="text" name="name" autocomplete="given-name" maxlength="60" required />
+        </label>
+        <label><span data-auth-i18n="age">Edad</span>
+          <input type="number" name="age" inputmode="numeric" min="13" max="120" required />
+        </label>
+        <label><span data-auth-i18n="city">Ciudad</span>
+          <input type="text" name="city" autocomplete="address-level2" maxlength="80" required />
+        </label>
+        <button type="submit" class="primary" data-auth-i18n="save">Guardar</button>
+        <p class="auth-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
 
   <div class="container">
 
@@ -503,10 +584,175 @@
       }
     }
   </script>
+  <script src="vendor/supabase-js-2.45.4/supabase.js"></script>
+  <script>
+    // Sign-in with Supabase Auth (email magic link). The first time, people fill in name, age and city,
+    // saved in the "profiles" table (each person can only read and edit their own row).
+    // Only signed-in people with a profile can rate bathrooms (row level security on "ratings").
+    window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    window.poodiesAuth = { user: null, profile: null, open: null };
+
+    (function () {
+      const AUTH_TEXT = {
+        es: {
+          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name,
+          emailTitle: 'Entra en Poodies', emailSub: 'Pon tu email y te enviamos un enlace para entrar. Sin contraseñas.',
+          email: 'Email', sendLink: 'Envíame el enlace', sending: 'Enviando…',
+          sentTitle: 'Mira tu correo', sent: e => 'Te hemos enviado un enlace a ' + e + '. Ábrelo en este móvil u ordenador para entrar.',
+          otherEmail: 'Usar otro email', tooMany: 'Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.',
+          err: 'Algo ha fallado. Inténtalo de nuevo en un momento.',
+          profileTitle: 'Cuéntanos un poco de ti', profileSub: 'Solo lo necesario para que puedas puntuar baños.',
+          name: 'Nombre', age: 'Edad', city: 'Ciudad', save: 'Guardar', saving: 'Guardando…', close: 'Cerrar',
+          ageErr: 'Pon una edad entre 13 y 120.', linkErr: 'El enlace ha caducado o ya se usó. Pide otro.'
+        },
+        en: {
+          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name,
+          emailTitle: 'Log in to Poodies', emailSub: "Enter your email and we'll send you a link to log in. No passwords.",
+          email: 'Email', sendLink: 'Send me the link', sending: 'Sending…',
+          sentTitle: 'Check your email', sent: e => 'We sent a link to ' + e + '. Open it on this phone or computer to log in.',
+          otherEmail: 'Use another email', tooMany: "You've asked for several links in a row. Wait a minute and try again.",
+          err: 'Something went wrong. Please try again in a moment.',
+          profileTitle: 'Tell us a bit about you', profileSub: 'Just what we need so you can rate bathrooms.',
+          name: 'Name', age: 'Age', city: 'City', save: 'Save', saving: 'Saving…', close: 'Close',
+          ageErr: 'Enter an age between 13 and 120.', linkErr: 'The link has expired or was already used. Ask for a new one.'
+        }
+      };
+      const T = () => AUTH_TEXT[currentLang] || AUTH_TEXT.es;
+      const $ = id => document.getElementById(id);
+      const dialog = $('auth-dialog'), loginBtn = $('login-btn'), helloBtn = $('hello-btn'), logoutBtn = $('logout-btn');
+      const emailForm = $('auth-email-form'), profileForm = $('auth-profile-form');
+      const steps = { email: $('auth-step-email'), sent: $('auth-step-sent'), profile: $('auth-step-profile') };
+      let sentTo = '';
+
+      function showStep(name) {
+        Object.entries(steps).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+        $('auth-close').classList.toggle('hidden', name === 'profile' && !window.poodiesAuth.profile);
+      }
+      function setMsg(form, key, isErr) {
+        const m = form.querySelector('.auth-msg');
+        m.className = 'auth-msg' + (isErr ? ' err' : '');
+        m.textContent = key ? T()[key] : '';
+      }
+      function openDialog(step) {
+        showStep(step);
+        if (step === 'profile') {
+          const p = window.poodiesAuth.profile;
+          if (p) { profileForm.name.value = p.name; profileForm.age.value = p.age; profileForm.city.value = p.city; }
+        }
+        if (!dialog.open) dialog.showModal();
+      }
+      window.poodiesAuth.open = () => openDialog(window.poodiesAuth.user ? 'profile' : 'email');
+
+      function renderHeader() {
+        const { user, profile } = window.poodiesAuth;
+        loginBtn.classList.toggle('hidden', !!user);
+        logoutBtn.classList.toggle('hidden', !user);
+        helloBtn.classList.toggle('hidden', !profile);
+        if (profile) helloBtn.textContent = T().hello(profile.name);
+      }
+      function notify() {
+        renderHeader();
+        if (window.onAuthChange) window.onAuthChange(window.poodiesAuth);
+      }
+
+      async function loadProfile(user) {
+        const { data, error } = await sb.from('profiles').select('name, age, city').eq('id', user.id).maybeSingle();
+        if (error) { console.error('Loading profile failed', error); return; }
+        window.poodiesAuth.profile = data;
+        notify();
+        // First visit after the magic link: ask for name, age and city.
+        if (!data) openDialog('profile');
+      }
+
+      let lastUserId = null;
+      sb.auth.onAuthStateChange((event, session) => {
+        const user = session ? session.user : null;
+        window.poodiesAuth.user = user;
+        if (!user) {
+          lastUserId = null;
+          window.poodiesAuth.profile = null;
+          notify();
+          return;
+        }
+        if (user.id === lastUserId) return;
+        lastUserId = user.id;
+        if (dialog.open && steps.profile.classList.contains('hidden')) dialog.close();
+        // Run outside the auth callback, as Supabase recommends.
+        setTimeout(() => loadProfile(user), 0);
+      });
+
+      // A magic link that failed (expired, already used) comes back with an error in the URL.
+      const hashErr = new URLSearchParams(location.hash.slice(1)).get('error_code');
+      if (hashErr) {
+        history.replaceState(null, '', location.pathname + location.search);
+        openDialog('email');
+        setMsg(emailForm, 'linkErr', true);
+      }
+
+      loginBtn.addEventListener('click', () => { setMsg(emailForm, ''); openDialog('email'); });
+      helloBtn.addEventListener('click', () => { setMsg(profileForm, ''); openDialog('profile'); });
+      logoutBtn.addEventListener('click', () => sb.auth.signOut());
+      $('auth-close').addEventListener('click', () => dialog.close());
+      $('auth-back').addEventListener('click', () => { setMsg(emailForm, ''); showStep('email'); });
+      dialog.addEventListener('cancel', e => { if (window.poodiesAuth.user && !window.poodiesAuth.profile) e.preventDefault(); });
+
+      emailForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = emailForm.querySelector('button');
+        const email = emailForm.email.value.trim();
+        btn.disabled = true;
+        setMsg(emailForm, 'sending');
+        const { error } = await sb.auth.signInWithOtp({
+          email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
+        });
+        btn.disabled = false;
+        if (error) {
+          console.error('Magic link failed', error);
+          setMsg(emailForm, error.status === 429 ? 'tooMany' : 'err', true);
+          return;
+        }
+        sentTo = email;
+        $('auth-sent-text').textContent = T().sent(email);
+        setMsg(emailForm, '');
+        showStep('sent');
+      });
+
+      profileForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const user = window.poodiesAuth.user;
+        if (!user) { showStep('email'); return; }
+        const age = parseInt(profileForm.age.value, 10);
+        if (!(age >= 13 && age <= 120)) { setMsg(profileForm, 'ageErr', true); return; }
+        const row = { id: user.id, name: profileForm.name.value.trim(), age, city: profileForm.city.value.trim() };
+        const btn = profileForm.querySelector('button');
+        btn.disabled = true;
+        setMsg(profileForm, 'saving');
+        const { data, error } = await sb.from('profiles').upsert(row).select('name, age, city').single();
+        btn.disabled = false;
+        if (error) { console.error('Saving profile failed', error); setMsg(profileForm, 'err', true); return; }
+        window.poodiesAuth.profile = data;
+        setMsg(profileForm, '');
+        dialog.close();
+        notify();
+      });
+
+      // Keep the sign-in texts in the chosen language.
+      window.onAuthLang = function () {
+        const t = T();
+        document.querySelectorAll('[data-auth-i18n]').forEach(el => { el.textContent = t[el.dataset.authI18n]; });
+        $('auth-close').setAttribute('aria-label', t.close);
+        if (sentTo) $('auth-sent-text').textContent = t.sent(sentTo);
+        renderHeader();
+      };
+      window.onAuthLang();
+    })();
+  </script>
   <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
   <script>
     // Bathroom map. Bathrooms and their average score come from the "bathrooms_map" view in Supabase.
-    // Visitors can send a 1-5 rating; it is saved as "pending" and only counts once the team approves it.
+    // Signed-in visitors can send one 1-5 rating per bathroom; it is saved as "pending" and only counts once the team approves it.
     (function () {
       const MAP_TEXT = {
         es: {
@@ -526,6 +772,7 @@
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
           already: 'Ya has valorado este baño. ¡Gracias!',
           rateErr: 'No se ha podido enviar. Inténtalo de nuevo.',
+          loginToRate: 'Entra para puntuar este baño',
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
           num: x => String(x).replace('.', ','),
           you: 'Estás aquí',
@@ -548,6 +795,7 @@
           thanks: "Thanks! We'll review your rating before publishing it.",
           already: "You've already rated this bathroom. Thanks!",
           rateErr: "Couldn't send it. Please try again.",
+          loginToRate: 'Log in to rate this bathroom',
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
           num: x => String(x),
           you: 'You are here',
@@ -602,8 +850,17 @@
         const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
         return 2 * R * Math.asin(Math.sqrt(h));
       }
-      function rated(id) { try { return localStorage.getItem('poodies-rated-' + id) === '1'; } catch (e) { return false; } }
-      function markRated(id) { try { localStorage.setItem('poodies-rated-' + id, '1'); } catch (e) {} }
+      // Bathrooms the signed-in person has already rated (read from their own ratings).
+      let myRated = new Set();
+      function rated(id) { return myRated.has(id); }
+      function markRated(id) { myRated.add(id); }
+      async function loadMyRatings(user) {
+        myRated = new Set();
+        if (!user) return;
+        const { data, error } = await sb.from('ratings').select('bathroom_id').eq('user_id', user.id);
+        if (error) { console.error('Loading my ratings failed', error); return; }
+        myRated = new Set(data.map(r => r.bathroom_id));
+      }
 
       function popupContent(b) {
         const t = T();
@@ -614,7 +871,12 @@
         box.appendChild(el('div', 'avg', b.ratings_count
           ? '⭐ ' + scoreText(b) + '/5 · ' + t.ratings(b.ratings_count) : t.noRatings));
         const msg = el('div', 'rate-msg');
-        if (rated(b.id)) {
+        if (!window.poodiesAuth.profile) {
+          const btn = el('button', 'rate-login', t.loginToRate);
+          btn.type = 'button';
+          btn.addEventListener('click', () => { map.closePopup(); window.poodiesAuth.open(); });
+          box.appendChild(btn);
+        } else if (rated(b.id)) {
           msg.textContent = t.already;
         } else {
           const label = el('div', 'rate-label', t.rateLabel);
@@ -638,16 +900,13 @@
         msg.className = 'rate-msg';
         msg.textContent = t.sending;
         try {
-          const res = await fetch(SUPABASE_URL + '/rest/v1/ratings', {
-            method: 'POST',
-            headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-            body: JSON.stringify({ bathroom_id: b.id, score: score })
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const { error } = await sb.from('ratings').insert({ bathroom_id: b.id, score: score });
+          // 23505 = this person already rated this bathroom.
+          if (error && error.code !== '23505') throw error;
           markRated(b.id);
           grid.remove();
           label.remove();
-          msg.textContent = t.thanks;
+          msg.textContent = error ? t.already : t.thanks;
         } catch (err) {
           console.error('Rating failed', err);
           msg.className = 'rate-msg err';
@@ -733,7 +992,13 @@
         }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
       });
 
+      window.onAuthChange = async function (auth) {
+        map.closePopup();
+        await loadMyRatings(auth.user);
+      };
+
       window.onLangChange = function () {
+        if (window.onAuthLang) window.onAuthLang();
         const t = T();
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);

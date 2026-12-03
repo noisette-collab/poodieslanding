@@ -22,3 +22,11 @@ can point `og:image` and `twitter:image` at it instead.
 ## Language
 The page picks Spanish for Spanish/Catalan/Galician/Basque browsers and English
 otherwise. Force one with `?lang=es` or `?lang=en`; the ES/EN buttons remember the choice.
+
+## User accounts
+People log in with an email magic link (Supabase Auth). The first time, they fill in name,
+age and city, saved in the `profiles` table (each person can only see their own row; admins
+see everything in the dashboard). Only signed-in people with a profile can rate bathrooms,
+one rating per person and bathroom; ratings stay `pending` until the team approves them.
+The schema is in `supabase/migrations/`. In Supabase → Authentication → URL Configuration,
+the Site URL must be `https://poodies.app` and the redirect list must include the preview domains.
