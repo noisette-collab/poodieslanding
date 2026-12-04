@@ -1,4 +1,4 @@
--- Soap becomes yes/no (has_soap), like paper. No soap takes 0.3 off. Soap no longer weighs as a 1-5 item:
+-- Soap becomes yes/no (has_soap), like paper. No soap takes 0.3 off. Every rating needs a written reason.
 -- smell x3, toilet x3, floor x2, nice x1, size x0.5; no paper -0.5; extras as before; within 1-5.
 -- Older ratings: soap 3-5 counts as "Sí", 1-2 as "No".
 -- Run once in Supabase → SQL Editor for the poodies project.
@@ -81,3 +81,14 @@ create or replace view public.bathrooms_map with (security_invoker = true) as
      LEFT JOIN ratings r ON r.bathroom_id = b.id AND r.status = 'approved'::text
   WHERE b.published
   GROUP BY b.id;
+
+-- Every new rating needs a written reason (at least 10 characters), not only scores of 3 or less.
+create or replace function public.ratings_require_reason()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.comment := nullif(btrim(new.comment), '');
+  if char_length(coalesce(new.comment, '')) < 10 then
+    raise exception 'a rating needs a reason' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;

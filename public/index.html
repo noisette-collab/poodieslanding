@@ -1196,8 +1196,8 @@
           genderIs: v => ['El baño de mujeres está mejor que el de hombres', 'Los baños de mujeres y hombres son parecidos', 'El baño de hombres está mejor que el de mujeres'][v - 1],
           send: 'Enviar valoración',
           missing: n => 'Te falta puntuar ' + n + (n === 1 ? ' apartado' : ' apartados'),
-          whyLabel: 'Cuéntanos por qué (opcional)',
-          whyLabelLow: n => 'Tu nota es un ' + n + '. Explícanos por qué (obligatorio)',
+          whyLabel: 'Cuéntanos por qué (obligatorio para publicar)',
+          whyLabelLow: n => 'Tu nota es un ' + n + '. Explícanos por qué (obligatorio para publicar)',
           whyPlaceholder: 'Por ejemplo: no había papel y el suelo estaba mojado.',
           whyPrivate: '🔒 Solo lo verá el equipo de Poodies. No se publica.',
           whyMissing: 'Explica por qué le das esta nota',
@@ -1277,8 +1277,8 @@
           genderIs: v => ["The women's bathroom is better than the men's", "The women's and men's bathrooms are similar", "The men's bathroom is better than the women's"][v - 1],
           send: 'Send rating',
           missing: n => n + (n === 1 ? ' item' : ' items') + ' left to rate',
-          whyLabel: 'Tell us why (optional)',
-          whyLabelLow: n => 'Your score is ' + n + '. Tell us why (required)',
+          whyLabel: 'Tell us why (required to publish)',
+          whyLabelLow: n => 'Your score is ' + n + '. Tell us why (required to publish)',
           whyPlaceholder: 'For example: there was no paper and the floor was wet.',
           whyPrivate: '🔒 Only the Poodies team will see this. It is never published.',
           whyMissing: 'Explain why you give this score',
@@ -1445,7 +1445,7 @@
         form.appendChild(el('div', 'rate-help', t.rateHelp));
         const answers = {};
         const sendBtn = el('button', 'rate-send', sendLabel);
-        // A score of 1, 2 or 3 needs a written reason (checked in Supabase too). It is private: only admins can read it.
+        // Every rating needs a short written reason (checked in Supabase too). It is private: only admins can read it.
         const why = el('div', 'rate-why');
         const whyLabel = el('label', 'rate-row-label');
         const whyText = el('textarea');
@@ -1462,7 +1462,7 @@
           answers.comment = whyText.value.trim();
           whyLabel.textContent = needsWhy ? t.whyLabelLow(score) : t.whyLabel;
           why.classList.toggle('required', needsWhy);
-          const whyShort = needsWhy && answers.comment.length < COMMENT_MIN;
+          const whyShort = answers.comment.length < COMMENT_MIN;
           sendBtn.disabled = left > 0 || whyShort;
           sendBtn.textContent = left ? t.missing(left) : whyShort ? t.whyMissing : sendLabel;
         };
