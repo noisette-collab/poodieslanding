@@ -1127,7 +1127,7 @@
           ratings: n => n === 1 ? '1 valoración' : n + ' valoraciones',
           noRatings: 'Sin valoraciones todavía',
           rateLabel: '¿Qué nota le das?',
-          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable). En el tamaño, 1 es muy pequeño y 5 muy amplio. La nota general es la media, y cada «Sí» de lo que hay en el baño suma 0,1 (máximo 5).',
+          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable). En el tamaño, 1 es muy pequeño y 5 muy amplio. La nota general es la media, y cada «Sí» de lo que hay en el baño suma 0,1. Sin escobilla o sin acceso para silla de ruedas resta 0,1.',
           criteria: { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Limpieza del suelo', toilet: 'Limpieza del WC', size: 'Tamaño del baño' },
           extrasLabel: '¿Qué hay en este baño? (opcional, cada «Sí» suma 0,1 a la nota)',
           extras: { has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
@@ -1206,7 +1206,7 @@
           ratings: n => n === 1 ? '1 rating' : n + ' ratings',
           noRatings: 'No ratings yet',
           rateLabel: 'What score would you give it?',
-          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless). For size, 1 is very cramped and 5 very spacious. The overall score is the average, and each “Yes” on what the bathroom has adds 0.1 (up to 5).',
+          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless). For size, 1 is very cramped and 5 very spacious. The overall score is the average, and each “Yes” on what the bathroom has adds 0.1. No brush or no wheelchair access takes off 0.1.',
           criteria: { paper: 'Toilet paper', soap: 'Soap', smell: 'Smell', floor: 'Floor cleanliness', toilet: 'Toilet cleanliness', size: 'Bathroom size' },
           extrasLabel: 'What does this bathroom have? (optional, each “Yes” adds 0.1 to the score)',
           extras: { has_brush: 'Toilet brush', has_hygiene_products: 'Pads or hygiene products', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer or paper towels', has_lock: 'Lock that works', has_baby_changer: 'Baby changing table', is_accessible: 'Wheelchair accessible' },
@@ -1283,7 +1283,8 @@
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
       const CRITERIA = ['paper', 'soap', 'smell', 'floor', 'toilet', 'size'];
-      const EXTRAS_BONUS = 0.1; // per extra answered "Sí"
+      const EXTRAS_BONUS = 0.1; // per extra answered "Sí" (and taken off for a "No" on these two:)
+      const EXTRAS_MUST = ['has_brush', 'is_accessible'];
       const COMMENT_MIN = 10, COMMENT_MAX = 300; // same limits as in Supabase
       let whyCounter = 0;
       const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
@@ -1473,11 +1474,12 @@
         return row;
       }
       // Same formula as the ratings_fill_score trigger in Supabase: average of the items,
-      // plus 0.1 for each extra answered "Sí", never above 5, rounded to 1-5.
+      // plus 0.1 for each extra answered "Sí", minus 0.1 for a "No" on brush or wheelchair access, kept within 1-5.
       function overallScore(answers) {
         const avg = CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length;
-        const bonus = EXTRAS_BONUS * EXTRAS.filter(k => answers[k] === true).length;
-        return Math.round(Math.min(5, avg + bonus) + 1e-9);
+        const bonus = EXTRAS_BONUS * (EXTRAS.filter(k => answers[k] === true).length
+          - EXTRAS_MUST.filter(k => answers[k] === false).length);
+        return Math.round(Math.max(1, Math.min(5, avg + bonus)) + 1e-9);
       }
 
       // Rating controls for one bathroom: log-in button, 1-5 buttons, or "already rated".

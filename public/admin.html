@@ -297,10 +297,11 @@
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
 
-      // Same formula as the map: average of the items + 0.1 for each extra answered "Sí", up to 5.
+      // Same formula as the map: average of the items + 0.1 per extra answered "Sí", − 0.1 for no brush / not accessible, within 1-5.
       const items = Object.keys(CRITERIA).filter(k => r[k] != null);
       const overall = r.paper != null
-        ? Math.min(5, items.reduce((sum, k) => sum + r[k], 0) / items.length + 0.1 * Object.keys(EXTRAS).filter(k => r[k] === true).length)
+        ? Math.max(1, Math.min(5, items.reduce((sum, k) => sum + r[k], 0) / items.length
+            + 0.1 * (Object.keys(EXTRAS).filter(k => r[k] === true).length - ['has_brush', 'is_accessible'].filter(k => r[k] === false).length)))
         : (r.score != null ? Number(r.score) : null);
       const o = el('div', 'overall', overall != null ? overall.toFixed(1).replace('.', ',') : '–');
       o.appendChild(el('small', null, 'nota general'));
