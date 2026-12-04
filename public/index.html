@@ -323,6 +323,11 @@
     .pending-note { background: #fffbea; border: 1px solid #f6e05e; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 0.92rem; }
     .map-status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; }
     .map-status.err { color: #c53030; }
+    .poi-icon { position: relative; }
+    .poi-dot { position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #8a6fbf; box-sizing: border-box; }
+    .poi-name { position: absolute; left: 16px; top: -2px; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis;
+      font: 600 11px/1.3 inherit; font-family: inherit; color: #3b2f63; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; pointer-events: auto; cursor: pointer; }
+    .poi-hint { background: rgba(255,255,255,.92); border-radius: 8px; padding: 4px 8px; font-size: 12px; color: #4a5568; box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: 200px; }
     .map-compass a { display: flex; align-items: center; justify-content: center; background: #fff; }
     .map-compass svg { transition: transform .15s; }
     .map-compass.is-rotated a { background: #fff4d6; }
@@ -1142,6 +1147,7 @@
           addLimit: 'Tienes muchos locales pendientes de revisión. Espera a que los revisemos.',
           addLogin: 'Entra para añadir un local',
           pending: 'Pendiente de revisión: lo verás en el mapa cuando lo aprobemos.',
+          poiHint: 'Acerca el mapa para ver bares y restaurantes y puntuarlos',
           cats: { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' }
         },
         en: {
@@ -1211,6 +1217,7 @@
           addLimit: 'You have many places waiting for review. Please wait until we review them.',
           addLogin: 'Log in to add a place',
           pending: "Waiting for review: you'll see it on the map once we approve it.",
+          poiHint: 'Zoom in to see bars and restaurants and rate them',
           cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
@@ -1557,6 +1564,7 @@
             .on('click', () => select(b))
             .addTo(map);
         });
+        if (window.poodiesPoiReady) renderPois();   // hide places that are now on Poodies
       }
 
       async function loadBathrooms() {
@@ -1829,6 +1837,96 @@
       }
 
 
+      // ---- Places on the map --------------------------------------------------------------
+      // Zoomed in, the map shows the bars, restaurants and cafés around (from OpenStreetMap), even
+      // the ones not on Poodies yet. Tapping one opens the rating form for it (as a new place).
+      const OVERPASS = 'https://overpass-api.de/api/interpreter';
+      const POI_ZOOM = 17, POI_CELL = 0.004;
+      const POI_KINDS = 'restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten|food_court';
+      const poiCells = new Map();   // cell key -> 'loading' | [places]
+      const poiLayer = L.layerGroup().addTo(map);
+      let poiTimer = null;
+
+      function placeFromOsm(e) {
+        const g = e.tags || {};
+        const street = [g['addr:street'], g['addr:housenumber']].filter(Boolean).join(', ');
+        return {
+          name: (g.name || '').trim().slice(0, 120),
+          address: street.slice(0, 200) || null,
+          city: (g['addr:city'] || '').slice(0, 80) || null,
+          lat: e.lat != null ? e.lat : e.center && e.center.lat,
+          lng: e.lon != null ? e.lon : e.center && e.center.lon,
+          osm_type: { node: 'N', way: 'W', relation: 'R' }[e.type], osm_id: e.id,
+          category: (g.amenity || '').slice(0, 40) || null
+        };
+      }
+      async function loadPoiCell(cx, cy) {
+        const key = cx + ':' + cy;
+        if (poiCells.has(key)) return;
+        poiCells.set(key, 'loading');
+        const s = cy * POI_CELL, w = cx * POI_CELL, n = s + POI_CELL, e = w + POI_CELL;
+        const q = '[out:json][timeout:20];nwr["amenity"~"^(' + POI_KINDS + ')$"]["name"](' +
+          [s, w, n, e].map(v => v.toFixed(4)).join(',') + ');out center tags 400;';
+        try {
+          const res = await fetch(OVERPASS, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          poiCells.set(key, (data.elements || []).map(placeFromOsm).filter(pl => pl.name && pl.lat != null && pl.osm_type));
+        } catch (err) {
+          console.error('Loading places failed', err);
+          poiCells.delete(key);   // try again on the next move
+          return;
+        }
+        renderPois();
+      }
+      function renderPois() {
+        poiLayer.clearLayers();
+        poiHint.update();
+        if (map.getZoom() < POI_ZOOM || window.poodiesAddReady === false) return;
+        const b = map.getBounds().pad(0.1);
+        const seen = new Set();
+        poiCells.forEach(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(pl => {
+            const key = pl.osm_type + pl.osm_id;
+            if (seen.has(key) || !b.contains([pl.lat, pl.lng]) || existingMatch(pl)) return;
+            seen.add(key);
+            const icon = L.divIcon({ className: 'poi-icon', iconSize: [14, 14], iconAnchor: [7, 7],
+              html: '<span class="poi-dot"></span><span class="poi-name"></span>' });
+            L.marker([pl.lat, pl.lng], { icon, title: pl.name, keyboard: true })
+              .on('add', ev => { ev.target.getElement().querySelector('.poi-name').textContent = pl.name; })
+              .on('click', () => openAdd(pl))
+              .addTo(poiLayer);
+          });
+        });
+      }
+      function refreshPois() {
+        clearTimeout(poiTimer);
+        renderPois();
+        if (map.getZoom() < POI_ZOOM) return;
+        poiTimer = setTimeout(() => {
+          const b = map.getBounds();
+          for (let cx = Math.floor(b.getWest() / POI_CELL); cx <= Math.floor(b.getEast() / POI_CELL); cx++)
+            for (let cy = Math.floor(b.getSouth() / POI_CELL); cy <= Math.floor(b.getNorth() / POI_CELL); cy++)
+              loadPoiCell(cx, cy);
+        }, 350);
+      }
+      // A small hint inside the map until people zoom in enough to see the places.
+      const PoiHint = L.Control.extend({
+        options: { position: 'bottomleft' },
+        onAdd() { this._div = L.DomUtil.create('div', 'poi-hint'); L.DomEvent.disableClickPropagation(this._div); this.update(); return this._div; },
+        update() {
+          if (!this._div) return;
+          const z = map.getZoom();
+          this._div.textContent = T().poiHint;
+          this._div.style.display = z >= 14 && z < POI_ZOOM ? '' : 'none';
+        }
+      });
+      const poiHint = new PoiHint().addTo(map);
+      map.on('moveend zoomend', refreshPois);
+      window.poodiesPoiReady = true;
+
       // ---- Search bar (like a maps app) ---------------------------------------------------
       // Typing a name shows the bathrooms already on Poodies first and then places from OpenStreetMap
       // that are not on Poodies yet. Picking one centres the map on it: an existing bathroom opens its
@@ -1991,6 +2089,7 @@
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
         northCtl._label();
+        poiHint.update();
         searchInput.placeholder = location.hash === '#anadir' ? t.addPrompt : t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
         clearBtn.setAttribute('aria-label', t.clear);
