@@ -148,7 +148,7 @@
     const EXTRAS = { has_brush: 'Escobilla', has_hygiene_products: 'Productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' };
     const COUNTS = ['1', '2', '3 o más'];
     const CATS = { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' };
-    const RATING_COLS = 'id,bathroom_id,score,status,created_at,user_id,overall,toilet_count,' + Object.keys(CRITERIA).concat(Object.keys(EXTRAS)).join(',');
+    const RATING_COLS = 'id,bathroom_id,score,status,created_at,user_id,toilet_count,' + Object.keys(CRITERIA).concat(Object.keys(EXTRAS)).join(',');
     const STATUS_TEXT = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' };
 
     const $ = id => document.getElementById(id);
@@ -297,7 +297,11 @@
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
 
-      const overall = r.overall != null ? Number(r.overall) : (r.score != null ? Number(r.score) : null);
+      // Same formula as the map: average of the items + 0.1 for each extra answered "Sí", up to 5.
+      const items = Object.keys(CRITERIA).filter(k => r[k] != null);
+      const overall = r.paper != null
+        ? Math.min(5, items.reduce((sum, k) => sum + r[k], 0) / items.length + 0.1 * Object.keys(EXTRAS).filter(k => r[k] === true).length)
+        : (r.score != null ? Number(r.score) : null);
       const o = el('div', 'overall', overall != null ? overall.toFixed(1).replace('.', ',') : '–');
       o.appendChild(el('small', null, 'nota general'));
       head.appendChild(o);
