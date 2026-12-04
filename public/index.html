@@ -630,7 +630,7 @@
       </section>
       <aside class="good-guest">
         <h3>Poodies depende de todos</h3>
-        <p>Que un baño esté limpio no depende solo del establecimiento: también depende de quienes lo utilizamos.</p>
+        <p>Un baño limpio es responsabilidad de todos.</p>
         <ul>
           <li><strong>Déjalo limpio.</strong> Deja el baño como te gustaría encontrarlo: tira de la cadena, usa la papelera y no dejes el suelo mojado.</li>
           <li><strong>Sé un buen cliente.</strong> Si usas el baño de un bar o restaurante, te recomendamos consumir algo allí. De este modo, los establecimientos también se benefician y sus baños siguen abiertos para todos.</li>
@@ -674,7 +674,7 @@
       </section>
       <aside class="good-guest">
         <h3>Poodies depends on all of us</h3>
-        <p>Whether a bathroom is clean doesn't depend on the venue alone: it also depends on those of us who use it.</p>
+        <p>A clean bathroom is everyone's responsibility.</p>
         <ul>
           <li><strong>Leave it clean.</strong> Leave the bathroom the way you'd like to find it: flush, use the bin and don't leave the floor wet.</li>
           <li><strong>Be a good guest.</strong> If you use the bathroom at a bar or restaurant, we recommend buying something there. This way, venues benefit too and their bathrooms remain open to everyone.</li>
@@ -1171,6 +1171,7 @@
           addLogin: 'Entra para añadir un local',
           pending: 'Pendiente de revisión: lo verás en el mapa cuando lo aprobemos.',
           poiHint: 'Acerca el mapa para ver bares y restaurantes y puntuarlos',
+          tapHint: 'Toca un local en el mapa para puntuarlo',
           cats: { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' }
         },
         en: {
@@ -1241,6 +1242,7 @@
           addLogin: 'Log in to add a place',
           pending: "Waiting for review: you'll see it on the map once we approve it.",
           poiHint: 'Zoom in to see bars and restaurants and rate them',
+          tapHint: 'Tap a place on the map to rate it',
           cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
@@ -1727,6 +1729,7 @@
       }
       function renderAdd() {
         const t = T();
+        if (window.poodiesPoiReady) poiHint.update();
         const marking = adding && addState === 'mark' && window.poodiesAuth.profile;
         addEl.classList.toggle('hidden', !adding || marking);
         addEl.innerHTML = '';
@@ -1800,6 +1803,14 @@
         if (location.hash === '#anadir') history.replaceState(null, '', location.pathname + location.search);
       }
       map.on('click', e => {
+        // Zoomed in, tapping any spot (a name printed on the map too) lists the places right there to rate.
+        if (!adding && map.getZoom() >= TAP_ZOOM && window.poodiesAddReady !== false) {
+          adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = '';
+          selected = null; renderMarkers(); renderList(); renderDetail();
+          if (window.poodiesAuth.profile) searchAtPoint(e.latlng); else renderAdd();
+          addEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
         if (!adding || addState === 'done' || !window.poodiesAuth.profile) return;
         if (addState === 'mark') markPlace(e.latlng); else searchAtPoint(e.latlng);
       });
@@ -1863,8 +1874,10 @@
       // ---- Places on the map --------------------------------------------------------------
       // Zoomed in, the map shows the bars, restaurants and cafés around (from OpenStreetMap), even
       // the ones not on Poodies yet. Tapping one opens the rating form for it (as a new place).
-      const OVERPASS = 'https://overpass-api.de/api/interpreter';
-      const POI_ZOOM = 17, POI_CELL = 0.004;
+      // Main Overpass server first, then a mirror if it is busy or down.
+      const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+      const POI_ZOOM = 17, TAP_ZOOM = 16, POI_CELL = 0.004;
+      let poiQueue = Promise.resolve();   // one request at a time: Overpass refuses parallel ones
       const POI_KINDS = 'restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten|food_court';
       const poiCells = new Map();   // cell key -> 'loading' | [places]
       const poiLayer = L.layerGroup().addTo(map);
@@ -1890,11 +1903,22 @@
         const s = cy * POI_CELL, w = cx * POI_CELL, n = s + POI_CELL, e = w + POI_CELL;
         const q = '[out:json][timeout:20];nwr["amenity"~"^(' + POI_KINDS + ')$"]["name"](' +
           [s, w, n, e].map(v => v.toFixed(4)).join(',') + ');out center tags 400;';
+        const ask = async () => {
+          let lastErr;
+          for (const url of OVERPASS) {
+            try {
+              const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return await res.json();
+            } catch (err) { lastErr = err; }
+          }
+          throw lastErr;
+        };
         try {
-          const res = await fetch(OVERPASS, { method: 'POST', body: 'data=' + encodeURIComponent(q),
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
+          const job = poiQueue.then(ask);
+          poiQueue = job.catch(() => {});
+          const data = await job;
           poiCells.set(key, (data.elements || []).map(placeFromOsm).filter(pl => pl.name && pl.lat != null && pl.osm_type));
         } catch (err) {
           console.error('Loading places failed', err);
@@ -1942,8 +1966,8 @@
         update() {
           if (!this._div) return;
           const z = map.getZoom();
-          this._div.textContent = T().poiHint;
-          this._div.style.display = z >= 14 && z < POI_ZOOM ? '' : 'none';
+          this._div.textContent = z >= TAP_ZOOM ? T().tapHint : T().poiHint;
+          this._div.style.display = z >= 14 && !adding ? '' : 'none';
         }
       });
       const poiHint = new PoiHint().addTo(map);
