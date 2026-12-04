@@ -295,7 +295,7 @@
     .map-search input:focus { outline: none; box-shadow: 0 0 0 3px var(--lavender-soft); }
     .search-drop {
       position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border);
-      border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 60vh; overflow-y: auto; padding: 6px;
+      border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 42vh; overflow-y: auto; padding: 6px;
     }
     .search-drop .drop-head { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 4px; }
     .search-drop button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--text); font-size: 0.95rem; }
@@ -305,6 +305,7 @@
     .search-drop .r-name { font-weight: 700; color: #1a202c; display: block; line-height: 1.3; }
     .search-drop .r-meta { color: var(--muted); font-size: 0.83rem; }
     .search-drop .manual-add { border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; margin-top: 4px; }
+    .search-drop .manual-add.manual-first { border-top: none; border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; margin: 0 0 4px; background: var(--lavender-soft); }
     .search-drop .manual-add .r-name { font-weight: 600; color: var(--teal-hover); }
     .search-drop .drop-note { color: var(--muted); font-size: 0.88rem; padding: 8px 10px; }
     @media (max-width: 859px) { .first-screen .map-search { margin: 0 40px 10px; } }
@@ -327,8 +328,8 @@
     .map-status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; }
     .map-status.err { color: #c53030; }
     .poi-icon { position: relative; }
-    .poi-dot { position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #8a6fbf; box-sizing: border-box; }
-    .poi-name { position: absolute; left: 16px; top: -2px; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis;
+    .poi-dot { position: absolute; left: 10px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #8a6fbf; box-sizing: border-box; }
+    .poi-name { position: absolute; left: 24px; top: 6px; padding: 2px 4px 2px 0; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis;
       font: 600 11px/1.3 inherit; font-family: inherit; color: #3b2f63; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; pointer-events: auto; cursor: pointer; }
     .poi-hint { background: rgba(255,255,255,.92); border-radius: 8px; padding: 4px 8px; font-size: 12px; color: #4a5568; box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: 200px; }
     .map-compass a { display: flex; align-items: center; justify-content: center; background: #fff; }
@@ -1915,7 +1916,7 @@
             const key = pl.osm_type + pl.osm_id;
             if (seen.has(key) || !b.contains([pl.lat, pl.lng]) || existingMatch(pl)) return;
             seen.add(key);
-            const icon = L.divIcon({ className: 'poi-icon', iconSize: [14, 14], iconAnchor: [7, 7],
+            const icon = L.divIcon({ className: 'poi-icon', iconSize: [30, 30], iconAnchor: [15, 15],
               html: '<span class="poi-dot"></span><span class="poi-name"></span>' });
             L.marker([pl.lat, pl.lng], { icon, title: pl.name, keyboard: true })
               .on('add', ev => { ev.target.getElement().querySelector('.poi-name').textContent = pl.name; })
@@ -2008,7 +2009,13 @@
           btn.appendChild(el('span', 'plus', '📍'));
           btn.appendChild(el('span', 'r-name', t.manualAdd(q.trim())));
           btn.addEventListener('click', () => { hideDrop(); searchInput.blur(); startMark(q); });
-          dropEl.appendChild(btn);
+          // When nothing found matches every word typed (e.g. "Saona Aribau"), the place is probably not
+          // on the map: offer adding it first, so it is not hidden under the phone keyboard.
+          const words = normName(q).split(' ').filter(w => w.length > 2);
+          const full = remote.some(pl => { const tx = normName(pl.text); return words.every(w => tx.includes(w)); })
+            || local.some(b => words.every(w => normName(b.name + ' ' + (b.address || '') + ' ' + (b.city || '')).includes(w)));
+          if (full) dropEl.appendChild(btn);
+          else { btn.classList.add('manual-first'); dropEl.insertBefore(btn, dropEl.firstChild); }
         }
         dropEl.classList.toggle('hidden', !dropEl.childNodes.length);
       }
