@@ -1152,6 +1152,8 @@
           addSearch: 'Busca un lugar',
           addPrompt: 'Escribe el nombre del lugar',
           manualAdd: q => '¿No aparece? Añade «' + q + '» marcándolo en el mapa',
+          notFound: q => 'No encontramos «' + q + '»',
+          manualAddBig: q => 'Añadir «' + q + '» y marcarlo en el mapa',
           markHint: n => 'Toca el mapa justo donde está «' + n + '».',
           clear: 'Borrar',
           onPoodies: 'En Poodies',
@@ -1223,6 +1225,8 @@
           addSearch: 'Search for a place',
           addPrompt: 'Type the name of the place',
           manualAdd: q => 'Not listed? Add “' + q + '” by marking it on the map',
+          notFound: q => 'We could not find “' + q + '”',
+          manualAddBig: q => 'Add “' + q + '” and mark it on the map',
           markHint: n => 'Tap the map right where “' + n + '” is.',
           clear: 'Clear',
           onPoodies: 'On Poodies',
@@ -1991,7 +1995,7 @@
       let barSeq = 0, barTimer = null;
       const normName = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       function hideDrop() { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; }
-      function renderDrop(q, local, remote, note, offerManual) {
+      function renderDrop(q, local, remote, note, offerManual, searching) {
         const t = T();
         dropEl.innerHTML = '';
         if (local.length) {
@@ -2038,8 +2042,18 @@
           const words = normName(q).split(' ').filter(w => w.length > 2);
           const full = remote.some(pl => { const tx = normName(pl.text); return words.every(w => tx.includes(w)); })
             || local.some(b => words.every(w => normName(b.name + ' ' + (b.address || '') + ' ' + (b.city || '')).includes(w)));
-          if (full) dropEl.appendChild(btn);
-          else { btn.classList.add('manual-first'); dropEl.insertBefore(btn, dropEl.firstChild); }
+          if (full || searching) dropEl.appendChild(btn);
+          else {
+            // Not found: say so plainly and make adding it the obvious next step.
+            btn.innerHTML = '';
+            btn.classList.add('manual-first');
+            btn.appendChild(el('span', 'plus', '＋'));
+            const info = el('span');
+            info.appendChild(el('span', 'r-meta', t.notFound(q.trim())));
+            info.appendChild(el('span', 'r-name', t.manualAddBig(q.trim())));
+            btn.appendChild(info);
+            dropEl.insertBefore(btn, dropEl.firstChild);
+          }
         }
         dropEl.classList.toggle('hidden', !dropEl.childNodes.length);
       }
@@ -2054,7 +2068,7 @@
         const local = all.filter(b => normName(b.name + ' ' + (b.city || '')).includes(nq))
           .sort((a, b) => distanceKm(c, a) - distanceKm(c, b)).slice(0, 5);
         const canAdd = window.poodiesAddReady !== false;
-        renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '');
+        renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '', canAdd, true);
         if (q.length < 3 || !canAdd) return;
         barTimer = setTimeout(async () => {
           let remote = [], note = '';
