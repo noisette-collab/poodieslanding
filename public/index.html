@@ -1183,11 +1183,11 @@
           ratings: n => n === 1 ? '1 valoración' : n + ' valoraciones',
           noRatings: 'Sin valoraciones todavía',
           rateLabel: '¿Qué nota le das?',
-          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable). En el tamaño, 1 es muy pequeño y 5 muy amplio. Lo que más cuenta es el olor y la limpieza del WC; el tamaño, lo que menos. Si no hay papel, la nota baja medio punto. Cada «Sí» de lo que hay en el baño suma 0,1; sin escobilla o sin acceso para silla de ruedas resta 0,1.',
-          criteria: { smell: 'Olor', toilet: 'Limpieza del WC', floor: 'Limpieza del suelo', soap: 'Jabón', nice: 'Bonito y acogedor (bien diseñado)', size: 'Tamaño del baño' },
-          paperLabel: '¿Hay papel higiénico?',
+          rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable).',
+          criteria: { smell: 'Olor', toilet: 'Limpieza del WC', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)', size: 'Tamaño del baño' },
+          paperLabel: '¿Hay papel higiénico?', soapLabel: '¿Hay jabón?',
           extrasLabel: '¿Qué hay en este baño? (opcional, cada «Sí» suma 0,1 a la nota)',
-          extras: { has_paper: 'Papel higiénico', has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
+          extras: { has_paper: 'Papel higiénico', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
           yes: 'Sí', no: 'No',
           infoLabel: 'Información (opcional, no cambia la nota)',
           countLabel: 'Número de WC', counts: ['1', '2', '3 o más'],
@@ -1264,11 +1264,11 @@
           ratings: n => n === 1 ? '1 rating' : n + ' ratings',
           noRatings: 'No ratings yet',
           rateLabel: 'What score would you give it?',
-          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless). For size, 1 is very cramped and 5 very spacious. Smell and toilet cleanliness count the most, size the least. No toilet paper takes off half a point. Each “Yes” on what the bathroom has adds 0.1; no brush or no wheelchair access takes off 0.1.',
-          criteria: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor cleanliness', soap: 'Soap', nice: 'Nice and cosy (well designed)', size: 'Bathroom size' },
-          paperLabel: 'Is there toilet paper?',
+          rateHelp: 'Rate each item from 1 (awful) to 5 (spotless).',
+          criteria: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor cleanliness', nice: 'Nice and cosy (well designed)', size: 'Bathroom size' },
+          paperLabel: 'Is there toilet paper?', soapLabel: 'Is there soap?',
           extrasLabel: 'What does this bathroom have? (optional, each “Yes” adds 0.1 to the score)',
-          extras: { has_paper: 'Toilet paper', has_brush: 'Toilet brush', has_hygiene_products: 'Pads or hygiene products', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer or paper towels', has_lock: 'Lock that works', has_baby_changer: 'Baby changing table', is_accessible: 'Wheelchair accessible' },
+          extras: { has_paper: 'Toilet paper', has_soap: 'Soap', has_brush: 'Toilet brush', has_hygiene_products: 'Pads or hygiene products', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer or paper towels', has_lock: 'Lock that works', has_baby_changer: 'Baby changing table', is_accessible: 'Wheelchair accessible' },
           yes: 'Yes', no: 'No',
           infoLabel: 'Info (optional, does not change the score)',
           countLabel: 'Number of toilets', counts: ['1', '2', '3 or more'],
@@ -1343,15 +1343,16 @@
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
       // 1-5 items and how much each one weighs in the score (same as public.rating_value in Supabase).
-      const CRITERIA = ['smell', 'toilet', 'floor', 'soap', 'nice', 'size'];
-      const WEIGHTS = { smell: 3, toilet: 3, floor: 2, soap: 1, nice: 1, size: 0.5 };
-      const NO_PAPER = 0.5; // taken off when there is no toilet paper
+      const CRITERIA = ['smell', 'toilet', 'floor', 'nice', 'size'];
+      const WEIGHTS = { smell: 3, toilet: 3, floor: 2, nice: 1, size: 0.5 };
+      // Required yes/no items and what a "No" takes off the score.
+      const MUST_HAVE = { has_paper: 0.5, has_soap: 0.3 };
       const EXTRAS_BONUS = 0.1; // per extra answered "Sí" (and taken off for a "No" on these two:)
       const EXTRAS_MUST = ['has_brush', 'is_accessible'];
       const COMMENT_MIN = 10, COMMENT_MAX = 300; // same limits as in Supabase
       let whyCounter = 0;
       const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
-      const EXTRA_COLS = { has_paper: 'paper', has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
+      const EXTRA_COLS = { has_paper: 'paper', has_soap: 'soap', has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
 
       // Two-finger twist rotates the map (shift + drag on a computer), so people
       // can line it up with the street they are standing on. Pins stay upright.
@@ -1455,7 +1456,7 @@
         whyText.placeholder = t.whyPlaceholder;
         why.append(whyLabel, whyText, el('div', 'rate-why-note', t.whyPrivate));
         const refresh = () => {
-          const left = CRITERIA.filter(k => !answers[k]).length + (answers.has_paper === undefined ? 1 : 0);
+          const left = CRITERIA.filter(k => !answers[k]).length + Object.keys(MUST_HAVE).filter(k => answers[k] === undefined).length;
           const score = left ? null : overallScore(answers);
           const needsWhy = score != null && score <= 3;
           answers.comment = whyText.value.trim();
@@ -1484,22 +1485,24 @@
           row.appendChild(grid);
           form.appendChild(row);
         });
-        // Toilet paper: yes/no, required (no paper takes half a point off).
-        const paperRow = el('div', 'rate-row');
-        paperRow.appendChild(el('div', 'rate-row-label', t.paperLabel));
-        const paperPair = el('div', 'yes-no');
-        [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
-          const btn = el('button', null, txt);
-          btn.type = 'button';
-          btn.addEventListener('click', () => {
-            answers.has_paper = v;
-            paperPair.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
-            refresh();
+        // Toilet paper and soap: yes/no, required (a "No" takes points off, see MUST_HAVE).
+        [['has_paper', t.paperLabel], ['has_soap', t.soapLabel]].forEach(([k, label]) => {
+          const row = el('div', 'rate-row');
+          row.appendChild(el('div', 'rate-row-label', label));
+          const pair = el('div', 'yes-no');
+          [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
+            const btn = el('button', null, txt);
+            btn.type = 'button';
+            btn.addEventListener('click', () => {
+              answers[k] = v;
+              pair.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+              refresh();
+            });
+            pair.appendChild(btn);
           });
-          paperPair.appendChild(btn);
+          row.appendChild(pair);
+          form.appendChild(row);
         });
-        paperRow.appendChild(paperPair);
-        form.appendChild(paperRow);
         form.appendChild(why);
         form.appendChild(el('div', 'rate-label rate-extras-label', t.infoLabel));
         [['toilet_count', t.countLabel, t.counts], ['gender_diff', t.genderLabel, t.genders]].forEach(([k, label, opts]) => {
@@ -1545,18 +1548,18 @@
       function ratingRow(bathroomId, answers) {
         const row = { bathroom_id: bathroomId };
         CRITERIA.forEach(k => { row[k] = answers[k]; });
-        EXTRAS.concat(['has_paper', 'toilet_count', 'gender_diff']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
+        EXTRAS.concat(Object.keys(MUST_HAVE), ['toilet_count', 'gender_diff']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
         // The database also computes this; sent so the row is valid on its own.
         row.score = overallScore(answers);
         if (answers.comment) row.comment = answers.comment.slice(0, COMMENT_MAX);
         return row;
       }
-      // Same formula as public.rating_value in Supabase: weighted average of the items, minus 0.5 without paper,
+      // Same formula as public.rating_value in Supabase: weighted average of the items, minus 0.5 without paper and 0.3 without soap,
       // plus 0.1 for each extra answered "Sí", minus 0.1 for a "No" on brush or wheelchair access, kept within 1-5.
       function overallScore(answers) {
         const total = CRITERIA.reduce((sum, k) => sum + WEIGHTS[k], 0);
         const avg = CRITERIA.reduce((sum, k) => sum + WEIGHTS[k] * answers[k], 0) / total
-          - (answers.has_paper === false ? NO_PAPER : 0);
+          - Object.keys(MUST_HAVE).reduce((sum, k) => sum + (answers[k] === false ? MUST_HAVE[k] : 0), 0);
         const bonus = EXTRAS_BONUS * (EXTRAS.filter(k => answers[k] === true).length
           - EXTRAS_MUST.filter(k => answers[k] === false).length);
         return Math.round(Math.max(1, Math.min(5, avg + bonus)) + 1e-9);
@@ -1638,7 +1641,7 @@
           });
           detailEl.appendChild(list);
         }
-        const seen = ['has_paper'].concat(EXTRAS).filter(k => b[EXTRA_COLS[k] + '_answers'] > 0);
+        const seen = Object.keys(MUST_HAVE).concat(EXTRAS).filter(k => b[EXTRA_COLS[k] + '_answers'] > 0);
         if (seen.length || b.toilet_count || b.gender_diff) {
           detailEl.appendChild(el('div', 'detail-sub', t.extrasSeen));
           const chips = el('div', 'extra-chips');
