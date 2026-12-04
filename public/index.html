@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Poodies | Baños limpios allá donde vayas</title>
-  <meta name="description" content="Poodies es la comunidad que valora y comparte la limpieza de los baños de bares, restaurantes y locales de todo el mundo." />
+  <meta name="description" content="Encuentra baños y lavabos limpios cerca de ti. En Poodies la comunidad valora la limpieza de los aseos de bares, restaurantes y locales para que sepas dónde ir al baño." />
+  <link rel="canonical" href="https://poodies.app/" />
+  <link rel="alternate" hreflang="es" href="https://poodies.app/" />
+  <link rel="alternate" hreflang="en" href="https://poodies.app/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://poodies.app/" />
   <meta name="theme-color" content="#1a2332" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
@@ -13,9 +17,10 @@
   <!-- Share previews (WhatsApp, Instagram, Facebook, X, LinkedIn) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Poodies" />
+  <meta property="og:url" content="https://poodies.app/" />
   <meta property="og:title" content="Poodies · Baños limpios allá donde vayas" />
   <meta property="og:description" content="La comunidad que valora y comparte baños limpios en bares, restaurantes y locales." />
-  <meta property="og:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
+  <meta property="og:image" content="https://poodies.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Poodies logo" />
@@ -24,7 +29,44 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Poodies · Baños limpios allá donde vayas" />
   <meta name="twitter:description" content="La comunidad que valora y comparte baños limpios." />
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/noisette-collab/poodieslanding/main/public/assets/og-image.png" />
+  <meta name="twitter:image" content="https://poodies.app/assets/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://poodies.app/#organization",
+        "name": "Poodies",
+        "url": "https://poodies.app/",
+        "logo": "https://poodies.app/assets/icon-512.png",
+        "email": "info@poodies.app",
+        "foundingDate": "2026",
+        "foundingLocation": { "@type": "Place", "name": "Barcelona" },
+        "sameAs": ["https://instagram.com/poodiesbcn"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://poodies.app/#website",
+        "name": "Poodies",
+        "alternateName": "Poodies, baños limpios allá donde vayas",
+        "url": "https://poodies.app/",
+        "inLanguage": ["es", "en"],
+        "publisher": { "@id": "https://poodies.app/#organization" }
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Poodies",
+        "url": "https://poodies.app/",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Web",
+        "description": "Mapa de baños y lavabos de bares, restaurantes y locales con la limpieza valorada por la comunidad.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "publisher": { "@id": "https://poodies.app/#organization" }
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
   <style>
     :root {
@@ -738,6 +780,7 @@
     const TEXT = {
       es: {
         title: 'Poodies | Baños limpios allá donde vayas',
+        description: 'Encuentra baños y lavabos limpios cerca de ti. En Poodies la comunidad valora la limpieza de los aseos de bares, restaurantes y locales para que sepas dónde ir al baño.',
         footer: 'Próximamente · Global · ',
         sending: 'Enviando…',
         ok: '¡Gracias! Te avisaremos cuando lancemos Poodies.',
@@ -746,6 +789,7 @@
       },
       en: {
         title: 'Poodies | Clean bathrooms wherever you go',
+        description: 'Find clean bathrooms and toilets near you. On Poodies the community rates how clean the restrooms of bars, restaurants and venues are, so you know where to go.',
         footer: 'Coming soon · Global · ',
         sending: 'Sending…',
         ok: "Thanks! We'll let you know when Poodies launches.",
@@ -767,6 +811,8 @@
       currentLang = lang;
       if (window.onLangChange) window.onLangChange(lang);
       document.title = TEXT[lang].title;
+      document.querySelector('meta[name="description"]').setAttribute('content', TEXT[lang].description);
+      document.querySelector('link[rel="canonical"]').setAttribute('href', lang === 'en' ? 'https://poodies.app/?lang=en' : 'https://poodies.app/');
       if (remember !== false) {
         try { localStorage.setItem('poodies-lang', lang); } catch (e) {}
       }
@@ -776,6 +822,8 @@
     function initialLang() {
       const fromUrl = new URLSearchParams(location.search).get('lang');
       if (fromUrl === 'es' || fromUrl === 'en') return fromUrl;
+      // Search engines crawl in English; the main address is the Spanish page (English lives at ?lang=en).
+      if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return 'es';
       try {
         const saved = localStorage.getItem('poodies-lang');
         if (saved === 'es' || saved === 'en') return saved;

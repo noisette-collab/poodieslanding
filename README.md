@@ -15,9 +15,16 @@ The repo is connected to Cloudflare Workers Builds. Every push to `main` deploys
 the `public/` folder as a static site, configured in `wrangler.jsonc`.
 Test locally with `npx wrangler dev`.
 
-Put every file the site serves in `public/`. The share image is referenced by its
-raw GitHub URL so link previews work on any domain; if you add a custom domain you
-can point `og:image` and `twitter:image` at it instead.
+Put every file the site serves in `public/`. The share image is served from
+`https://poodies.app/assets/og-image.png`.
+
+## Search engines (SEO)
+- `public/robots.txt` lets everything be crawled except the admin panel and points to `public/sitemap.xml`.
+- The Spanish page is `https://poodies.app/` and the English one `https://poodies.app/?lang=en`; both are in
+  the sitemap with `hreflang` links, and the page sets its canonical URL, title and description per language.
+- Crawlers (user agent containing "bot", "crawl", "spider"...) always get Spanish at `/`, since they browse in English.
+- Structured data (schema.org Organization, WebSite and WebApplication) is in a JSON-LD block in `<head>`.
+- When you change the page, update `<lastmod>` in the sitemap.
 
 ## Language
 The page picks Spanish for Spanish/Catalan/Galician/Basque browsers and English
