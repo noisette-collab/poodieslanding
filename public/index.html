@@ -301,6 +301,8 @@
     .search-drop .plus { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 2px dashed var(--teal); color: var(--teal-hover); display: flex; align-items: center; justify-content: center; font-weight: 800; }
     .search-drop .r-name { font-weight: 700; color: #1a202c; display: block; line-height: 1.3; }
     .search-drop .r-meta { color: var(--muted); font-size: 0.83rem; }
+    .search-drop .manual-add { border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; margin-top: 4px; }
+    .search-drop .manual-add .r-name { font-weight: 600; color: var(--teal-hover); }
     .search-drop .drop-note { color: var(--muted); font-size: 0.88rem; padding: 8px 10px; }
     @media (max-width: 859px) { .first-screen .map-search { margin: 0 40px 10px; } }
     .add-results { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
@@ -1120,6 +1122,8 @@
           addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
           addSearch: 'Busca un lugar',
           addPrompt: 'Escribe el nombre del lugar',
+          manualAdd: q => '¿No aparece? Añade «' + q + '» marcándolo en el mapa',
+          markHint: n => 'Toca el mapa justo donde está «' + n + '».',
           clear: 'Borrar',
           onPoodies: 'En Poodies',
           toAdd: 'Añadir a Poodies',
@@ -1187,6 +1191,8 @@
           addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
           addSearch: 'Search for a place',
           addPrompt: 'Type the name of the place',
+          manualAdd: q => 'Not listed? Add “' + q + '” by marking it on the map',
+          markHint: n => 'Tap the map right where “' + n + '” is.',
           clear: 'Clear',
           onPoodies: 'On Poodies',
           toAdd: 'Add to Poodies',
@@ -1262,7 +1268,8 @@
       function setStatus(key, isErr) {
         statusKey = key;
         statusEl.className = 'map-status' + (isErr ? ' err' : '');
-        statusEl.textContent = key ? T()[key] : '';
+        const v = key ? T()[key] : '';
+        statusEl.textContent = typeof v === 'function' ? v(manualName) : v;
       }
 
       function scoreClass(b) {
@@ -1602,7 +1609,7 @@
       const PHOTON = 'https://photon.komoot.io/';
       const PLACE_TAGS = ['amenity', 'shop', 'tourism', 'aeroway', 'leisure', 'railway:station', 'railway:halt', 'public_transport:station', 'highway:services', 'highway:rest_area', 'natural:beach', 'historic', 'office', 'building:train_station'];
       let adding = false, addResults = [], addChosen = null, addState = 'search', addNote = '', searchTimer = null, searchSeq = 0;
-      let tapMarker = null;
+      let tapMarker = null, manualName = '';
 
       function placeFromFeature(f) {
         const p = f.properties || {};
@@ -1614,7 +1621,8 @@
           city: (p.city || p.town || p.village || p.county || '').slice(0, 80) || null,
           lat, lng,
           osm_type: p.osm_type, osm_id: p.osm_id,
-          category: (p.osm_value || '').slice(0, 40) || null
+          category: (p.osm_value || '').slice(0, 40) || null,
+          text: [p.name, p.street, p.district, p.locality, p.city].filter(Boolean).join(' ')
         };
       }
       function catLabel(c) { return (c && T().cats[c]) || ''; }
@@ -1688,9 +1696,10 @@
       }
       function renderAdd() {
         const t = T();
-        addEl.classList.toggle('hidden', !adding);
+        const marking = adding && addState === 'mark' && window.poodiesAuth.profile;
+        addEl.classList.toggle('hidden', !adding || marking);
         addEl.innerHTML = '';
-        if (!adding) return;
+        if (!adding || marking) return;
         addEl.appendChild(el('h3', null, t.addTitle));
         if (!window.poodiesAuth.profile) {
           addEl.appendChild(el('p', 'add-help', t.addHelp));
@@ -1753,12 +1762,40 @@
         if (window.matchMedia('(min-width: 860px)').matches) searchInput.focus({ preventScroll: true });
       }
       function closeAdd() {
+        if (adding && addState === 'mark') setStatus(null);
         adding = false; searchSeq++;
         if (tapMarker) { tapMarker.remove(); tapMarker = null; }
         renderAdd();
         if (location.hash === '#anadir') history.replaceState(null, '', location.pathname + location.search);
       }
-      map.on('click', e => { if (adding && addState !== 'done' && window.poodiesAuth.profile) searchAtPoint(e.latlng); });
+      map.on('click', e => {
+        if (!adding || addState === 'done' || !window.poodiesAuth.profile) return;
+        if (addState === 'mark') markPlace(e.latlng); else searchAtPoint(e.latlng);
+      });
+      // A place that is not on OpenStreetMap: the name is what the person searched for, the spot is where
+      // they tap. Admins review it like any other new place.
+      function startMark(name) {
+        manualName = name.replace(/\s+/g, ' ').trim().slice(0, 120);
+        adding = true; addState = 'mark'; addChosen = null; addResults = []; addNote = '';
+        selected = null; renderMarkers(); renderList(); renderDetail();
+        renderAdd();
+        if (window.poodiesAuth.profile) setStatus('markHint');
+        document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      async function markPlace(latlng) {
+        const pl = { name: manualName, address: null, city: null, lat: latlng.lat, lng: latlng.lng, osm_type: null, osm_id: null, category: null };
+        setStatus(null);
+        try {
+          const res = await fetch(PHOTON + 'reverse?lat=' + latlng.lat.toFixed(6) + '&lon=' + latlng.lng.toFixed(6) + '&limit=1');
+          const f = res.ok ? ((await res.json()).features || [])[0] : null;
+          if (f) {
+            const p = f.properties || {};
+            pl.address = ([p.street, p.housenumber].filter(Boolean).join(', ') || p.district || '').slice(0, 200) || null;
+            pl.city = (p.city || p.town || p.village || p.county || '').slice(0, 80) || null;
+          }
+        } catch (err) { console.error('Address lookup failed', err); }
+        choosePlace(pl);
+      }
 
       async function sendNewPlace(pl, answers, form, sendBtn, msg) {
         const t = T();
@@ -1808,7 +1845,7 @@
       let barSeq = 0, barTimer = null;
       const normName = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       function hideDrop() { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; }
-      function renderDrop(q, local, remote, note) {
+      function renderDrop(q, local, remote, note, offerManual) {
         const t = T();
         dropEl.innerHTML = '';
         if (local.length) {
@@ -1844,6 +1881,14 @@
           });
         }
         if (note) dropEl.appendChild(el('div', 'drop-note', note));
+        if (offerManual && q.trim().length >= 3) {
+          const btn = el('button', 'manual-add');
+          btn.type = 'button';
+          btn.appendChild(el('span', 'plus', '📍'));
+          btn.appendChild(el('span', 'r-name', t.manualAdd(q.trim())));
+          btn.addEventListener('click', () => { hideDrop(); searchInput.blur(); startMark(q); });
+          dropEl.appendChild(btn);
+        }
         dropEl.classList.toggle('hidden', !dropEl.childNodes.length);
       }
       function runSearch() {
@@ -1863,14 +1908,29 @@
           let remote = [], note = '';
           try {
             const near = me || c;
-            remote = await photon('api/?q=' + encodeURIComponent(q) + '&lat=' + near.lat.toFixed(5) + '&lon=' + near.lng.toFixed(5) + '&limit=10');
+            const ask = text => photon('api/?q=' + encodeURIComponent(text) + '&lat=' + near.lat.toFixed(5) + '&lon=' + near.lng.toFixed(5) + '&limit=15');
+            remote = await ask(q);
+            // "Saona Aribau": the map data calls it "Saona" (Aribau is the street), so if the whole
+            // text finds little, also search with fewer words and put the ones that match the rest first.
+            const words = q.split(/\s+/).filter(Boolean);
+            if (remote.length < 3 && words.length > 1) {
+              const seen = new Set(remote.map(pl => pl.osm_type + pl.osm_id));
+              for (let n = words.length - 1; n >= 1 && remote.length < 10; n--) {
+                (await ask(words.slice(0, n).join(' '))).forEach(pl => {
+                  if (!seen.has(pl.osm_type + pl.osm_id)) { seen.add(pl.osm_type + pl.osm_id); remote.push(pl); }
+                });
+              }
+            }
+            const qWords = normName(q).split(' ').filter(w => w.length > 2);
+            const hits = pl => { const tx = normName(pl.text); return qWords.filter(w => tx.includes(w)).length; };
+            remote = remote.map((pl, i) => ({ pl, i, h: hits(pl) }))
+              .sort((a, b) => (b.h - a.h) || (a.i - b.i)).map(x => x.pl);
             remote = remote.filter(pl => !existingMatch(pl)).slice(0, 6);
-            if (!remote.length && !local.length) note = T().addNone;
           } catch (err) {
             console.error('Place search failed', err);
             note = T().addErr;
           }
-          if (seq === barSeq) renderDrop(q, local, remote, note);
+          if (seq === barSeq) renderDrop(q, local, remote, note, true);
         }, 300);
       }
       searchInput.addEventListener('input', runSearch);
