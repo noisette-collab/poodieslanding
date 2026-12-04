@@ -144,11 +144,14 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
     });
 
-    const CRITERIA = { paper: 'Papel', soap: 'Jabón', smell: 'Olor', floor: 'Suelo', toilet: 'WC', size: 'Tamaño' };
-    const EXTRAS = { has_brush: 'Escobilla', has_hygiene_products: 'Productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' };
+    const CRITERIA = { smell: 'Olor', toilet: 'WC', floor: 'Suelo', soap: 'Jabón', nice: 'Bonito', size: 'Tamaño', paper: 'Papel (antiguo)' };
+    // Same weights as public.rating_value in Supabase. "paper" (1-5) is only in old ratings and no longer weighs.
+    const WEIGHTS = { smell: 3, toilet: 3, floor: 2, soap: 1, nice: 1, size: 0.5 };
+    const GENDER = ['Mujeres mejor que hombres', 'Mujeres y hombres parecidos', 'Hombres mejor que mujeres'];
+    const EXTRAS = { has_paper: 'Papel', has_brush: 'Escobilla', has_hygiene_products: 'Productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' };
     const COUNTS = ['1', '2', '3 o más'];
     const CATS = { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' };
-    const RATING_COLS = 'id,bathroom_id,score,status,created_at,user_id,toilet_count,' + Object.keys(CRITERIA).concat(Object.keys(EXTRAS)).join(',');
+    const RATING_COLS = 'id,bathroom_id,score,status,created_at,user_id,toilet_count,gender_diff,' + Object.keys(CRITERIA).concat(Object.keys(EXTRAS)).join(',');
     const STATUS_TEXT = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' };
 
     const $ = id => document.getElementById(id);
@@ -297,18 +300,21 @@
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
 
-      // Same formula as the map: average of the items + 0.1 per extra answered "Sí", − 0.1 for no brush / not accessible, within 1-5.
-      const items = Object.keys(CRITERIA).filter(k => r[k] != null);
-      const overall = r.paper != null
-        ? Math.max(1, Math.min(5, items.reduce((sum, k) => sum + r[k], 0) / items.length
-            + 0.1 * (Object.keys(EXTRAS).filter(k => r[k] === true).length - ['has_brush', 'is_accessible'].filter(k => r[k] === false).length)))
+      // Same formula as the map: weighted average of the items, − 0.5 without paper,
+      // + 0.1 per extra answered "Sí", − 0.1 for no brush / not accessible, within 1-5.
+      const items = Object.keys(WEIGHTS).filter(k => r[k] != null);
+      const bonus = Object.keys(EXTRAS).filter(k => k !== 'has_paper' && r[k] === true).length
+        - ['has_brush', 'is_accessible'].filter(k => r[k] === false).length;
+      const overall = r.smell != null
+        ? Math.max(1, Math.min(5, items.reduce((sum, k) => sum + WEIGHTS[k] * r[k], 0) / items.reduce((sum, k) => sum + WEIGHTS[k], 0)
+            - (r.has_paper === false ? 0.5 : 0) + 0.1 * bonus))
         : (r.score != null ? Number(r.score) : null);
       const o = el('div', 'overall', overall != null ? overall.toFixed(1).replace('.', ',') : '–');
       o.appendChild(el('small', null, 'nota general'));
       head.appendChild(o);
       c.appendChild(head);
 
-      if (r.paper != null) {
+      if (r.smell != null) {
         const scores = el('div', 'scores');
         Object.entries(CRITERIA).forEach(([k, label]) => {
           if (r[k] == null) return;
@@ -326,6 +332,7 @@
         chips.appendChild(el('span', 'chip ' + (r[k] ? 'yes' : 'no'), (r[k] ? '✓ ' : '') + label));
       });
       if (r.toilet_count) chips.appendChild(el('span', 'chip yes', 'WC: ' + COUNTS[r.toilet_count - 1]));
+      if (r.gender_diff) chips.appendChild(el('span', 'chip yes', '🚻 ' + GENDER[r.gender_diff - 1]));
       if (chips.children.length) c.appendChild(chips);
       // Private reason (required for a score of 3 or less). Never shown on the public map.
       if (r.comment) {
