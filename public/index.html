@@ -375,6 +375,12 @@
     .rate-row-label { font-size: 0.92rem; font-weight: 600; color: #1a202c; }
     .rate-grid button.on, .yes-no button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
     .rate-extras-label { margin-top: 14px; }
+    .rate-why { margin: 12px 0 4px; }
+    .rate-why label { display: block; margin-bottom: 6px; }
+    .rate-why textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 1rem; background: #fff; resize: vertical; }
+    .rate-why.required label { color: #c53030; }
+    .rate-why.required textarea { border-color: #c53030; }
+    .rate-why-note { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
     .yes-no { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pick-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .pick-3 button { border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 8px 2px; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--text); }
@@ -1098,6 +1104,11 @@
           countIs: v => 'WC: ' + ['1', '2', '3 o más'][v - 1],
           send: 'Enviar valoración',
           missing: n => 'Te falta puntuar ' + n + (n === 1 ? ' apartado' : ' apartados'),
+          whyLabel: 'Cuéntanos por qué (opcional)',
+          whyLabelLow: n => 'Tu nota es un ' + n + '. Explícanos por qué (obligatorio)',
+          whyPlaceholder: 'Por ejemplo: no había papel y el suelo estaba mojado.',
+          whyPrivate: '🔒 Solo lo verá el equipo de Poodies. No se publica.',
+          whyMissing: 'Explica por qué le das esta nota',
           byCriteria: 'Nota por apartados',
           extrasSeen: 'Lo que dice la gente',
           votes: (y, n) => y + ' de ' + n,
@@ -1167,6 +1178,11 @@
           countIs: v => 'Toilets: ' + ['1', '2', '3 or more'][v - 1],
           send: 'Send rating',
           missing: n => n + (n === 1 ? ' item' : ' items') + ' left to rate',
+          whyLabel: 'Tell us why (optional)',
+          whyLabelLow: n => 'Your score is ' + n + '. Tell us why (required)',
+          whyPlaceholder: 'For example: there was no paper and the floor was wet.',
+          whyPrivate: '🔒 Only the Poodies team will see this. It is never published.',
+          whyMissing: 'Explain why you give this score',
           byCriteria: 'Score by item',
           extrasSeen: 'What people say',
           votes: (y, n) => y + ' of ' + n,
@@ -1224,6 +1240,8 @@
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
       const CRITERIA = ['paper', 'soap', 'smell', 'floor', 'toilet', 'size'];
+      const COMMENT_MIN = 10, COMMENT_MAX = 300; // same limits as in Supabase
+      let whyCounter = 0;
       const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
       const EXTRA_COLS = { has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
 
@@ -1314,11 +1332,28 @@
         form.appendChild(el('div', 'rate-help', t.rateHelp));
         const answers = {};
         const sendBtn = el('button', 'rate-send', sendLabel);
+        // A score of 1, 2 or 3 needs a written reason (checked in Supabase too). It is private: only admins can read it.
+        const why = el('div', 'rate-why');
+        const whyLabel = el('label', 'rate-row-label');
+        const whyText = el('textarea');
+        whyText.id = 'rate-why-' + (++whyCounter);
+        whyLabel.htmlFor = whyText.id;
+        whyText.rows = 3;
+        whyText.maxLength = COMMENT_MAX;
+        whyText.placeholder = t.whyPlaceholder;
+        why.append(whyLabel, whyText, el('div', 'rate-why-note', t.whyPrivate));
         const refresh = () => {
           const left = CRITERIA.filter(k => !answers[k]).length;
-          sendBtn.disabled = left > 0;
-          sendBtn.textContent = left ? t.missing(left) : sendLabel;
+          const score = left ? null : overallScore(answers);
+          const needsWhy = score != null && score <= 3;
+          answers.comment = whyText.value.trim();
+          whyLabel.textContent = needsWhy ? t.whyLabelLow(score) : t.whyLabel;
+          why.classList.toggle('required', needsWhy);
+          const whyShort = needsWhy && answers.comment.length < COMMENT_MIN;
+          sendBtn.disabled = left > 0 || whyShort;
+          sendBtn.textContent = left ? t.missing(left) : whyShort ? t.whyMissing : sendLabel;
         };
+        whyText.addEventListener('input', refresh);
         CRITERIA.forEach(k => {
           const row = el('div', 'rate-row');
           row.appendChild(el('div', 'rate-row-label', t.criteria[k]));
@@ -1337,6 +1372,7 @@
           row.appendChild(grid);
           form.appendChild(row);
         });
+        form.appendChild(why);
         form.appendChild(el('div', 'rate-label rate-extras-label', t.infoLabel));
         [['toilet_count', t.countLabel, t.counts]].forEach(([k, label, opts]) => {
           const row = el('div', 'extra-row');
@@ -1382,8 +1418,13 @@
         CRITERIA.forEach(k => { row[k] = answers[k]; });
         EXTRAS.concat(['toilet_count']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
         // The database also computes this; sent so the row is valid on its own.
-        row.score = Math.round(CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length);
+        row.score = overallScore(answers);
+        if (answers.comment) row.comment = answers.comment.slice(0, COMMENT_MAX);
         return row;
+      }
+      // Same rounding as the ratings_fill_score trigger in Supabase.
+      function overallScore(answers) {
+        return Math.round(CRITERIA.reduce((sum, k) => sum + answers[k], 0) / CRITERIA.length);
       }
 
       // Rating controls for one bathroom: log-in button, 1-5 buttons, or "already rated".
@@ -1497,6 +1538,7 @@
         try {
           const { error } = await sb.from('ratings').insert(row);
           // 23505 = this person already rated this bathroom.
+          if (error && error.code === 'P0001') { msg.className = 'rate-msg err'; msg.textContent = t.whyMissing; sendBtn.disabled = false; return; }
           if (error && error.code !== '23505') throw error;
           markRated(b.id);
           form.remove();
