@@ -1173,8 +1173,9 @@
           addOpenDup: 'Ver y puntuar ese baño',
           addSend: 'Añadir y enviar valoración',
           addThanks: '¡Gracias! Revisaremos el local y tu valoración antes de publicarlos en el mapa.',
-          addExists: 'Este local ya está en Poodies o alguien lo ha propuesto y lo estamos revisando.',
-          addLimit: 'Tienes muchos locales pendientes de revisión. Espera a que los revisemos.',
+          addThanksLive: '¡Gracias! El local ya está en el mapa. Revisaremos tu valoración antes de publicarla.',
+          addExists: 'Este local ya está en Poodies.',
+          addLimit: 'Hoy ya has añadido muchos locales. Vuelve a intentarlo mañana.',
           addLogin: 'Entra para añadir un local',
           pending: 'Pendiente de revisión: lo verás en el mapa cuando lo aprobemos.',
           poiHint: 'Acerca el mapa para ver bares y restaurantes y puntuarlos',
@@ -1246,8 +1247,9 @@
           addOpenDup: 'See and rate that bathroom',
           addSend: 'Add and send rating',
           addThanks: "Thanks! We'll review the place and your rating before showing them on the map.",
-          addExists: "This place is already on Poodies, or someone proposed it and we're reviewing it.",
-          addLimit: 'You have many places waiting for review. Please wait until we review them.',
+          addThanksLive: "Thanks! The place is now on the map. We'll review your rating before publishing it.",
+          addExists: 'This place is already on Poodies.',
+          addLimit: "You've added many places today. Please try again tomorrow.",
           addLogin: 'Log in to add a place',
           pending: "Waiting for review: you'll see it on the map once we approve it.",
           poiHint: 'Zoom in to see bars and restaurants and rate them',
@@ -1303,6 +1305,7 @@
       map.on('mouseout', () => map.scrollWheelZoom.disable());
 
       let bathrooms = [];
+      let addLive = false;
       let markers = {};
       let me = null, meMarker = null, statusKey = null;
 
@@ -1762,7 +1765,7 @@
           btn.addEventListener('click', () => window.poodiesAuth.open());
           addEl.appendChild(btn);
         } else if (addState === 'done') {
-          addEl.appendChild(el('div', 'rate-msg', t.addThanks));
+          addEl.appendChild(el('div', 'rate-msg', addLive ? t.addThanksLive : t.addThanks));
         } else if (addState === 'rate' && addChosen) {
           const pl = addChosen;
           const chosen = el('div', 'add-chosen');
@@ -1866,9 +1869,9 @@
         msg.textContent = t.sending;
         try {
           const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
-            osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category, status: 'pending',
+            osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category,
             created_by: window.poodiesAuth.user.id };
-          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id').single();
+          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id, status').single();
           if (error) {
             msg.className = 'rate-msg err';
             if (error.code === '23505') { msg.textContent = t.addExists; return; }
@@ -1878,7 +1881,10 @@
           const { error: rErr } = await sb.from('ratings').insert(ratingRow(data.id, answers));
           if (rErr && rErr.code !== '23505') throw rErr;
           markRated(data.id);
-          myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
+          // New places go straight onto the map (the database decides: approved, or pending on older setups).
+          addLive = data.status === 'approved';
+          if (addLive) bathrooms.push(Object.assign({ ratings_count: 0, avg_score: null }, data));
+          else myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
           renderMarkers();
           addState = 'done';
           renderAdd();
