@@ -4,14 +4,14 @@
     <loc>https://poodies.app/</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://poodies.app/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://poodies.app/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://poodies.app/en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://poodies.app/" />
   </url>
   <url>
-    <loc>https://poodies.app/?lang=en</loc>
+    <loc>https://poodies.app/en</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://poodies.app/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://poodies.app/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://poodies.app/en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://poodies.app/" />
   </url>
 </urlset>

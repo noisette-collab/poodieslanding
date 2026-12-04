@@ -1,9 +1,12 @@
-// Cloudflare Workers Builds config: serves this folder as a static site.
+// Cloudflare Workers Builds config: serves public/ as a static site. src/worker.js only builds /en
+// (the English page); every other request is a file from public/.
 {
   "name": "poodieslanding",
   "compatibility_date": "2026-11-01",
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   },
   // Needed by "npx wrangler preview", the deploy command Workers Builds runs for pull requests.
   "previews": {}

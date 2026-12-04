@@ -7,7 +7,7 @@
   <meta name="description" content="Encuentra baños y lavabos limpios cerca de ti. En Poodies la comunidad valora la limpieza de los aseos de bares, restaurantes y locales para que sepas dónde ir al baño." />
   <link rel="canonical" href="https://poodies.app/" />
   <link rel="alternate" hreflang="es" href="https://poodies.app/" />
-  <link rel="alternate" hreflang="en" href="https://poodies.app/?lang=en" />
+  <link rel="alternate" hreflang="en" href="https://poodies.app/en" />
   <link rel="alternate" hreflang="x-default" href="https://poodies.app/" />
   <meta name="theme-color" content="#1a2332" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
@@ -812,17 +812,25 @@
       if (window.onLangChange) window.onLangChange(lang);
       document.title = TEXT[lang].title;
       document.querySelector('meta[name="description"]').setAttribute('content', TEXT[lang].description);
-      document.querySelector('link[rel="canonical"]').setAttribute('href', lang === 'en' ? 'https://poodies.app/?lang=en' : 'https://poodies.app/');
+      document.querySelector('link[rel="canonical"]').setAttribute('href', lang === 'en' ? 'https://poodies.app/en' : 'https://poodies.app/');
       if (remember !== false) {
         try { localStorage.setItem('poodies-lang', lang); } catch (e) {}
+        // Keep the address in step with the language: / is Spanish, /en is English.
+        const onEn = /^\/en\/?$/.test(location.pathname);
+        if ((lang === 'en') !== onEn && (onEn || location.pathname === '/' || location.pathname === '/index.html')) {
+          const params = new URLSearchParams(location.search); params.delete('lang');
+          const q = params.toString();
+          history.replaceState(null, '', (lang === 'en' ? '/en' : '/') + (q ? '?' + q : '') + location.hash);
+        }
       }
     }
 
-    // Pick the language: ?lang=en in the URL, then a saved choice, then the browser language.
+    // Pick the language: the /en address or ?lang=en in the URL, then a saved choice, then the browser language.
     function initialLang() {
       const fromUrl = new URLSearchParams(location.search).get('lang');
+      if (/^\/en\/?$/.test(location.pathname)) return 'en';
       if (fromUrl === 'es' || fromUrl === 'en') return fromUrl;
-      // Search engines crawl in English; the main address is the Spanish page (English lives at ?lang=en).
+      // Search engines crawl in English; the main address is the Spanish page (English lives at /en).
       if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return 'es';
       try {
         const saved = localStorage.getItem('poodies-lang');
