@@ -191,11 +191,9 @@
     .action-card h3 { font-size: 1.15rem; color: #1a202c; margin-bottom: 4px; }
     .action-card p { color: var(--muted); font-size: 0.95rem; }
     .action-card .go { flex: none; background: var(--teal); color: #fff; font-weight: 700; border-radius: 999px; padding: 8px 14px; font-size: 0.92rem; white-space: nowrap; }
-    .community-note { text-align: center; color: #1a2332; font-size: 0.98rem; max-width: 620px; margin: 28px auto 40px; padding: 0 8px; }
-    .community-note strong { color: var(--teal-hover); }
     /* Information, not an action: plain text between thin rules, no card */
     .good-guest {
-      max-width: 680px; margin: 0 auto 72px; padding: 22px 4px;
+      max-width: 680px; margin: 40px auto 72px; padding: 22px 4px;
       border-top: 1px solid #cbd5e0; border-bottom: 1px solid #cbd5e0; background: none;
     }
     .good-guest h3 { margin-bottom: 8px; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: #718096; font-weight: 700; }
@@ -203,6 +201,11 @@
     .why { max-width: 680px; margin: 0 auto 72px; padding: 0 4px; text-align: center; }
     .why h3 { font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: #718096; font-weight: 700; margin-bottom: 14px; }
     .why p { font-family: Georgia, 'Times New Roman', serif; color: #2d3748; font-size: 1.05rem; line-height: 1.75; margin-bottom: 12px; }
+    .who-list { list-style: none; display: grid; gap: 14px; margin: 18px 0 18px; padding: 0; text-align: left; }
+    .who-list li { font-family: Georgia, 'Times New Roman', serif; color: #2d3748; font-size: 1.02rem; line-height: 1.65; background: #f7f5ff; border-radius: 14px; padding: 14px 16px 14px 52px; position: relative; }
+    .who-list .who-icon { position: absolute; left: 16px; top: 13px; font-size: 1.35rem; line-height: 1; }
+    .who-list strong { color: #1a202c; }
+    .good-guest p.guest-end { margin-top: 12px; }
     .why p.why-end { color: var(--teal-hover); font-weight: 700; }
     .good-guest ul { margin: 10px 0 0 20px; display: grid; gap: 6px; }
     footer {
@@ -292,7 +295,7 @@
     .map-search input:focus { outline: none; box-shadow: 0 0 0 3px var(--lavender-soft); }
     .search-drop {
       position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border);
-      border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 60vh; overflow-y: auto; padding: 6px;
+      border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 42vh; overflow-y: auto; padding: 6px;
     }
     .search-drop .drop-head { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 4px; }
     .search-drop button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--text); font-size: 0.95rem; }
@@ -302,6 +305,7 @@
     .search-drop .r-name { font-weight: 700; color: #1a202c; display: block; line-height: 1.3; }
     .search-drop .r-meta { color: var(--muted); font-size: 0.83rem; }
     .search-drop .manual-add { border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; margin-top: 4px; }
+    .search-drop .manual-add.manual-first { border-top: none; border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; margin: 0 0 4px; background: var(--lavender-soft); }
     .search-drop .manual-add .r-name { font-weight: 600; color: var(--teal-hover); }
     .search-drop .drop-note { color: var(--muted); font-size: 0.88rem; padding: 8px 10px; }
     @media (max-width: 859px) { .first-screen .map-search { margin: 0 40px 10px; } }
@@ -323,6 +327,11 @@
     .pending-note { background: #fffbea; border: 1px solid #f6e05e; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 0.92rem; }
     .map-status { color: var(--muted); font-size: 0.92rem; min-height: 1.4em; }
     .map-status.err { color: #c53030; }
+    .poi-icon { position: relative; }
+    .poi-dot { position: absolute; left: 10px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #8a6fbf; box-sizing: border-box; }
+    .poi-name { position: absolute; left: 24px; top: 6px; padding: 2px 4px 2px 0; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis;
+      font: 600 11px/1.3 inherit; font-family: inherit; color: #3b2f63; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; pointer-events: auto; cursor: pointer; }
+    .poi-hint { background: rgba(255,255,255,.92); border-radius: 8px; padding: 4px 8px; font-size: 12px; color: #4a5568; box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: 200px; }
     .map-compass a { display: flex; align-items: center; justify-content: center; background: #fff; }
     .map-compass svg { transition: transform .15s; }
     .map-compass.is-rotated a { background: #fff4d6; }
@@ -398,6 +407,10 @@
     .extra-chip { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
     .extra-chip.yes { background: #e6f6f6; color: #2c6e70; }
     .extra-chip.no { background: #f7fafc; color: var(--muted); }
+    .score-pin { position: relative; }
+    .pin-rank { position: absolute; top: -12px; left: -12px; min-width: 14px; height: 16px; padding: 0 3px; border-radius: 9px;
+      background: #1a2332; color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 700; border: 2px solid #fff; box-sizing: content-box; }
+    .bath-list .list-rank { flex: none; width: 20px; font-weight: 800; color: #1a2332; text-align: center; }
     .score-pin.is-selected { transform: scale(1.3); box-shadow: 0 0 0 5px rgba(26,35,50,0.35); }
     .bath-list-title { margin-top: 16px; font-size: 1.05rem; color: #1a202c; }
     .bath-list { list-style: none; margin-top: 8px; display: grid; gap: 8px; }
@@ -573,14 +586,14 @@
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios allá donde vayas</h1>
-        <p class="sub">Encuentra baños limpios cerca de ti, puntuados por la comunidad.</p>
+        <p class="sub">Consulta el estado de los baños cerca de ti, puntuados por la comunidad.</p>
       </section>
     </div>
     <div class="lang lang-en hidden">
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms wherever you go</h2>
-        <p class="sub">Find clean bathrooms near you, rated by the community.</p>
+        <p class="sub">Check the state of the bathrooms near you, rated by the community.</p>
       </section>
     </div>
 
@@ -621,19 +634,19 @@
         <a class="action-card" href="#anadir">
           <div class="action-text">
             <h3>Añade baños nuevos</h3>
-            <p>¿Has estado en un bar o restaurante que no sale? Añádelo y puntúa su baño.</p>
+            <p>¿Has estado en un baño aún sin puntuar? Añádelo.</p>
           </div>
           <span class="go">Añadir →</span>
         </a>
       </section>
-      <p class="community-note">🌍 <strong>Una comunidad global</strong> para cualquiera que quiera evitar sorpresas desagradables, esté donde esté.</p>
       <aside class="good-guest">
         <h3>Poodies depende de todos</h3>
-        <p>Los baños limpios no salen solos: también dependen de nosotros, los que los usamos.</p>
+        <p>Un baño limpio es responsabilidad de todos.</p>
         <ul>
           <li><strong>Déjalo limpio.</strong> Deja el baño como te gustaría encontrarlo: tira de la cadena, usa la papelera y no dejes el suelo mojado.</li>
-          <li><strong>Sé un buen cliente.</strong> Si usas el baño de un bar o restaurante, te recomendamos consumir algo allí. Así los locales también salen ganando y sus baños siguen abiertos para todos.</li>
+          <li><strong>Sé un buen cliente.</strong> Si usas el baño de un bar o restaurante, te recomendamos consumir algo allí. De este modo, los establecimientos también se benefician y sus baños siguen abiertos para todos.</li>
         </ul>
+        <p class="guest-end">Muchos baños están impecables a primera hora y, después del primer servicio, ya no tanto. Por eso lo que hace cada uno de nosotros cuenta: si todos lo cuidamos, seguirá limpio para el siguiente.</p>
       </aside>
       <section class="why">
         <h3>Por qué nace Poodies</h3>
@@ -641,6 +654,16 @@
         <p>Uno de esos detalles, que todos valoramos aunque pocas veces se diga, es poder usar un baño limpio, cuidado y en condiciones.</p>
         <p class="why-end">Por eso hemos creado Poodies: una comunidad para descubrir, valorar y compartir los baños que sí están a la altura, y para que los que todavía no lo están tengan la oportunidad de mejorar.</p>
         <p>No queremos señalar a nadie. Queremos ayudar a que todos vivamos mejor algo tan básico como ir al baño.</p>
+      </section>
+      <section class="why who">
+        <h3>Para quién es Poodies</h3>
+        <p>Para cualquiera que pase el día fuera de casa y quiera saber, antes de entrar, qué baño se va a encontrar.</p>
+        <ul class="who-list">
+          <li><span class="who-icon" aria-hidden="true">🧳</span><strong>Si estás de viaje.</strong> Quieres aprovechar la ciudad hasta el último minuto, a pie y rincón a rincón. Poodies te dice dónde parar sin perder tiempo ni llevarte sorpresas.</li>
+          <li><span class="who-icon" aria-hidden="true">👨‍👩‍👧</span><strong>Si vas con niños.</strong> Cuando menos te lo esperas, alguien necesita un baño ya. Que ese baño no sea un desastre lo cambia todo.</li>
+          <li><span class="who-icon" aria-hidden="true">💼</span><strong>Si trabajas fuera de casa.</strong> En la calle, de cliente en cliente o de un sitio a otro, todos necesitamos parar un momento. Un baño limpio y cuidado también forma parte de ese descanso.</li>
+        </ul>
+        <p class="why-end">Algo tan básico importa mucho, y más cuando estás lejos de casa.</p>
       </section>
     </div>
     <div class="lang lang-en hidden">
@@ -655,19 +678,19 @@
         <a class="action-card" href="#anadir">
           <div class="action-text">
             <h3>Add new bathrooms</h3>
-            <p>Been to a bar or restaurant that isn't here? Add it and rate its bathroom.</p>
+            <p>Been to a bathroom that hasn't been rated yet? Add it.</p>
           </div>
           <span class="go">Add →</span>
         </a>
       </section>
-      <p class="community-note">🌍 <strong>A global community</strong> for anyone who wants to avoid unpleasant surprises, wherever they are.</p>
       <aside class="good-guest">
         <h3>Poodies depends on all of us</h3>
-        <p>Clean bathrooms don't happen by themselves: they also depend on us, the people who use them.</p>
+        <p>A clean bathroom is everyone's responsibility.</p>
         <ul>
           <li><strong>Leave it clean.</strong> Leave the bathroom the way you'd like to find it: flush, use the bin and don't leave the floor wet.</li>
-          <li><strong>Be a good guest.</strong> If you use the bathroom at a bar or restaurant, we recommend buying something there. That way venues win too, and their bathrooms stay open to everyone.</li>
+          <li><strong>Be a good guest.</strong> If you use the bathroom at a bar or restaurant, we recommend buying something there. This way, venues benefit too and their bathrooms remain open to everyone.</li>
         </ul>
+        <p class="guest-end">Many bathrooms are spotless first thing in the morning and, after the first rush, not so much. That's why what each of us does matters: if we all take care of it, it stays clean for the next person.</p>
       </aside>
       <section class="why">
         <h3>Why Poodies exists</h3>
@@ -675,6 +698,16 @@
         <p>One of those details, which we all care about even if we rarely say it, is being able to use a bathroom that is clean, well kept and in good shape.</p>
         <p class="why-end">That's why we created Poodies: a community to discover, rate and share the bathrooms that do live up to it, and to give the ones that don't yet the chance to improve.</p>
         <p>We're not here to point fingers at anyone. We want to help everyone enjoy something as basic as going to the bathroom a little more.</p>
+      </section>
+      <section class="why who">
+        <h3>Who Poodies is for</h3>
+        <p>For anyone who spends the day away from home and wants to know, before walking in, what kind of bathroom they'll find.</p>
+        <ul class="who-list">
+          <li><span class="who-icon" aria-hidden="true">🧳</span><strong>If you're travelling.</strong> You want to make the most of the city until the very last minute, on foot and corner by corner. Poodies tells you where to stop, with no time wasted and no nasty surprises.</li>
+          <li><span class="who-icon" aria-hidden="true">👨‍👩‍👧</span><strong>If you're out with kids.</strong> When you least expect it, someone needs a bathroom right now. A bathroom that isn't a disaster makes all the difference.</li>
+          <li><span class="who-icon" aria-hidden="true">💼</span><strong>If you work away from home.</strong> Out on the street, from client to client or from one place to the next, we all need to stop for a moment. A clean, well-kept bathroom is part of that break too.</li>
+        </ul>
+        <p class="why-end">Something so basic matters a lot, especially when you're far from home.</p>
       </section>
     </div>
 
@@ -1134,6 +1167,8 @@
           addSearch: 'Busca un lugar',
           addPrompt: 'Escribe el nombre del lugar',
           manualAdd: q => '¿No aparece? Añade «' + q + '» marcándolo en el mapa',
+          notFound: q => 'No encontramos «' + q + '»',
+          manualAddBig: q => 'Añadir «' + q + '» y marcarlo en el mapa',
           markHint: n => 'Toca el mapa justo donde está «' + n + '».',
           clear: 'Borrar',
           onPoodies: 'En Poodies',
@@ -1149,10 +1184,13 @@
           addOpenDup: 'Ver y puntuar ese baño',
           addSend: 'Añadir y enviar valoración',
           addThanks: '¡Gracias! Revisaremos el local y tu valoración antes de publicarlos en el mapa.',
-          addExists: 'Este local ya está en Poodies o alguien lo ha propuesto y lo estamos revisando.',
-          addLimit: 'Tienes muchos locales pendientes de revisión. Espera a que los revisemos.',
+          addThanksLive: '¡Gracias! El local ya está en el mapa. Revisaremos tu valoración antes de publicarla.',
+          addExists: 'Este local ya está en Poodies.',
+          addLimit: 'Hoy ya has añadido muchos locales. Vuelve a intentarlo mañana.',
           addLogin: 'Entra para añadir un local',
           pending: 'Pendiente de revisión: lo verás en el mapa cuando lo aprobemos.',
+          poiHint: 'Acerca el mapa para ver bares y restaurantes y puntuarlos',
+          tapHint: 'Toca un local en el mapa para puntuarlo o escribe su nombre en el buscador',
           cats: { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' }
         },
         en: {
@@ -1208,6 +1246,8 @@
           addSearch: 'Search for a place',
           addPrompt: 'Type the name of the place',
           manualAdd: q => 'Not listed? Add “' + q + '” by marking it on the map',
+          notFound: q => 'We could not find “' + q + '”',
+          manualAddBig: q => 'Add “' + q + '” and mark it on the map',
           markHint: n => 'Tap the map right where “' + n + '” is.',
           clear: 'Clear',
           onPoodies: 'On Poodies',
@@ -1223,10 +1263,13 @@
           addOpenDup: 'See and rate that bathroom',
           addSend: 'Add and send rating',
           addThanks: "Thanks! We'll review the place and your rating before showing them on the map.",
-          addExists: "This place is already on Poodies, or someone proposed it and we're reviewing it.",
-          addLimit: 'You have many places waiting for review. Please wait until we review them.',
+          addThanksLive: "Thanks! The place is now on the map. We'll review your rating before publishing it.",
+          addExists: 'This place is already on Poodies.',
+          addLimit: "You've added many places today. Please try again tomorrow.",
           addLogin: 'Log in to add a place',
           pending: "Waiting for review: you'll see it on the map once we approve it.",
+          poiHint: 'Zoom in to see bars and restaurants and rate them',
+          tapHint: 'Tap a place on the map to rate it, or type its name in the search bar',
           cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
@@ -1281,6 +1324,7 @@
       map.on('mouseout', () => map.scrollWheelZoom.disable());
 
       let bathrooms = [];
+      let addLive = false;
       let markers = {};
       let me = null, meMarker = null, statusKey = null;
 
@@ -1297,9 +1341,13 @@
         return b.avg_score >= 3.5 ? 'score-good' : b.avg_score >= 2.5 ? 'score-mid' : 'score-bad';
       }
       function scoreText(b) { if (b.pending) return '⏳'; return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
+      // Position of each bathroom in the "near you" list, shown as a small number on its map pin
+      // so the list and the map always match.
+      const listRank = new Map();
       function pinIcon(b) {
         return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
-          html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) + '</div>' });
+          html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) +
+            (listRank.has(b.id) ? '<span class="pin-rank">' + listRank.get(b.id) + '</span>' : '') + '</div>' });
       }
       function el(tag, cls, text) {
         const e = document.createElement(tag);
@@ -1556,6 +1604,17 @@
         }
       }
 
+      const NEAR_KM = 0.5; // walking distance when you need a bathroom now
+      // Bathrooms for the list under the map: the best ones within walking distance, or else the closest.
+      function nearList() {
+        const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
+        let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
+        if (items.length) {
+          items.sort((a, b) => ((b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1)) || (distanceKm(me, a) - distanceKm(me, b)));
+          return { items: items.slice(0, 10), near: true };
+        }
+        return { items: byDistance.slice(0, 5), near: false };
+      }
       function renderList() {
         const t = T();
         listEl.innerHTML = '';
@@ -1565,21 +1624,13 @@
         // bathrooms near them, best score first. Before that, the map alone avoids suggesting
         // places that may be far away.
         if (selected || !me || !bathrooms.length) return;
-        const NEAR_KM = 0.5; // walking distance when you need a bathroom now
-        const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
-        let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
-        if (items.length) {
-          items.sort((a, b) => ((b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1)) || (distanceKm(me, a) - distanceKm(me, b)));
-          items = items.slice(0, 10);
-          titleEl.textContent = t.bestNear(Math.round(NEAR_KM * 1000));
-        } else {
-          items = byDistance.slice(0, 5);
-          titleEl.textContent = t.closest;
-        }
+        const { items, near } = nearList();
+        titleEl.textContent = near ? t.bestNear(Math.round(NEAR_KM * 1000)) : t.closest;
         titleEl.classList.remove('hidden');
-        items.forEach(b => {
+        items.forEach((b, i) => {
           const li = el('li');
           li.tabIndex = 0;
+          li.appendChild(el('span', 'list-rank', String(i + 1)));
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
           const info = el('div', 'info');
           info.appendChild(el('div', 'name', b.name));
@@ -1600,10 +1651,11 @@
         Object.values(markers).forEach(m => m.remove());
         markers = {};
         bathrooms.concat(myPending).forEach(b => {
-          markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name })
+          markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name, zIndexOffset: listRank.has(b.id) ? 500 : 0 })
             .on('click', () => select(b))
             .addTo(map);
         });
+        if (window.poodiesPoiReady) renderPois();   // hide places that are now on Poodies
       }
 
       async function loadBathrooms() {
@@ -1635,9 +1687,13 @@
             icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-pin"></div>' }),
             zIndexOffset: 1000, title: T().you
           }).bindPopup(() => T().you).addTo(map);
-          const near = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b)).slice(0, 3);
-          const pts = [[me.lat, me.lng]].concat(near.filter(b => distanceKm(me, b) < 15).map(b => [b.lat, b.lng]));
-          if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 16 });
+          // Show you and every bathroom in the list, numbered like the list, so both always match.
+          const listed = bathrooms.length ? nearList().items.filter(b => distanceKm(me, b) < 15) : [];
+          listRank.clear();
+          listed.forEach((b, i) => listRank.set(b.id, i + 1));
+          renderMarkers();
+          const pts = [[me.lat, me.lng]].concat(listed.map(b => [b.lat, b.lng]));
+          if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
           else map.setView([me.lat, me.lng], 15);
           setStatus(bathrooms.length ? 'located' : 'empty');
           renderList();
@@ -1743,6 +1799,7 @@
       }
       function renderAdd() {
         const t = T();
+        if (window.poodiesPoiReady) poiHint.update();
         const marking = adding && addState === 'mark' && window.poodiesAuth.profile;
         addEl.classList.toggle('hidden', !adding || marking);
         addEl.innerHTML = '';
@@ -1755,7 +1812,7 @@
           btn.addEventListener('click', () => window.poodiesAuth.open());
           addEl.appendChild(btn);
         } else if (addState === 'done') {
-          addEl.appendChild(el('div', 'rate-msg', t.addThanks));
+          addEl.appendChild(el('div', 'rate-msg', addLive ? t.addThanksLive : t.addThanks));
         } else if (addState === 'rate' && addChosen) {
           const pl = addChosen;
           const chosen = el('div', 'add-chosen');
@@ -1816,6 +1873,14 @@
         if (location.hash === '#anadir') history.replaceState(null, '', location.pathname + location.search);
       }
       map.on('click', e => {
+        // Zoomed in, tapping any spot (a name printed on the map too) lists the places right there to rate.
+        if (!adding && map.getZoom() >= TAP_ZOOM && window.poodiesAddReady !== false) {
+          adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = '';
+          selected = null; renderMarkers(); renderList(); renderDetail();
+          if (window.poodiesAuth.profile) searchAtPoint(e.latlng); else renderAdd();
+          addEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
         if (!adding || addState === 'done' || !window.poodiesAuth.profile) return;
         if (addState === 'mark') markPlace(e.latlng); else searchAtPoint(e.latlng);
       });
@@ -1851,9 +1916,9 @@
         msg.textContent = t.sending;
         try {
           const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
-            osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category, status: 'pending',
+            osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category,
             created_by: window.poodiesAuth.user.id };
-          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id').single();
+          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id, status').single();
           if (error) {
             msg.className = 'rate-msg err';
             if (error.code === '23505') { msg.textContent = t.addExists; return; }
@@ -1863,7 +1928,10 @@
           const { error: rErr } = await sb.from('ratings').insert(ratingRow(data.id, answers));
           if (rErr && rErr.code !== '23505') throw rErr;
           markRated(data.id);
-          myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
+          // New places go straight onto the map (the database decides: approved, or pending on older setups).
+          addLive = data.status === 'approved';
+          if (addLive) bathrooms.push(Object.assign({ ratings_count: 0, avg_score: null }, data));
+          else myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
           renderMarkers();
           addState = 'done';
           renderAdd();
@@ -1875,6 +1943,109 @@
         }
       }
 
+
+      // ---- Places on the map --------------------------------------------------------------
+      // Zoomed in, the map shows the bars, restaurants and cafés around (from OpenStreetMap), even
+      // the ones not on Poodies yet. Tapping one opens the rating form for it (as a new place).
+      // Main Overpass server first, then a mirror if it is busy or down.
+      const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+      const POI_ZOOM = 17, TAP_ZOOM = 16, POI_CELL = 0.004;
+      let poiQueue = Promise.resolve();   // one request at a time: Overpass refuses parallel ones
+      const POI_KINDS = 'restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten|food_court';
+      const poiCells = new Map();   // cell key -> 'loading' | [places]
+      const poiLayer = L.layerGroup().addTo(map);
+      let poiTimer = null;
+
+      function placeFromOsm(e) {
+        const g = e.tags || {};
+        const street = [g['addr:street'], g['addr:housenumber']].filter(Boolean).join(', ');
+        return {
+          name: (g.name || '').trim().slice(0, 120),
+          address: street.slice(0, 200) || null,
+          city: (g['addr:city'] || '').slice(0, 80) || null,
+          lat: e.lat != null ? e.lat : e.center && e.center.lat,
+          lng: e.lon != null ? e.lon : e.center && e.center.lon,
+          osm_type: { node: 'N', way: 'W', relation: 'R' }[e.type], osm_id: e.id,
+          category: (g.amenity || '').slice(0, 40) || null
+        };
+      }
+      async function loadPoiCell(cx, cy) {
+        const key = cx + ':' + cy;
+        if (poiCells.has(key)) return;
+        poiCells.set(key, 'loading');
+        const s = cy * POI_CELL, w = cx * POI_CELL, n = s + POI_CELL, e = w + POI_CELL;
+        const q = '[out:json][timeout:20];nwr["amenity"~"^(' + POI_KINDS + ')$"]["name"](' +
+          [s, w, n, e].map(v => v.toFixed(4)).join(',') + ');out center tags 400;';
+        const ask = async () => {
+          let lastErr;
+          for (const url of OVERPASS) {
+            try {
+              const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return await res.json();
+            } catch (err) { lastErr = err; }
+          }
+          throw lastErr;
+        };
+        try {
+          const job = poiQueue.then(ask);
+          poiQueue = job.catch(() => {});
+          const data = await job;
+          poiCells.set(key, (data.elements || []).map(placeFromOsm).filter(pl => pl.name && pl.lat != null && pl.osm_type));
+        } catch (err) {
+          console.error('Loading places failed', err);
+          poiCells.delete(key);   // try again on the next move
+          return;
+        }
+        renderPois();
+      }
+      function renderPois() {
+        poiLayer.clearLayers();
+        poiHint.update();
+        if (map.getZoom() < POI_ZOOM || window.poodiesAddReady === false) return;
+        const b = map.getBounds().pad(0.1);
+        const seen = new Set();
+        poiCells.forEach(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(pl => {
+            const key = pl.osm_type + pl.osm_id;
+            if (seen.has(key) || !b.contains([pl.lat, pl.lng]) || existingMatch(pl)) return;
+            seen.add(key);
+            const icon = L.divIcon({ className: 'poi-icon', iconSize: [30, 30], iconAnchor: [15, 15],
+              html: '<span class="poi-dot"></span><span class="poi-name"></span>' });
+            L.marker([pl.lat, pl.lng], { icon, title: pl.name, keyboard: true })
+              .on('add', ev => { ev.target.getElement().querySelector('.poi-name').textContent = pl.name; })
+              .on('click', () => openAdd(pl))
+              .addTo(poiLayer);
+          });
+        });
+      }
+      function refreshPois() {
+        clearTimeout(poiTimer);
+        renderPois();
+        if (map.getZoom() < POI_ZOOM) return;
+        poiTimer = setTimeout(() => {
+          const b = map.getBounds();
+          for (let cx = Math.floor(b.getWest() / POI_CELL); cx <= Math.floor(b.getEast() / POI_CELL); cx++)
+            for (let cy = Math.floor(b.getSouth() / POI_CELL); cy <= Math.floor(b.getNorth() / POI_CELL); cy++)
+              loadPoiCell(cx, cy);
+        }, 350);
+      }
+      // A small hint inside the map until people zoom in enough to see the places.
+      const PoiHint = L.Control.extend({
+        options: { position: 'bottomleft' },
+        onAdd() { this._div = L.DomUtil.create('div', 'poi-hint'); L.DomEvent.disableClickPropagation(this._div); this.update(); return this._div; },
+        update() {
+          if (!this._div) return;
+          const z = map.getZoom();
+          this._div.textContent = z >= TAP_ZOOM ? T().tapHint : T().poiHint;
+          this._div.style.display = z >= 14 && !adding ? '' : 'none';
+        }
+      });
+      const poiHint = new PoiHint().addTo(map);
+      map.on('moveend zoomend', refreshPois);
+      window.poodiesPoiReady = true;
 
       // ---- Search bar (like a maps app) ---------------------------------------------------
       // Typing a name shows the bathrooms already on Poodies first and then places from OpenStreetMap
@@ -1892,7 +2063,7 @@
       let barSeq = 0, barTimer = null;
       const normName = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       function hideDrop() { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; }
-      function renderDrop(q, local, remote, note, offerManual) {
+      function renderDrop(q, local, remote, note, offerManual, searching) {
         const t = T();
         dropEl.innerHTML = '';
         if (local.length) {
@@ -1934,7 +2105,23 @@
           btn.appendChild(el('span', 'plus', '📍'));
           btn.appendChild(el('span', 'r-name', t.manualAdd(q.trim())));
           btn.addEventListener('click', () => { hideDrop(); searchInput.blur(); startMark(q); });
-          dropEl.appendChild(btn);
+          // When nothing found matches every word typed (e.g. "Saona Aribau"), the place is probably not
+          // on the map: offer adding it first, so it is not hidden under the phone keyboard.
+          const words = normName(q).split(' ').filter(w => w.length > 2);
+          const full = remote.some(pl => { const tx = normName(pl.text); return words.every(w => tx.includes(w)); })
+            || local.some(b => words.every(w => normName(b.name + ' ' + (b.address || '') + ' ' + (b.city || '')).includes(w)));
+          if (full || searching) dropEl.appendChild(btn);
+          else {
+            // Not found: say so plainly and make adding it the obvious next step.
+            btn.innerHTML = '';
+            btn.classList.add('manual-first');
+            btn.appendChild(el('span', 'plus', '＋'));
+            const info = el('span');
+            info.appendChild(el('span', 'r-meta', t.notFound(q.trim())));
+            info.appendChild(el('span', 'r-name', t.manualAddBig(q.trim())));
+            btn.appendChild(info);
+            dropEl.insertBefore(btn, dropEl.firstChild);
+          }
         }
         dropEl.classList.toggle('hidden', !dropEl.childNodes.length);
       }
@@ -1949,7 +2136,7 @@
         const local = all.filter(b => normName(b.name + ' ' + (b.city || '')).includes(nq))
           .sort((a, b) => distanceKm(c, a) - distanceKm(c, b)).slice(0, 5);
         const canAdd = window.poodiesAddReady !== false;
-        renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '');
+        renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '', canAdd, true);
         if (q.length < 3 || !canAdd) return;
         barTimer = setTimeout(async () => {
           let remote = [], note = '';
@@ -2038,6 +2225,7 @@
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
         northCtl._label();
+        poiHint.update();
         searchInput.placeholder = location.hash === '#anadir' ? t.addPrompt : t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
         clearBtn.setAttribute('aria-label', t.clear);
