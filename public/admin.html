@@ -67,6 +67,10 @@
     .card.place { border-color: var(--lavender); }
     .sub-title { font-weight: 700; font-size: 0.9rem; margin-top: 6px; color: #1a202c; }
     .map-link { color: var(--teal); text-decoration: none; display: inline-block; }
+    .reason { background: white; border-left: 4px solid var(--lavender); border-radius: 8px; padding: 8px 12px; margin: 10px 0 4px; }
+    .reason-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .reason-text { font-size: 0.95rem; color: #1a202c; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reason.none { font-size: 0.85rem; color: var(--muted); font-style: italic; }
     .empty { text-align: center; color: var(--muted); padding: 40px 0; }
     .hidden { display: none !important; }
     @media (max-width: 520px) { .who span { display: none; } }
@@ -144,6 +148,7 @@
     const EXTRAS = { has_brush: 'Escobilla', has_hygiene_products: 'Productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' };
     const COUNTS = ['1', '2', '3 o más'];
     const CATS = { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' };
+    const RATING_COLS = 'id,bathroom_id,score,status,created_at,user_id,toilet_count,' + Object.keys(CRITERIA).concat(Object.keys(EXTRAS)).join(',');
     const STATUS_TEXT = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' };
 
     const $ = id => document.getElementById(id);
@@ -175,11 +180,16 @@
     async function load() {
       $('list-msg').textContent = '';
       const [rr, np] = await Promise.all([
-        sb.from('ratings').select('*').order('created_at', { ascending: false }),
+        sb.from('ratings').select(RATING_COLS).order('created_at', { ascending: false }),
         sb.from('bathrooms').select('*').eq('status', 'pending').order('created_at', { ascending: false })
       ]);
       if (rr.error || np.error) { $('list-msg').textContent = 'No se han podido cargar los datos: ' + (rr.error || np.error).message; return; }
       const data = rr.data;
+      // The written reason is private (no public read access to it), so admins fetch it through a function.
+      const cm = await sb.rpc('admin_rating_comments');
+      if (cm.error) console.error('Loading comments failed', cm.error);
+      const comments = Object.fromEntries((cm.data || []).map(x => [x.id, x.comment]));
+      data.forEach(r => { r.comment = comments[r.id] || null; });
       ratings = data;
       newPlaces = np.data;
       const userIds = [...new Set(data.map(r => r.user_id).concat(newPlaces.map(b => b.created_by)).filter(Boolean))];
@@ -287,7 +297,12 @@
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
 
-      const overall = r.overall != null ? Number(r.overall) : (r.score != null ? Number(r.score) : null);
+      // Same formula as the map: average of the items + 0.1 per extra answered "Sí", − 0.1 for no brush / not accessible, within 1-5.
+      const items = Object.keys(CRITERIA).filter(k => r[k] != null);
+      const overall = r.paper != null
+        ? Math.max(1, Math.min(5, items.reduce((sum, k) => sum + r[k], 0) / items.length
+            + 0.1 * (Object.keys(EXTRAS).filter(k => r[k] === true).length - ['has_brush', 'is_accessible'].filter(k => r[k] === false).length)))
+        : (r.score != null ? Number(r.score) : null);
       const o = el('div', 'overall', overall != null ? overall.toFixed(1).replace('.', ',') : '–');
       o.appendChild(el('small', null, 'nota general'));
       head.appendChild(o);
@@ -312,6 +327,15 @@
       });
       if (r.toilet_count) chips.appendChild(el('span', 'chip yes', 'WC: ' + COUNTS[r.toilet_count - 1]));
       if (chips.children.length) c.appendChild(chips);
+      // Private reason (required for a score of 3 or less). Never shown on the public map.
+      if (r.comment) {
+        const q = el('div', 'reason');
+        q.appendChild(el('div', 'reason-label', '💬 Explicación (privada)'));
+        q.appendChild(el('div', 'reason-text', r.comment));
+        c.appendChild(q);
+      } else if (r.score != null && r.score <= 3) {
+        c.appendChild(el('div', 'reason none', '💬 Sin explicación (valoración anterior al cambio)'));
+      }
 
       if (nested) return c;
       const actions = el('div', 'actions');
