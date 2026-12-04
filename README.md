@@ -1,6 +1,6 @@
 # Poodies landing page
 
-Single-page site for Poodies (ES/EN). Plain HTML, no build step.
+Single-page site for Poodies (ES/EN). Plain HTML, no build step; a small worker (`src/worker.js`) serves `/en`.
 
 ## Waitlist
 Signups are saved to the `waitlist` table in the **poodies** Supabase project
@@ -20,7 +20,7 @@ Put every file the site serves in `public/`. The share image is served from
 
 ## Search engines (SEO)
 - `public/robots.txt` lets everything be crawled except the admin panel and points to `public/sitemap.xml`.
-- The Spanish page is `https://poodies.app/` and the English one `https://poodies.app/?lang=en`; both are in
+- The Spanish page is `https://poodies.app/` and the English one `https://poodies.app/en`; both are in
   the sitemap with `hreflang` links, and the page sets its canonical URL, title and description per language.
 - Crawlers (user agent containing "bot", "crawl", "spider"...) always get Spanish at `/`, since they browse in English.
 - Structured data (schema.org Organization, WebSite and WebApplication) is in a JSON-LD block in `<head>`.
@@ -28,7 +28,7 @@ Put every file the site serves in `public/`. The share image is served from
 
 ## Language
 The page picks Spanish for Spanish/Catalan/Galician/Basque browsers and English
-otherwise. Force one with `?lang=es` or `?lang=en`; the ES/EN buttons remember the choice.
+otherwise. `https://poodies.app/en` is always English (built by `src/worker.js` with English tags in the HTML). Force one with `?lang=es` or `?lang=en`; the ES/EN buttons remember the choice.
 
 ## User accounts
 People log in with email and password (Supabase Auth, "Confirm email" off; the first login creates the account). The first time, they fill in name,
