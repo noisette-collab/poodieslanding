@@ -476,6 +476,12 @@
       font-size: 0.85rem; font-weight: 600; text-decoration: none;
     }
     .admin-link:hover { background: var(--teal); }
+    .admin-link { position: relative; }
+    .admin-badge {
+      position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: #e53e3e; color: #fff; font-size: 0.72rem; font-weight: 800; line-height: 20px; text-align: center;
+      box-shadow: 0 0 0 2px var(--header-bg);
+    }
     .logout-btn {
       background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
       cursor: pointer; font-size: 0.85rem;
@@ -543,7 +549,7 @@
         </div>
         <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
         <button type="button" class="hello-btn hidden" id="hello-btn"></button>
-        <a href="/admin" class="admin-link hidden" id="admin-link">Admin</a>
+        <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
     </div>
@@ -960,7 +966,27 @@
         logoutBtn.classList.toggle('hidden', !user);
         helloBtn.classList.toggle('hidden', !profile);
         if (profile) helloBtn.textContent = T().hello(profile.name);
+        const n = (user && isAdmin) ? (window.poodiesAuth.pending || 0) : 0;
+        $('admin-badge').classList.toggle('hidden', !n);
+        $('admin-badge').textContent = n > 99 ? '99+' : String(n);
+        $('admin-link').title = n ? n + ' pendiente' + (n === 1 ? '' : 's') + ' de aprobar' : '';
       }
+
+      // Red badge on "Admin": new places waiting for approval + pending ratings of places already on the map
+      // (a new place and its rating count as one, like in the "Baños nuevos" tab). Only admins can read these rows.
+      async function loadPending() {
+        if (!window.poodiesAuth.isAdmin) return;
+        const [b, r] = await Promise.all([
+          sb.from('bathrooms').select('id').eq('status', 'pending'),
+          sb.from('ratings').select('bathroom_id').eq('status', 'pending')
+        ]);
+        if (b.error || r.error) { console.error('Loading pending count failed', b.error || r.error); return; }
+        const newIds = new Set(b.data.map(x => x.id));
+        window.poodiesAuth.pending = b.data.length + r.data.filter(x => !newIds.has(x.bathroom_id)).length;
+        renderHeader();
+      }
+      setInterval(loadPending, 60000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPending(); });
       function notify() {
         renderHeader();
         if (window.onAuthChange) window.onAuthChange(window.poodiesAuth);
@@ -974,6 +1000,7 @@
         const adm = await sb.rpc('is_admin');
         window.poodiesAuth.isAdmin = !adm.error && adm.data === true;
         notify();
+        loadPending();
         // First visit after the magic link: ask for name, age and city.
         if (!data) openDialog('profile');
       }
@@ -986,6 +1013,7 @@
           lastUserId = null;
           window.poodiesAuth.profile = null;
           window.poodiesAuth.isAdmin = false;
+          window.poodiesAuth.pending = 0;
           notify();
           return;
         }
