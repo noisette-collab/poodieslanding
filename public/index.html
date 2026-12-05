@@ -1896,7 +1896,7 @@
       // Location is only requested when the visitor presses the button, never on page load.
       let keepModeOnLocate = false;
       locateBtn.addEventListener('click', () => {
-        if (!keepModeOnLocate) { rateMode = false; addListMode = false; }
+        if (!keepModeOnLocate) { rateMode = false; addListMode = false; searchInput.placeholder = T().addSearch; }
         keepModeOnLocate = false;
         if (!navigator.geolocation) { setStatus('unsupported', true); return; }
         locateBtn.disabled = true;
@@ -2415,8 +2415,9 @@
       }
 
       // Links from the cards under the map: #valorar (rate existing) and #anadir (add new).
-      function followHash() {
-        if (location.hash === '#anadir') {
+      function followHash(hash) {
+        if (typeof hash !== 'string') hash = location.hash;
+        if (hash === '#anadir') {
           // Adding is by name: go to the search bar, not the map.
           if (adding) closeAdd();
           setStatus(null);
@@ -2426,7 +2427,7 @@
           if (selected) select(null); else { renderMarkers(); renderList(); }
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
           searchInput.focus({ preventScroll: true });
-        } else if (location.hash === '#valorar') {
+        } else if (hash === '#valorar') {
           if (adding) closeAdd();
           searchInput.placeholder = T().addSearch;
           rateMode = true; addListMode = false;
@@ -2437,10 +2438,10 @@
       }
       window.addEventListener('hashchange', followHash);
       // Tapping the same card twice should work too (the hash does not change then).
+      // The cards act directly and leave the address alone, so reloading the page never reopens these lists.
       document.querySelectorAll('a.action-card').forEach(a => a.addEventListener('click', e => {
         e.preventDefault();
-        history.replaceState(null, '', a.getAttribute('href'));
-        followHash();
+        followHash(a.getAttribute('href'));
       }));
 
       window.onAuthChange = async function (auth) {
@@ -2458,7 +2459,7 @@
         mapEl.setAttribute('aria-label', t.mapLabel);
         northCtl._label();
         poiHint.update();
-        searchInput.placeholder = location.hash === '#anadir' ? t.addPrompt : t.addSearch;
+        searchInput.placeholder = addListMode ? t.addPrompt : t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
         clearBtn.setAttribute('aria-label', t.clear);
         if (statusKey) setStatus(statusKey, statusEl.classList.contains('err'));
@@ -2479,7 +2480,8 @@
         window.poodiesAddReady = false;
       }
       checkAddReady();
-      loadBathrooms().then(followHash);
+      if (location.hash === '#anadir' || location.hash === '#valorar') history.replaceState(null, '', location.pathname + location.search);
+      loadBathrooms();
     })();
   </script>
 </body>
