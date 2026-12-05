@@ -454,6 +454,9 @@
     .score-pin { position: relative; }
     .pin-rank { position: absolute; top: -12px; left: -12px; min-width: 14px; height: 16px; padding: 0 3px; border-radius: 9px;
       background: #1a2332; color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 700; border: 2px solid #fff; box-sizing: content-box; }
+    .bath-list li.list-note { color: var(--muted); cursor: default; }
+    .bath-list li.list-action { border: none; background: none; padding: 0; }
+    .locate-inline { background: var(--teal); color: #fff; border: none; border-radius: 12px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer; }
     .bath-list .list-rank { flex: none; width: 20px; font-weight: 800; color: #1a2332; text-align: center; }
     .score-pin.is-selected { transform: scale(1.3); box-shadow: 0 0 0 5px rgba(26,35,50,0.35); }
     .bath-list-title { margin-top: 16px; font-size: 1.05rem; color: #1a202c; }
@@ -1266,6 +1269,11 @@
           toAdd: 'Añadir a Poodies',
           addHint: 'Escribe el nombre en el buscador de arriba y elígelo, o toca el mapa donde está el local.',
           addSearching: 'Buscando…',
+          addNearAsk: 'Usa tu ubicación para ver los locales más cercanos que aún no están en Poodies.',
+          addNearBtn: '📍 Usar mi ubicación',
+          addNearTitle: 'Locales cerca de ti aún sin puntuar',
+          addNearNone: 'No hay locales sin puntuar cerca de ti. Busca el nombre arriba o toca el mapa.',
+          addNearErr: 'No hemos podido cargar los locales cercanos. Busca el nombre arriba.',
           addNone: 'No encontramos ningún local. Prueba con otro nombre o toca el mapa más cerca.',
           addErr: 'No hemos podido buscar ahora mismo. Inténtalo de nuevo.',
           addNear: 'Locales en ese punto del mapa:',
@@ -1349,6 +1357,11 @@
           toAdd: 'Add to Poodies',
           addHint: 'Type the name in the search bar above and pick it, or tap the map where the place is.',
           addSearching: 'Searching…',
+          addNearAsk: "Use your location to see the closest places that aren't on Poodies yet.",
+          addNearBtn: '📍 Use my location',
+          addNearTitle: 'Places near you not rated yet',
+          addNearNone: 'No unrated places near you. Search the name above or tap the map.',
+          addNearErr: "We couldn't load nearby places. Search the name above.",
           addNone: "We couldn't find a place. Try another name or tap closer on the map.",
           addErr: "We couldn't search right now. Please try again.",
           addNear: 'Places at that spot on the map:',
@@ -1376,7 +1389,9 @@
       const mapEl = document.getElementById('bath-map');
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
-      let rateMode = false;   // after 'Valora baños existentes': list every bathroom under the map
+      let rateMode = false;
+      let addListMode = false;   // after 'Añade baños nuevos': list nearby places not on Poodies yet
+      let nearPlaces = { key: null, state: 'idle', items: [] };   // after 'Valora baños existentes': list every bathroom under the map
       // 1-5 items and how much each one weighs in the score (same as public.rating_value in Supabase).
       const CRITERIA = ['smell', 'toilet', 'floor', 'nice'];
       const WEIGHTS = { smell: 3, toilet: 3, floor: 2, nice: 1 };
@@ -1759,6 +1774,59 @@
         }
         return { items: byDistance.slice(0, 5), near: false };
       }
+      // "Añade baños nuevos": the places right around you (from OpenStreetMap) that are not on Poodies yet.
+      function renderAddList(titleEl) {
+        const t = T();
+        titleEl.classList.remove('hidden');
+        if (!me) {
+          titleEl.textContent = t.addNearAsk;
+          const li = el('li', 'list-action');
+          const btn = el('button', 'locate-inline', t.addNearBtn);
+          btn.type = 'button';
+          btn.addEventListener('click', () => locateBtn.click());
+          li.appendChild(btn);
+          listEl.appendChild(li);
+          return;
+        }
+        titleEl.textContent = t.addNearTitle;
+        const key = me.lat.toFixed(4) + ',' + me.lng.toFixed(4);
+        if (nearPlaces.key !== key) loadNearPlaces(key);
+        if (nearPlaces.state !== 'ok') {
+          listEl.appendChild(el('li', 'list-note', nearPlaces.state === 'error' ? t.addNearErr : t.addSearching));
+          return;
+        }
+        const items = nearPlaces.items.filter(pl => !existingMatch(pl))
+          .sort((a, b) => distanceKm(me, a) - distanceKm(me, b)).slice(0, 15);
+        if (!items.length) { listEl.appendChild(el('li', 'list-note', t.addNearNone)); return; }
+        items.forEach(pl => {
+          const li = el('li');
+          li.tabIndex = 0;
+          li.appendChild(el('div', 'score-pin score-none', '+'));
+          const info = el('div', 'info');
+          info.appendChild(el('div', 'name', pl.name));
+          info.appendChild(el('div', 'meta', [t.away(distanceKm(me, pl)), catLabel(pl.category), pl.address].filter(Boolean).join(' · ')));
+          li.appendChild(info);
+          const open = () => openAdd(pl);
+          li.addEventListener('click', open);
+          li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+          listEl.appendChild(li);
+        });
+      }
+      async function loadNearPlaces(key) {
+        nearPlaces = { key, state: 'loading', items: [] };
+        const q = '[out:json][timeout:20];nwr["amenity"~"^(' + POI_KINDS + ')$"]["name"](around:400,' +
+          me.lat.toFixed(5) + ',' + me.lng.toFixed(5) + ');out center tags 200;';
+        try {
+          const data = await overpass(q);
+          if (nearPlaces.key !== key) return;
+          nearPlaces = { key, state: 'ok', items: (data.elements || []).map(placeFromOsm).filter(pl => pl.name && pl.lat != null && pl.osm_type) };
+        } catch (err) {
+          console.error('Loading nearby places failed', err);
+          if (nearPlaces.key !== key) return;
+          nearPlaces = { key: null, state: 'error', items: [] };
+        }
+        renderList();
+      }
       function renderList() {
         const t = T();
         listEl.innerHTML = '';
@@ -1769,6 +1837,7 @@
         // places that may be far away.
         // After "Valora baños existentes" every bathroom is listed: closest first once the visitor
         // has shared their location, otherwise by name, so they can tap theirs without using the map.
+        if (addListMode) { if (!selected && !adding) renderAddList(titleEl); return; }
         if (selected || !bathrooms.length || (!me && !rateMode)) return;
         let items, near = false;
         if (rateMode) {
@@ -1849,7 +1918,8 @@
           if (!rateMode) listed.forEach((b, i) => listRank.set(b.id, i + 1));
           renderMarkers();
           const pts = [[me.lat, me.lng]].concat(listed.map(b => [b.lat, b.lng]));
-          if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
+          if (addListMode) map.setView([me.lat, me.lng], 17);
+          else if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
           else map.setView([me.lat, me.lng], 15);
           setStatus(bathrooms.length ? 'located' : 'empty');
           renderList();
@@ -2024,6 +2094,7 @@
       function closeAdd() {
         if (adding && addState === 'mark') setStatus(null);
         adding = false; searchSeq++;
+        renderList();
         if (tapMarker) { tapMarker.remove(); tapMarker = null; }
         renderAdd();
         if (location.hash === '#anadir') history.replaceState(null, '', location.pathname + location.search);
@@ -2122,13 +2193,8 @@
           category: (g.amenity || '').slice(0, 40) || null
         };
       }
-      async function loadPoiCell(cx, cy) {
-        const key = cx + ':' + cy;
-        if (poiCells.has(key)) return;
-        poiCells.set(key, 'loading');
-        const s = cy * POI_CELL, w = cx * POI_CELL, n = s + POI_CELL, e = w + POI_CELL;
-        const q = '[out:json][timeout:20];nwr["amenity"~"^(' + POI_KINDS + ')$"]["name"](' +
-          [s, w, n, e].map(v => v.toFixed(4)).join(',') + ');out center tags 400;';
+      // One request at a time, main server first and then the mirror.
+      function overpass(q) {
         const ask = async () => {
           let lastErr;
           for (const url of OVERPASS) {
@@ -2141,10 +2207,19 @@
           }
           throw lastErr;
         };
+        const job = poiQueue.then(ask);
+        poiQueue = job.catch(() => {});
+        return job;
+      }
+      async function loadPoiCell(cx, cy) {
+        const key = cx + ':' + cy;
+        if (poiCells.has(key)) return;
+        poiCells.set(key, 'loading');
+        const s = cy * POI_CELL, w = cx * POI_CELL, n = s + POI_CELL, e = w + POI_CELL;
+        const q = '[out:json][timeout:20];nwr["amenity"~"^(' + POI_KINDS + ')$"]["name"](' +
+          [s, w, n, e].map(v => v.toFixed(4)).join(',') + ');out center tags 400;';
         try {
-          const job = poiQueue.then(ask);
-          poiQueue = job.catch(() => {});
-          const data = await job;
+          const data = await overpass(q);
           poiCells.set(key, (data.elements || []).map(placeFromOsm).filter(pl => pl.name && pl.lat != null && pl.osm_type));
         } catch (err) {
           console.error('Loading places failed', err);
@@ -2347,12 +2422,14 @@
           setStatus(null);
           searchInput.value = ''; hideDrop(); updateClear();
           searchInput.placeholder = T().addPrompt;
+          addListMode = true; rateMode = false;
+          if (selected) select(null); else renderList();
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
           searchInput.focus({ preventScroll: true });
         } else if (location.hash === '#valorar') {
           if (adding) closeAdd();
           searchInput.placeholder = T().addSearch;
-          rateMode = true;
+          rateMode = true; addListMode = false;
           if (selected) select(null); else renderList();
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
           setStatus('pickToRate');
