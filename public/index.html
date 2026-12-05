@@ -1564,9 +1564,9 @@
           form.appendChild(row);
         };
         pickThree('room_size', t.sizeLabel, t.sizes);
-        // Toilet paper and soap: yes/no, required (a "No" takes points off, see MUST_HAVE).
-        [['has_paper', t.paperLabel], ['has_soap', t.soapLabel]].forEach(([k, label]) => {
-          const row = el('div', 'rate-row');
+        // Yes/no questions (paper and soap take points off when "No"; the extras add or take 0.1).
+        const yesNo = (k, label) => {
+          const row = el('div', 'extra-row');
           row.appendChild(el('div', 'rate-row-label', label));
           const pair = el('div', 'yes-no');
           [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
@@ -1581,26 +1581,19 @@
           });
           row.appendChild(pair);
           form.appendChild(row);
-        });
+        };
+        // Order chosen by the team: basics first, then info, baby changer and wheelchair access last.
+        yesNo('has_paper', t.paperLabel);
+        yesNo('has_soap', t.soapLabel);
+        yesNo('has_brush', t.extras.has_brush);
+        yesNo('has_hand_dryer', t.extras.has_hand_dryer);
+        yesNo('has_lock', t.extras.has_lock);
         pickThree('toilet_count', t.countLabel, t.counts);
         pickThree('gender_diff', t.genderLabel, t.genders);
-        EXTRAS.forEach(k => {
-          const row = el('div', 'extra-row');
-          row.appendChild(el('div', 'rate-row-label', t.extras[k]));
-          const pair = el('div', 'yes-no');
-          [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
-            const btn = el('button', null, txt);
-            btn.type = 'button';
-            btn.addEventListener('click', () => {
-              answers[k] = v;
-              refresh(); // each "Sí" adds to the score
-              pair.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
-            });
-            pair.appendChild(btn);
-          });
-          row.appendChild(pair);
-          form.appendChild(row);
-        });
+        yesNo('has_hygiene_products', t.extras.has_hygiene_products);
+        yesNo('has_air_freshener', t.extras.has_air_freshener);
+        yesNo('has_baby_changer', t.extras.has_baby_changer);
+        yesNo('is_accessible', t.extras.is_accessible);
         form.appendChild(why); // the written reason goes last, just above the send button
         sendBtn.type = 'button';
         sendBtn.addEventListener('click', () => {
