@@ -71,6 +71,11 @@
     .reason-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
     .reason-text { font-size: 0.95rem; color: #1a202c; white-space: pre-wrap; overflow-wrap: anywhere; }
     .reason.none { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+    .search { position: relative; margin-bottom: 14px; }
+    .search input { padding-left: 38px; padding-right: 38px; font-size: 1rem; }
+    .search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: none; font-size: 1.2rem; color: var(--muted); padding: 4px 8px; }
+    .search-note { font-size: 0.85rem; color: var(--muted); margin: -6px 0 12px; }
     .empty { text-align: center; color: var(--muted); padding: 40px 0; }
     .hidden { display: none !important; }
     @media (max-width: 520px) { .who span { display: none; } }
@@ -110,12 +115,18 @@
     <section class="hidden" id="admin-view">
       <h1>Valoraciones</h1>
       <p class="sub">Aprueba las valoraciones y los baños nuevos para que salgan en el mapa, o recházalos.</p>
+      <div class="search">
+        <span class="icon">🔍</span>
+        <input type="text" id="search" enterkeyhint="search" placeholder="Buscar restaurante, ciudad, dirección o usuario…" autocomplete="off" />
+        <button type="button" class="clear hidden" id="search-clear" aria-label="Borrar búsqueda">×</button>
+      </div>
       <div class="tabs" id="tabs">
         <button data-status="pending" class="active">Pendientes <span class="count" id="count-pending">0</span></button>
         <button data-status="places">Baños nuevos <span class="count" id="count-places">0</span></button>
         <button data-status="approved">Aprobadas <span class="count" id="count-approved">0</span></button>
         <button data-status="rejected">Rechazadas <span class="count" id="count-rejected">0</span></button>
       </div>
+      <div class="search-note hidden" id="search-note"></div>
       <div class="msg" id="list-msg"></div>
       <div class="list" id="list"></div>
     </section>
@@ -207,20 +218,36 @@
       render();
     }
 
+    // Search: matches the place (name, address, city, type) or the person (name, email, city) or the written reason.
+    // Accents and capitals don't matter: "cafe" finds "Cafetería".
+    const norm = t => (t == null ? '' : String(t)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    let query = '';
+    function placeText(b) { return b ? [b.name, b.address, b.city, b.category, CATS[b.category]].join(' ') : ''; }
+    function personText(id) { const p = profiles[id]; return p ? [p.name, p.email, p.city].join(' ') : ''; }
+    function matches(text) { return !query || query.split(/\s+/).every(w => norm(text).includes(w)); }
+    const ratingMatches = r => matches([placeText(bathrooms[r.bathroom_id]), personText(r.user_id), r.comment].join(' '));
+    const placeMatches = b => matches([placeText(b), personText(b.created_by)].join(' ')
+      + ' ' + ratings.filter(r => r.bathroom_id === b.id).map(r => personText(r.user_id) + ' ' + (r.comment || '')).join(' '));
+
     function render() {
-      ['pending', 'approved', 'rejected'].forEach(s => { $('count-' + s).textContent = ratings.filter(r => r.status === s && !(s === 'pending' && onNewPlace(r))).length; });
-      $('count-places').textContent = newPlaces.length;
+      const inTab = s => ratings.filter(r => r.status === s && !(s === 'pending' && onNewPlace(r)) && ratingMatches(r));
+      ['pending', 'approved', 'rejected'].forEach(s => { $('count-' + s).textContent = inTab(s).length; });
+      const places = newPlaces.filter(placeMatches);
+      $('count-places').textContent = places.length;
+      const total = places.length + ['pending', 'approved', 'rejected'].reduce((n, s) => n + inTab(s).length, 0);
+      $('search-note').classList.toggle('hidden', !query);
+      $('search-note').textContent = total === 1 ? '1 resultado en total' : total + ' resultados en total (mira los números de cada pestaña)';
       document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.status === tab));
       const list = $('list');
       list.replaceChildren();
       if (tab === 'places') {
-        if (!newPlaces.length) { list.appendChild(el('div', 'empty', 'No hay baños nuevos por revisar. 🎉')); return; }
-        newPlaces.forEach(b => list.appendChild(placeCard(b)));
+        if (!places.length) { list.appendChild(el('div', 'empty', query ? 'Ningún baño nuevo coincide con la búsqueda.' : 'No hay baños nuevos por revisar. 🎉')); return; }
+        places.forEach(b => list.appendChild(placeCard(b)));
         return;
       }
-      const rows = ratings.filter(r => r.status === tab && !(tab === 'pending' && onNewPlace(r)));
+      const rows = inTab(tab);
       if (!rows.length) {
-        list.appendChild(el('div', 'empty', tab === 'pending' ? 'No hay valoraciones pendientes. 🎉' : 'Nada por aquí todavía.'));
+        list.appendChild(el('div', 'empty', query ? 'Nada coincide con la búsqueda en esta pestaña.' : tab === 'pending' ? 'No hay valoraciones pendientes. 🎉' : 'Nada por aquí todavía.'));
         return;
       }
       rows.forEach(r => list.appendChild(card(r)));
@@ -371,6 +398,19 @@
       });
       return b;
     }
+
+    $('search').addEventListener('input', () => {
+      query = norm($('search').value.trim());
+      $('search-clear').classList.toggle('hidden', !query);
+      // If nothing matches in the open tab, jump to the first tab that has results.
+      const count = s => Number($('count-' + s).textContent);
+      render();
+      if (query && !count(tab)) {
+        const next = ['pending', 'places', 'approved', 'rejected'].find(s => count(s) > 0);
+        if (next) { tab = next; render(); }
+      }
+    });
+    $('search-clear').addEventListener('click', () => { $('search').value = ''; query = ''; $('search-clear').classList.add('hidden'); render(); $('search').focus(); });
 
     document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.status; render(); }));
 
