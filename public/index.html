@@ -1249,7 +1249,9 @@
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
           northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
-          pickToRate: 'Toca un baño del mapa para ver su nota y valorarlo.',
+          pickToRate: 'Toca un baño del mapa o de la lista para valorarlo.',
+          rateListNear: 'Elige el baño que quieres valorar (los más cercanos primero)',
+          rateListAbc: 'Elige el baño que quieres valorar. Usa tu ubicación para ver primero los más cercanos.',
           addPlace: '＋ Añadir un local',
           addTitle: 'Añade un lugar',
           addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
@@ -1330,7 +1332,9 @@
           closest: 'No bathrooms within 500 metres. These are the closest:',
           northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
-          pickToRate: 'Tap a bathroom on the map to see its score and rate it.',
+          pickToRate: 'Tap a bathroom on the map or in the list to rate it.',
+          rateListNear: 'Pick the bathroom you want to rate (closest first)',
+          rateListAbc: 'Pick the bathroom you want to rate. Use your location to see the closest ones first.',
           addPlace: '＋ Add a place',
           addTitle: 'Add a place',
           addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
@@ -1372,6 +1376,7 @@
       const mapEl = document.getElementById('bath-map');
       const detailEl = document.getElementById('bath-detail');
       let selected = null;
+      let rateMode = false;   // after 'Valora baños existentes': list every bathroom under the map
       // 1-5 items and how much each one weighs in the score (same as public.rating_value in Supabase).
       const CRITERIA = ['smell', 'toilet', 'floor', 'nice'];
       const WEIGHTS = { smell: 3, toilet: 3, floor: 2, nice: 1 };
@@ -1762,14 +1767,23 @@
         // The list only appears once the visitor shares their location: a ranking of the
         // bathrooms near them, best score first. Before that, the map alone avoids suggesting
         // places that may be far away.
-        if (selected || !me || !bathrooms.length) return;
-        const { items, near } = nearList();
-        titleEl.textContent = near ? t.bestNear(Math.round(NEAR_KM * 1000)) : t.closest;
+        // After "Valora baños existentes" every bathroom is listed: closest first once the visitor
+        // has shared their location, otherwise by name, so they can tap theirs without using the map.
+        if (selected || !bathrooms.length || (!me && !rateMode)) return;
+        let items, near = false;
+        if (rateMode) {
+          items = me ? bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b))
+                     : bathrooms.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+          titleEl.textContent = me ? t.rateListNear : t.rateListAbc;
+        } else {
+          ({ items, near } = nearList());
+          titleEl.textContent = near ? t.bestNear(Math.round(NEAR_KM * 1000)) : t.closest;
+        }
         titleEl.classList.remove('hidden');
         items.forEach((b, i) => {
           const li = el('li');
           li.tabIndex = 0;
-          li.appendChild(el('span', 'list-rank', String(i + 1)));
+          if (!rateMode) li.appendChild(el('span', 'list-rank', String(i + 1)));
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
           const info = el('div', 'info');
           info.appendChild(el('div', 'name', b.name));
@@ -1827,9 +1841,12 @@
             zIndexOffset: 1000, title: T().you
           }).bindPopup(() => T().you).addTo(map);
           // Show you and every bathroom in the list, numbered like the list, so both always match.
-          const listed = bathrooms.length ? nearList().items.filter(b => distanceKm(me, b) < 15) : [];
+          // (When rating, the list holds every bathroom by distance: show the first few, unnumbered.)
+          const listed = !bathrooms.length ? [] : (rateMode
+            ? bathrooms.slice().sort((x, y) => distanceKm(me, x) - distanceKm(me, y)).slice(0, 3)
+            : nearList().items).filter(b => distanceKm(me, b) < 15);
           listRank.clear();
-          listed.forEach((b, i) => listRank.set(b.id, i + 1));
+          if (!rateMode) listed.forEach((b, i) => listRank.set(b.id, i + 1));
           renderMarkers();
           const pts = [[me.lat, me.lng]].concat(listed.map(b => [b.lat, b.lng]));
           if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
@@ -2335,6 +2352,8 @@
         } else if (location.hash === '#valorar') {
           if (adding) closeAdd();
           searchInput.placeholder = T().addSearch;
+          rateMode = true;
+          if (selected) select(null); else renderList();
           document.getElementById('mapa').scrollIntoView({ behavior: 'smooth' });
           setStatus('pickToRate');
         }
