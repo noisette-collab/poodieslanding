@@ -438,7 +438,9 @@
     .pick-3 button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
     .yes-no button { border: 1px solid var(--border); background: var(--lavender-soft); border-radius: 6px; padding: 8px 0; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text); }
     .rate-send { width: 100%; margin: 10px 0 6px; background: var(--teal); color: #fff; border: none; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; }
-    .rate-send:disabled { background: #a0aec0; cursor: not-allowed; }
+    .rate-send:disabled, .rate-send.is-off { background: #a0aec0; }
+    .rate-send:disabled { cursor: not-allowed; }
+    .missing { outline: 2px solid #c53030; outline-offset: 3px; border-radius: 8px; }
     .detail-sub { font-weight: 700; font-size: 0.95rem; color: #1a202c; margin: 14px 0 8px; }
     .criteria-list { display: grid; gap: 6px; }
     .criteria-row { display: grid; grid-template-columns: minmax(0, 1fr) 1.2fr 2.4em; gap: 10px; align-items: center; font-size: 0.92rem; }
@@ -1495,10 +1497,13 @@
           whyLabel.textContent = needsWhy ? t.whyLabelLow(score) : t.whyLabel;
           why.classList.toggle('required', needsWhy);
           const whyShort = answers.comment.length < COMMENT_MIN;
-          sendBtn.disabled = left > 0 || whyShort;
+          // The button is never disabled: some phone keyboards don't report every keystroke, so it is
+          // only greyed out and checks everything again when tapped.
+          sendBtn.classList.toggle('is-off', left > 0 || whyShort);
           sendBtn.textContent = left ? t.missing(left) : whyShort ? t.whyMissing : sendLabel;
+          return !(left > 0 || whyShort);
         };
-        whyText.addEventListener('input', refresh);
+        ['input', 'keyup', 'change', 'compositionend', 'blur'].forEach(ev => whyText.addEventListener(ev, refresh));
         CRITERIA.forEach(k => {
           const row = el('div', 'rate-row');
           row.appendChild(el('div', 'rate-row-label', t.criteria[k]));
@@ -1575,7 +1580,17 @@
         });
         form.appendChild(why); // the written reason goes last, just above the send button
         sendBtn.type = 'button';
-        sendBtn.addEventListener('click', () => onSend(answers, form, sendBtn));
+        sendBtn.addEventListener('click', () => {
+          if (refresh()) { onSend(answers, form, sendBtn); return; }
+          // Show what is missing: the first unanswered question, or the reason box.
+          const firstMissing = [...form.querySelectorAll('.rate-row, .extra-row')]
+            .find(row => row.querySelector('button') && !row.querySelector('button.on'));
+          const target = firstMissing || why;
+          target.classList.add('missing');
+          setTimeout(() => target.classList.remove('missing'), 1500);
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (!firstMissing) whyText.focus();
+        });
         form.appendChild(sendBtn);
         refresh();
         return form;
