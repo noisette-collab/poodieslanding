@@ -112,7 +112,8 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
     }
     .login-btn {
       background: var(--teal);
@@ -491,6 +492,39 @@
       background: #e53e3e; color: #fff; font-size: 0.72rem; font-weight: 800; line-height: 20px; text-align: center;
       box-shadow: 0 0 0 2px var(--header-bg);
     }
+    .myrates-btn {
+      background: transparent; border: 1px solid var(--teal); color: #fff; padding: 6px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+    }
+    .myrates-btn:hover { background: var(--teal); }
+    .myrates-dialog { width: min(94vw, 520px); max-height: 88vh; overflow-y: auto; }
+    .my-list { list-style: none; display: grid; gap: 10px; margin-top: 8px; padding: 0; }
+    .my-list li {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px;
+      background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0);
+    }
+    .my-list .my-score {
+      width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; color: #fff; background: var(--teal);
+    }
+    .my-list .my-score.low { background: #e53e3e; }
+    .my-list .my-score.mid { background: #dd8b1f; }
+    .my-list .info { flex: 1; min-width: 0; }
+    .my-list .name { font-weight: 700; color: #1a202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .my-list .meta { color: var(--muted); font-size: 0.82rem; }
+    .my-status { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
+    .my-status.pending { background: #fef3c7; color: #92400e; }
+    .my-status.approved { background: #d1fae5; color: #065f46; }
+    .my-status.rejected { background: #fee2e2; color: #991b1b; }
+    .my-edit {
+      flex: none; background: var(--teal); color: #fff; border: none; border-radius: 8px; padding: 8px 12px;
+      font-weight: 600; cursor: pointer; font-size: 0.88rem;
+    }
+    .my-edit:hover { background: var(--teal-hover); }
+    .my-edit-head { margin: 6px 0 10px; }
+    .my-edit-head .name { font-weight: 800; font-size: 1.1rem; color: #1a202c; }
+    .my-note { background: #fef3c7; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 12px; }
+    .edit-mine { margin-top: 8px; }
     .logout-btn {
       background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
       cursor: pointer; font-size: 0.85rem;
@@ -558,11 +592,19 @@
         </div>
         <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
         <button type="button" class="hello-btn hidden" id="hello-btn"></button>
+        <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
         <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
     </div>
   </header>
+
+  <!-- "Mis valoraciones": the ratings this person sent, each with an Edit button -->
+  <dialog class="auth-dialog myrates-dialog" id="myrates-dialog" aria-labelledby="myrates-title">
+    <button type="button" class="close-x" id="myrates-close" aria-label="Cerrar">×</button>
+    <h2 id="myrates-title">Mis valoraciones</h2>
+    <div id="myrates-body"></div>
+  </dialog>
 
   <!-- Sign in / sign up: email magic link, then name, age and city the first time -->
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
@@ -887,7 +929,7 @@
     (function () {
       const AUTH_TEXT = {
         es: {
-          login: 'Login', logout: 'Salir', hello: name => 'Hola, ' + name,
+          login: 'Login', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones',
           emailTitle: 'Entra en Poodies', emailSub: 'Con tu email y tu contraseña.',
           signupTitle: 'Crea tu cuenta', signupSub: 'Solo un email y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
           createBtn: 'Crear cuenta', creating: 'Creando tu cuenta…',
@@ -913,7 +955,7 @@
           savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!'
         },
         en: {
-          login: 'Login', logout: 'Log out', hello: name => 'Hi, ' + name,
+          login: 'Login', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings',
           emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
           signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
           createBtn: 'Create account', creating: 'Creating your account…',
@@ -976,6 +1018,7 @@
         loginBtn.classList.toggle('hidden', !!user);
         logoutBtn.classList.toggle('hidden', !user);
         helloBtn.classList.toggle('hidden', !profile);
+        $('myrates-btn').classList.toggle('hidden', !profile);
         if (profile) helloBtn.textContent = T().hello(profile.name);
         const n = (user && isAdmin) ? (window.poodiesAuth.pending || 0) : 0;
         $('admin-badge').classList.toggle('hidden', !n);
@@ -1248,6 +1291,15 @@
           already: 'Ya has valorado este baño. ¡Gracias!',
           rateErr: 'No se ha podido enviar. Inténtalo de nuevo.',
           loginToRate: 'Entra para puntuar este baño',
+          myTitle: 'Mis valoraciones', myLoading: 'Cargando tus valoraciones…',
+          myEmpty: 'Todavía no has valorado ningún baño. Busca uno en el mapa y dale tu nota.',
+          myErr: 'No hemos podido cargar tus valoraciones. Inténtalo más tarde.',
+          myStatus: { pending: '⏳ Pendiente de revisar', approved: '✓ Publicada', rejected: '✗ No publicada' },
+          myDate: (d, edited) => (edited ? 'Editada el ' : 'Valorado el ') + d,
+          edit: 'Editar', editMine: '✏️ Editar mi valoración', back: '← Volver a mis valoraciones',
+          saveEdit: 'Guardar cambios', saved: '¡Cambios guardados! Revisaremos tu valoración antes de publicarla.',
+          editNote: 'Cambia lo que quieras. Al guardar, el equipo de Poodies la revisará otra vez antes de publicarla.',
+          notFound: 'No hemos encontrado esta valoración.',
           directions: '🧭 Cómo llegar',
           close: 'Cerrar',
           outOf: 'de 5',
@@ -1337,6 +1389,15 @@
           already: "You've already rated this bathroom. Thanks!",
           rateErr: "Couldn't send it. Please try again.",
           loginToRate: 'Log in to rate this bathroom',
+          myTitle: 'My ratings', myLoading: 'Loading your ratings…',
+          myEmpty: "You haven't rated any bathroom yet. Find one on the map and give it a score.",
+          myErr: "We couldn't load your ratings. Please try again later.",
+          myStatus: { pending: '⏳ Waiting for review', approved: '✓ Published', rejected: '✗ Not published' },
+          myDate: (d, edited) => (edited ? 'Edited on ' : 'Rated on ') + d,
+          edit: 'Edit', editMine: '✏️ Edit my rating', back: '← Back to my ratings',
+          saveEdit: 'Save changes', saved: "Changes saved! We'll review your rating before publishing it.",
+          editNote: "Change whatever you like. When you save, the Poodies team will review it again before publishing it.",
+          notFound: "We couldn't find this rating.",
           directions: '🧭 Get directions',
           close: 'Close',
           outOf: 'out of 5',
@@ -1498,7 +1559,8 @@
       }
 
       // The rating form: only choices, never free text (1-5 criteria plus optional info and yes/no extras).
-      function buildRateForm(sendLabel, onSend) {
+      // initial: an earlier rating to fill the form with (when editing it from "Mis valoraciones").
+      function buildRateForm(sendLabel, onSend, initial) {
         const t = T();
         const form = el('div', 'rate-form');
         form.appendChild(el('div', 'rate-label', t.rateLabel));
@@ -1515,6 +1577,8 @@
         whyText.maxLength = COMMENT_MAX;
         whyText.placeholder = t.whyPlaceholder;
         why.append(whyLabel, whyText, el('div', 'rate-why-note', t.whyPrivate));
+        const start = k => initial && initial[k] != null ? initial[k] : undefined;
+        if (initial && initial.comment) whyText.value = initial.comment;
         const refresh = () => {
           // Every question is required.
           const left = CRITERIA.filter(k => !answers[k]).length
@@ -1536,8 +1600,9 @@
           const row = el('div', 'rate-row');
           row.appendChild(el('div', 'rate-row-label', t.criteria[k]));
           const grid = el('div', 'rate-grid');
+          if (start(k) !== undefined) answers[k] = start(k);
           for (let n = 1; n <= 5; n++) {
-            const btn = el('button', null, String(n));
+            const btn = el('button', answers[k] === n ? 'on' : null, String(n));
             btn.type = 'button';
             btn.setAttribute('aria-label', t.criteria[k] + ' ' + n);
             btn.addEventListener('click', () => {
@@ -1555,8 +1620,9 @@
           const row = el('div', 'extra-row');
           row.appendChild(el('div', 'rate-row-label', label));
           const group = el('div', 'pick-3');
+          if (start(k) !== undefined) answers[k] = start(k);
           opts.forEach((txt, i) => {
-            const btn = el('button', null, txt);
+            const btn = el('button', answers[k] === i + 1 ? 'on' : null, txt);
             btn.type = 'button';
             btn.addEventListener('click', () => {
               answers[k] = i + 1;
@@ -1574,8 +1640,9 @@
           const row = el('div', 'extra-row');
           row.appendChild(el('div', 'rate-row-label', label));
           const pair = el('div', 'yes-no');
+          if (start(k) !== undefined) answers[k] = start(k);
           [[true, t.yes], [false, t.no]].forEach(([v, txt]) => {
-            const btn = el('button', null, txt);
+            const btn = el('button', answers[k] === v ? 'on' : null, txt);
             btn.type = 'button';
             btn.addEventListener('click', () => {
               answers[k] = v;
@@ -1650,6 +1717,11 @@
           box.appendChild(btn);
         } else if (rated(b.id)) {
           msg.textContent = t.already;
+          const edit = el('button', 'my-edit edit-mine', t.editMine);
+          edit.type = 'button';
+          edit.addEventListener('click', () => openMyRatings(b.id));
+          box.append(msg, edit);
+          return box;
         } else {
           box.appendChild(buildRateForm(t.send, (answers, form, sendBtn) => sendRating(b, answers, form, sendBtn, msg)));
         }
@@ -1763,6 +1835,99 @@
           sendBtn.disabled = false;
         }
       }
+
+      // "Mis valoraciones": list my ratings, open one in the same form, save the change (back to pending review).
+      const myDlg = document.getElementById('myrates-dialog'), myBody = document.getElementById('myrates-body');
+      let myList = [];
+      const ANSWER_KEYS = CRITERIA.concat(['room_size', 'toilet_count', 'gender_diff'], Object.keys(MUST_HAVE), EXTRAS);
+      function myDate(r) {
+        const d = new Date(r.edited_at || r.created_at);
+        return T().myDate(d.toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' }), !!r.edited_at);
+      }
+      async function openMyRatings(bathroomId) {
+        const t = T();
+        document.getElementById('myrates-title').textContent = t.myTitle;
+        myBody.innerHTML = '';
+        myBody.appendChild(el('p', 'auth-sub', t.myLoading));
+        if (!myDlg.open) myDlg.showModal();
+        const { data, error } = await sb.rpc('my_ratings');
+        if (error) {
+          console.error('Loading my ratings failed', error);
+          myBody.innerHTML = '';
+          myBody.appendChild(el('p', 'rate-msg err', t.myErr));
+          return;
+        }
+        myList = data || [];
+        const r = bathroomId != null && myList.find(x => x.bathroom_id === bathroomId);
+        if (r) renderMyEdit(r); else renderMyList();
+      }
+      function renderMyList(note) {
+        const t = T();
+        myBody.innerHTML = '';
+        if (note) myBody.appendChild(el('p', 'rate-msg', note));
+        if (!myList.length) { myBody.appendChild(el('p', 'auth-sub', t.myEmpty)); return; }
+        const ul = el('ul', 'my-list');
+        myList.forEach(r => {
+          const li = el('li');
+          li.appendChild(el('div', 'my-score' + (r.score <= 2 ? ' low' : r.score === 3 ? ' mid' : ''), String(r.score)));
+          const info = el('div', 'info');
+          info.appendChild(el('div', 'name', r.bathroom_name));
+          const addr = [r.address, r.city].filter(Boolean).join(', ');
+          if (addr) info.appendChild(el('div', 'meta', addr));
+          info.appendChild(el('div', 'meta', myDate(r)));
+          info.appendChild(el('span', 'my-status ' + r.status, t.myStatus[r.status] || r.status));
+          li.appendChild(info);
+          const edit = el('button', 'my-edit', t.edit);
+          edit.type = 'button';
+          edit.setAttribute('aria-label', t.edit + ': ' + r.bathroom_name);
+          edit.addEventListener('click', () => renderMyEdit(r));
+          li.appendChild(edit);
+          ul.appendChild(li);
+        });
+        myBody.appendChild(ul);
+      }
+      function renderMyEdit(r) {
+        const t = T();
+        myBody.innerHTML = '';
+        const back = el('button', 'link-btn', t.back);
+        back.type = 'button';
+        back.addEventListener('click', () => renderMyList());
+        myBody.appendChild(back);
+        const head = el('div', 'my-edit-head');
+        head.appendChild(el('div', 'name', r.bathroom_name));
+        const addr = [r.address, r.city].filter(Boolean).join(', ');
+        if (addr) head.appendChild(el('div', 'detail-meta', addr));
+        myBody.appendChild(head);
+        myBody.appendChild(el('div', 'my-note', t.editNote));
+        const msg = el('div', 'rate-msg');
+        myBody.appendChild(buildRateForm(t.saveEdit, (answers, form, sendBtn) => saveMyRating(r, answers, sendBtn, msg), r));
+        myBody.appendChild(msg);
+        myDlg.scrollTop = 0;
+      }
+      async function saveMyRating(r, answers, sendBtn, msg) {
+        const t = T();
+        sendBtn.disabled = true;
+        msg.className = 'rate-msg';
+        msg.textContent = t.sending;
+        const payload = {};
+        ANSWER_KEYS.forEach(k => { payload[k] = answers[k]; });
+        payload.comment = (answers.comment || '').slice(0, COMMENT_MAX);
+        const { error } = await sb.rpc('update_my_rating', { rating_id: r.id, answers: payload });
+        if (error) {
+          console.error('Saving my rating failed', error);
+          msg.className = 'rate-msg err';
+          msg.textContent = error.code === 'P0001' ? t.whyMissing : error.code === 'P0002' ? t.notFound : t.rateErr;
+          sendBtn.disabled = false;
+          return;
+        }
+        const { data } = await sb.rpc('my_ratings');
+        if (data) myList = data;
+        renderMyList(t.saved);
+        // An approved rating that was edited leaves the map until it is approved again.
+        if (r.status === 'approved') loadBathrooms();
+      }
+      document.getElementById('myrates-btn').addEventListener('click', () => openMyRatings());
+      document.getElementById('myrates-close').addEventListener('click', () => myDlg.close());
 
       const NEAR_KM = 0.5; // walking distance when you need a bathroom now
       // Bathrooms for the list under the map: the best ones within walking distance, or else the closest.

@@ -194,10 +194,12 @@
 
     async function load() {
       $('list-msg').textContent = '';
-      const [rr, np] = await Promise.all([
-        sb.from('ratings').select(RATING_COLS).order('created_at', { ascending: false }),
+      let [rr, np] = await Promise.all([
+        sb.from('ratings').select(RATING_COLS + ',edited_at').order('created_at', { ascending: false }),
         sb.from('bathrooms').select('*').eq('status', 'pending').order('created_at', { ascending: false })
       ]);
+      // edited_at comes with "Mis valoraciones"; until that database change is in place, load without it.
+      if (rr.error) rr = await sb.from('ratings').select(RATING_COLS).order('created_at', { ascending: false });
       if (rr.error || np.error) { $('list-msg').textContent = 'No se han podido cargar los datos: ' + (rr.error || np.error).message; return; }
       const data = rr.data;
       // The written reason is private (no public read access to it), so admins fetch it through a function.
@@ -326,6 +328,7 @@
       }
       left.appendChild(el('div', 'meta', '👤 ' + (r.user_id ? author(r.user_id) : 'Anónimo (valoración antigua)')));
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
+      if (r.edited_at) left.appendChild(el('div', 'meta', '✏️ Editada por el usuario el ' + new Date(r.edited_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
 
       // Same formula as the map: weighted average of the items, − 0.5 without paper, − 0.3 without soap, ∓ 0.2 for small / large,
