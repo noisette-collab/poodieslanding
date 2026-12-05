@@ -155,6 +155,8 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
+    .scale-hint { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #4a5568; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .scale-hint .stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: 2px; line-height: 1; }
     .hero .tagline {
       font-size: clamp(1.6rem, 4vw, 2.4rem);
       font-weight: 800;
@@ -282,6 +284,7 @@
       .first-screen .hero { text-align: left; }
       .first-screen .big-logo-img { margin: 0 0 18px; width: min(100%, 340px); }
       .first-screen .hero p.sub { margin: 0; }
+      .first-screen .scale-hint { justify-content: flex-start; margin-top: 12px; }
       .first-screen .map-section h2, .first-screen .map-section .map-sub { text-align: left; margin-left: 0; }
       .first-screen .map-toolbar { justify-content: flex-start; }
       .first-screen #bath-map { height: min(calc(100vh - 260px), 440px); min-height: 300px; }
@@ -641,6 +644,7 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios allá donde vayas</h1>
         <p class="sub">Consulta el estado de los baños cerca de ti, puntuados por la comunidad.</p>
+        <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Notas del 1 al 5</p>
       </section>
     </div>
     <div class="lang lang-en hidden">
@@ -648,6 +652,7 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms wherever you go</h2>
         <p class="sub">Check the state of the bathrooms near you, rated by the community.</p>
+        <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Scores from 1 to 5</p>
       </section>
     </div>
 
