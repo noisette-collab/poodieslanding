@@ -38,6 +38,20 @@ one rating per person and bathroom; ratings stay `pending` until the team approv
 The schema is in `supabase/migrations/`. In Supabase → Authentication → URL Configuration,
 the Site URL must be `https://poodies.app` and the redirect list must include the preview domains.
 
+## Rating without an account, Google login and levels
+- **Guests** can rate a bathroom or add a place with just a first name. It goes through the Supabase functions
+  `guest_rate` and `guest_add_place` (pending review like any rating). Anti-spam: a device id kept in localStorage
+  plus a hash of the IP (table `guest_actions`, not readable through the API): one rating per bathroom and device
+  every 30 days (3 per IP), at most 3 actions in 10 minutes / 15 a day per device and 10 / 40 per IP, 3 new places a day.
+  Signed-in people are limited to 5 ratings in 10 minutes and 30 a day.
+- **Weight:** in `bathrooms_map.avg_score` a signed-in rating counts double a guest one. The card shows who rated
+  lately (first name, ✓ for accounts, level) and the date of the latest rating.
+- **Google login** ("Continuar con Google") shows only when Google is enabled in Supabase → Authentication → Providers.
+- **Levels** (signed-in only; `public.poodies_level`): 🧻 Rollito Novato from the 1st approved rating, 🚽 Cazador de Tronos
+  at 5 ratings or 100 views, 🍷 Sumiller de Porcelana at 20 or 1,000, 🕵️ Inspector Poodies at 50 or 10,000. Views = other
+  devices opening the card of a bathroom you rated (one per device and day, table `bathroom_views`).
+- **Admins** publish straight away: their new places and ratings are approved on insert.
+
 ## Adding new places
 Signed-in people can add a bar or restaurant with "＋ Añadir un local" (or the `#anadir` link). They pick
 the place from OpenStreetMap (search by name with Photon, or tap the map), so the name and address come
