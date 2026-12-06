@@ -23,7 +23,7 @@
   <meta property="og:image" content="https://poodies.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Poodies logo" />
+  <meta property="og:image:alt" content="Logotipo de Poodies" />
   <meta property="og:locale" content="es_ES" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -92,7 +92,8 @@
     .top-header {
       background: var(--header-bg);
       color: white;
-      padding: 16px 0;
+      padding: 10px 0 8px;
+      position: relative;
     }
     .top-header .container {
       display: flex;
@@ -100,7 +101,7 @@
       align-items: center;
     }
     .logo-img {
-      height: 36px;
+      height: 28px;
       width: auto;
     }
     .big-logo-img {
@@ -112,38 +113,41 @@
     .header-actions {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 12px;
+      gap: 6px;
     }
     .login-btn {
       background: var(--teal);
       color: white;
       border: none;
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
     .login-btn:hover { background: var(--teal-hover); }
     .lang-switch {
       display: flex;
-      gap: 6px;
+      border: 1px solid #4a5568;
+      border-radius: 8px;
+      overflow: hidden;
+      line-height: 1;
+      margin-right: 4px;
     }
     .lang-switch button {
       background: transparent;
-      border: 1px solid #4a5568;
-      color: #e2e8f0;
-      padding: 5px 10px;
-      border-radius: 6px;
+      border: none;
+      color: #a0aec0;
+      padding: 8px 10px;
+      min-width: 40px;
+      min-height: 34px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
     }
-    .lang-switch button.active {
-      background: var(--teal);
-      color: white;
-      border-color: var(--teal);
-    }
+    .lang-switch button:hover { color: #e2e8f0; }
+    .lang-switch button.active { color: white; background: #2d3748; }
     .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
     .hero {
       text-align: center;
@@ -156,6 +160,7 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
+    .hero p.sub-cta { font-size: 1.05rem; font-weight: 700; color: var(--teal); margin: 8px auto 4px; max-width: 640px; }
     .scale-hint { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #4a5568; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .scale-hint .stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: 2px; line-height: 1; }
     .hero .tagline {
@@ -410,10 +415,19 @@
     /* Selected bathroom, shown under the map */
     .bath-detail { margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .detail-head { display: flex; gap: 16px; align-items: center; }
-    .big-score { flex: none; width: 96px; height: 96px; border-radius: 20px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-    .big-score .num { font-size: 2.3rem; font-weight: 800; line-height: 1; }
-    .big-score .of { font-size: 0.85rem; font-weight: 600; opacity: 0.9; margin-top: 2px; }
-    .big-score .stars { font-size: 0.8rem; letter-spacing: 1px; margin-top: 2px; }
+    .detail-place { margin-bottom: 14px; }
+    /* Big score, stars and number of ratings: the first thing people read. */
+    .score-hero { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .big-score { flex: none; width: 104px; height: 104px; border-radius: 22px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .big-score .num { font-size: 2.9rem; font-weight: 800; line-height: 1; }
+    .big-score .of { font-size: 0.9rem; font-weight: 700; opacity: 0.9; margin-top: 4px; }
+    .score-side { min-width: 0; display: grid; gap: 4px; }
+    .score-word { font-size: 1.2rem; font-weight: 800; color: #1a202c; }
+    .star-row { position: relative; display: inline-block; font-size: 1.7rem; line-height: 1; letter-spacing: 2px; color: #e2e8f0; white-space: nowrap; }
+    .star-row .star-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #f5b301; }
+    .score-count { font-size: 1rem; font-weight: 700; color: #4a5568; }
+    .detail-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .detail-badges:empty { display: none; }
     .detail-info { min-width: 0; }
     .detail-name { font-size: 1.25rem; font-weight: 800; color: #1a202c; line-height: 1.25; }
     .detail-meta { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
@@ -445,16 +459,38 @@
     .rate-send:disabled, .rate-send.is-off { background: #a0aec0; }
     .rate-send:disabled { cursor: not-allowed; }
     .missing { outline: 2px solid #c53030; outline-offset: 3px; border-radius: 8px; }
-    .detail-sub { font-weight: 700; font-size: 0.95rem; color: #1a202c; margin: 14px 0 8px; }
-    .criteria-list { display: grid; gap: 6px; }
-    .criteria-row { display: grid; grid-template-columns: minmax(0, 1fr) 1.2fr 2.4em; gap: 10px; align-items: center; font-size: 0.92rem; }
-    .criteria-bar { height: 8px; background: var(--lavender-soft); border-radius: 4px; overflow: hidden; }
-    .criteria-fill { display: block; height: 100%; background: var(--teal); }
-    .criteria-row strong { text-align: right; }
-    .extra-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .extra-chip { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
-    .extra-chip.yes { background: #e6f6f6; color: #2c6e70; }
-    .extra-chip.no { background: #f7fafc; color: var(--muted); }
+    .detail-sub { font-weight: 800; font-size: 1rem; color: #1a202c; margin: 18px 0 10px; }
+    /* Score per item: one tile each, with an icon, the score and a short bar. */
+    .crit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .crit-tile { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; }
+    .crit-icon { font-size: 1.5rem; line-height: 1; }
+    .crit-name { font-size: 0.85rem; font-weight: 600; color: #4a5568; line-height: 1.2; }
+    .crit-num { font-size: 1.35rem; font-weight: 800; }
+    .crit-bar { grid-column: 1 / -1; height: 6px; background: var(--lavender-soft); border-radius: 3px; overflow: hidden; }
+    .crit-bar span { display: block; height: 100%; border-radius: 3px; }
+    .tone-good { color: #2c7a7b; } .tone-mid { color: #b7791f; } .tone-bad { color: #c53030; }
+    .crit-bar .tone-good { background: var(--teal); } .crit-bar .tone-mid { background: #d69e2e; } .crit-bar .tone-bad { background: #c53030; }
+    /* Short summary: what stands out and what could be better. */
+    .detail-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sum-pill { font-size: 0.88rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+    .sum-pill.up { background: #e6f6f6; color: #2c6e70; }
+    .sum-pill.down { background: #fff5f5; color: #c53030; }
+    /* What people say: quick facts and an icon grid of what the bathroom has. */
+    .fact-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .fact { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; color: #1a202c; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
+    .has-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .has-tile { position: relative; text-align: center; border-radius: 14px; padding: 12px 4px 8px; border: 1px solid var(--border); background: #fff; }
+    .has-tile .has-icon { font-size: 1.7rem; line-height: 1; display: block; }
+    .has-tile .has-name { display: block; font-size: 0.8rem; font-weight: 700; color: #1a202c; margin-top: 6px; line-height: 1.15; }
+    .has-tile .has-votes { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .has-tile .has-mark { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; font-size: 0.7rem; font-weight: 800; line-height: 18px; color: #fff; }
+    .has-tile.yes { background: #e6f6f6; border-color: #b2e0e1; }
+    .has-tile.yes .has-mark { background: var(--teal); }
+    .has-tile.no { background: #f7fafc; border-color: #e2e8f0; }
+    .has-tile.no .has-icon { filter: grayscale(1); opacity: 0.45; }
+    .has-tile.no .has-name { color: var(--muted); text-decoration: line-through; }
+    .has-tile.no .has-mark { background: #a0aec0; }
+    @media (min-width: 560px) { .has-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .crit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .score-pin { position: relative; }
     .pin-rank { position: absolute; top: -12px; left: -12px; min-width: 14px; height: 16px; padding: 0 3px; border-radius: 9px;
       background: #1a2332; color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 700; border: 2px solid #fff; box-sizing: content-box; }
@@ -476,14 +512,27 @@
     .bath-list .name { font-weight: 700; color: #1a202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bath-list .meta { color: var(--muted); font-size: 0.85rem; }
     /* Sign-in */
+    .user-menu { position: relative; }
     .hello-btn {
-      background: transparent; border: none; color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer;
-      padding: 6px 4px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      background: transparent; border: none; color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      padding: 5px 2px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .hello-btn::after { content: " \25BE"; font-size: 0.75em; opacity: 0.7; }
     .hello-btn:hover { text-decoration: underline; }
+    .user-dropdown {
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; min-width: 180px;
+      background: #fff; border-radius: 10px; padding: 6px; box-shadow: 0 10px 30px rgba(26, 35, 50, 0.25);
+      display: grid; gap: 2px;
+    }
+    .user-dropdown.hidden { display: none; }
+    .user-dropdown button {
+      background: transparent; border: none; text-align: left; padding: 9px 12px; border-radius: 6px;
+      color: #1a202c; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .user-dropdown button:hover { background: #edf7f7; color: var(--teal); }
     .admin-link {
-      color: #fff; background: rgba(89, 173, 176, 0.25); border: 1px solid var(--teal); padding: 6px 12px; border-radius: 8px;
-      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      color: #fff; background: rgba(89, 173, 176, 0.25); border: 1px solid var(--teal); padding: 4px 10px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; text-decoration: none;
     }
     .admin-link:hover { background: var(--teal); }
     .admin-link { position: relative; }
@@ -492,11 +541,6 @@
       background: #e53e3e; color: #fff; font-size: 0.72rem; font-weight: 800; line-height: 20px; text-align: center;
       box-shadow: 0 0 0 2px var(--header-bg);
     }
-    .myrates-btn {
-      background: transparent; border: 1px solid var(--teal); color: #fff; padding: 6px 12px; border-radius: 8px;
-      cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
-    }
-    .myrates-btn:hover { background: var(--teal); }
     .myrates-dialog { width: min(94vw, 520px); max-height: 88vh; overflow-y: auto; }
     .my-list { list-style: none; display: grid; gap: 10px; margin-top: 8px; padding: 0; }
     .my-list li {
@@ -526,8 +570,8 @@
     .my-note { background: #fef3c7; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 12px; }
     .edit-mine { margin-top: 8px; }
     .logout-btn {
-      background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
-      cursor: pointer; font-size: 0.85rem;
+      background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 4px 10px; border-radius: 8px;
+      cursor: pointer; font-size: 0.8rem;
     }
     .auth-dialog {
       border: none; border-radius: 16px; padding: 28px 24px 22px; width: min(92vw, 400px); margin: auto;
@@ -606,7 +650,13 @@
     @media (max-width: 600px) {
       .cta-form { flex-direction: column; }
       .cta-form button { width: 100%; }
-      .top-header .container { flex-wrap: wrap; gap: 12px; }
+      .top-header .container { gap: 8px; }
+      .logo-img { height: 24px; }
+      .hello-btn { max-width: 100px; font-size: 0.85rem; }
+      .header-actions { gap: 4px; }
+      .lang-switch { margin-right: 0; }
+      .lang-switch button { min-width: 32px; padding: 8px 6px; font-size: 0.8rem; }
+      .user-dropdown { left: auto; right: -60px; }
     }
   </style>
 </head>
@@ -615,13 +665,20 @@
     <div class="container">
       <img src="poodies-logo-white.svg" alt="Poodies" class="logo-img" />
       <div class="header-actions">
+        <!-- Language: ES / EN, big enough to tap on a phone -->
         <div class="lang-switch">
-          <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
-          <button id="btn-en" onclick="setLang('en')">EN</button>
+          <button type="button" id="btn-es" class="active" onclick="setLang('es')">ES</button>
+          <button type="button" id="btn-en" onclick="setLang('en')">EN</button>
         </div>
-        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
-        <button type="button" class="hello-btn hidden" id="hello-btn"></button>
-        <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
+        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Entrar</button>
+        <!-- "Hola, Marta" opens a small menu with "Mis valoraciones" and the profile -->
+        <div class="user-menu">
+          <button type="button" class="hello-btn hidden" id="hello-btn" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="user-dropdown hidden" id="user-dropdown">
+            <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
+            <button type="button" id="profile-btn" data-auth-i18n="myProfile">Mi perfil</button>
+          </div>
+        </div>
         <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
@@ -631,7 +688,7 @@
   <!-- "Mis valoraciones": the ratings this person sent, each with an Edit button -->
   <dialog class="auth-dialog myrates-dialog" id="myrates-dialog" aria-labelledby="myrates-title">
     <button type="button" class="close-x" id="myrates-close" aria-label="Cerrar">×</button>
-    <h2 id="myrates-title">Mis valoraciones</h2>
+    <h2 id="myrates-title" data-auth-i18n="myRatings">Mis valoraciones</h2>
     <div id="myrates-body"></div>
   </dialog>
 
@@ -640,12 +697,12 @@
     <button type="button" class="close-x" id="auth-close" aria-label="Cerrar">×</button>
     <div id="auth-step-email">
       <h2 id="auth-title" data-auth-i18n="emailTitle">Entra en Poodies</h2>
-      <p class="auth-sub" data-auth-i18n="emailSub">Con tu email y tu contraseña.</p>
+      <p class="auth-sub" data-auth-i18n="emailSub">Con tu correo electrónico y tu contraseña.</p>
       <button type="button" class="google-btn" id="auth-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span data-auth-i18n="google">Continuar con Google</span></button>
       <p class="auth-msg" id="auth-google-msg" role="status" aria-live="polite"></p>
-      <div class="auth-or"><span data-auth-i18n="orEmail">o con tu email</span></div>
+      <div class="auth-or"><span data-auth-i18n="orEmail">o con tu correo</span></div>
       <form id="auth-email-form">
-        <label><span data-auth-i18n="email">Email</span>
+        <label><span data-auth-i18n="email">Correo electrónico</span>
           <input type="email" name="email" autocomplete="username" required />
         </label>
         <label><span data-auth-i18n="password">Contraseña</span>
@@ -661,14 +718,14 @@
     </div>
     <div id="auth-step-forgot" class="hidden">
       <h2 data-auth-i18n="forgotTitle">Recupera tu contraseña</h2>
-      <p class="auth-sub" data-auth-i18n="forgotSub">Pon tu email y te enviamos un enlace para elegir una contraseña nueva.</p>
+      <p class="auth-sub" data-auth-i18n="forgotSub">Pon tu correo electrónico y te enviamos un enlace para elegir una contraseña nueva.</p>
       <form id="auth-forgot-form">
-        <label><span data-auth-i18n="email">Email</span>
+        <label><span data-auth-i18n="email">Correo electrónico</span>
           <input type="email" name="email" autocomplete="username" required />
         </label>
         <button type="submit" class="primary" data-auth-i18n="sendLink">Envíame el enlace</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
-        <button type="button" class="link-btn" id="auth-forgot-back" data-auth-i18n="backToLogin">Volver al login</button>
+        <button type="button" class="link-btn" id="auth-forgot-back" data-auth-i18n="backToLogin">Volver a iniciar sesión</button>
       </form>
     </div>
     <div id="auth-step-reset" class="hidden">
@@ -686,7 +743,7 @@
     <div id="auth-step-sent" class="hidden">
       <h2 data-auth-i18n="sentTitle">Mira tu correo</h2>
       <p class="auth-sub" id="auth-sent-text"></p>
-      <button type="button" class="link-btn" id="auth-back" data-auth-i18n="otherEmail">Usar otro email</button>
+      <button type="button" class="link-btn" id="auth-back" data-auth-i18n="otherEmail">Usar otro correo</button>
     </div>
     <div id="auth-step-profile" class="hidden">
       <h2 data-auth-i18n="profileTitle">Cuéntanos un poco de ti</h2>
@@ -718,6 +775,7 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios allá donde vayas</h1>
         <p class="sub">Consulta el estado de los baños cerca de ti, puntuados por la comunidad.</p>
+        <p class="sub-cta">Por fin alguien te pregunta por el baño. Añade tu opinión.</p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Notas del 1 al 5</p>
       </section>
     </div>
@@ -726,6 +784,7 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms wherever you go</h2>
         <p class="sub">Check the state of the bathrooms near you, rated by the community.</p>
+        <p class="sub-cta">Finally, someone asks you about the bathroom. Add your say.</p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Scores from 1 to 5</p>
       </section>
     </div>
@@ -745,7 +804,7 @@
           <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
           <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
         </div>
-        <div id="bath-map" role="region" aria-label="Mapa"></div>
+        <div id="bath-map" role="region" aria-label="Mapa de baños"></div>
       </div>
       <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
       <ul class="bath-list" id="bath-list"></ul>
@@ -982,34 +1041,35 @@
     (function () {
       const AUTH_TEXT = {
         es: {
-          login: 'Login', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones',
-          google: 'Continuar con Google', orEmail: 'o con tu email', googleErr: 'No se ha podido abrir Google. Inténtalo de nuevo o entra con tu email.',
-          emailTitle: 'Entra en Poodies', emailSub: 'Con tu email y tu contraseña.',
-          signupTitle: 'Crea tu cuenta', signupSub: 'Solo un email y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
+          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones', myProfile: 'Mi perfil',
+          google: 'Continuar con Google', orEmail: 'o con tu correo', googleErr: 'No se ha podido abrir Google. Inténtalo de nuevo o entra con tu correo.',
+          emailTitle: 'Entra en Poodies', emailSub: 'Con tu correo electrónico y tu contraseña.',
+          signupTitle: 'Crea tu cuenta', signupSub: 'Solo un correo electrónico y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
           createBtn: 'Crear cuenta', creating: 'Creando tu cuenta…',
           switchText: '¿Nuevo en Poodies?', switchBtn: 'Crea tu cuenta',
           switchTextSignup: '¿Ya tienes cuenta?', switchBtnSignup: 'Entra',
-          badLogin: 'Email o contraseña incorrectos. Si es tu primera vez, crea tu cuenta abajo.',
-          exists: 'Ese email ya tiene cuenta. Entra con tu contraseña.',
+          badLogin: 'Correo o contraseña incorrectos. Si es tu primera vez, crea tu cuenta abajo.',
+          exists: 'Ese correo ya tiene cuenta. Entra con tu contraseña.',
           password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', shortPass: 'La contraseña necesita al menos 6 caracteres.',
-          wrongPass: 'Ese email ya tiene cuenta y la contraseña no coincide.',
-          email: 'Email', sendLink: 'Envíame el enlace', sending: 'Enviando…',
+          wrongPass: 'Ese correo ya tiene cuenta y la contraseña no coincide.',
+          email: 'Correo electrónico', sendLink: 'Envíame el enlace', sending: 'Enviando…',
           sentTitle: 'Mira tu correo', sent: e => 'Te hemos enviado un enlace a ' + e + '. Ábrelo en este móvil u ordenador para entrar.',
-          otherEmail: 'Usar otro email', tooMany: 'Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.',
+          otherEmail: 'Usar otro correo', tooMany: 'Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.',
           err: 'Algo ha fallado. Inténtalo de nuevo en un momento.',
           profileTitle: 'Cuéntanos un poco de ti', profileSub: 'Solo lo necesario para que puedas puntuar baños.',
           name: 'Nombre', age: 'Edad', city: 'Ciudad', save: 'Guardar', saving: 'Guardando…', close: 'Cerrar',
           ageErr: 'Pon una edad entre 13 y 120.', linkErr: 'El enlace ha caducado o ya se usó. Pide otro.',
           forgot: '¿Has olvidado tu contraseña?', forgotTitle: 'Recupera tu contraseña',
-          forgotSub: 'Pon tu email y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver al login',
-          sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en spam.',
+          forgotSub: 'Pon tu correo electrónico y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver a iniciar sesión',
+          sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en la carpeta de correo no deseado.',
           remember: 'Recordarme en este dispositivo', showPass: 'Mostrar contraseña', hidePass: 'Ocultar contraseña',
           changePassword: 'Cambiar contraseña', backToProfile: 'Volver a mi perfil', passwordChanged: 'Contraseña cambiada.',
           resetTitle: 'Elige una contraseña nueva', resetSub: 'Mínimo 6 caracteres.', newPassword: 'Contraseña nueva',
-          savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!'
+          savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!',
+          pendingAdmin: n => n + (n === 1 ? ' pendiente' : ' pendientes') + ' de aprobar'
         },
         en: {
-          login: 'Login', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings',
+          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings', myProfile: 'My profile',
           google: 'Continue with Google', orEmail: 'or with your email', googleErr: "Couldn't open Google. Try again or log in with your email.",
           emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
           signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
@@ -1029,11 +1089,12 @@
           ageErr: 'Enter an age between 13 and 120.', linkErr: 'The link has expired or was already used. Ask for a new one.',
           forgot: 'Forgot your password?', forgotTitle: 'Reset your password',
           forgotSub: "Enter your email and we'll send you a link to choose a new password.", backToLogin: 'Back to login',
-          sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check spam too.',
+          sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check your spam folder too.',
           remember: 'Remember me on this device', showPass: 'Show password', hidePass: 'Hide password',
           changePassword: 'Change password', backToProfile: 'Back to my profile', passwordChanged: 'Password changed.',
           resetTitle: 'Choose a new password', resetSub: 'At least 6 characters.', newPassword: 'New password',
-          savePassword: 'Save password', passwordSaved: "Password changed. You're logged in!"
+          savePassword: 'Save password', passwordSaved: "Password changed. You're logged in!",
+          pendingAdmin: n => n + ' waiting for approval'
         }
       };
       const T = () => AUTH_TEXT[currentLang] || AUTH_TEXT.es;
@@ -1086,7 +1147,7 @@
         const n = (user && isAdmin) ? (window.poodiesAuth.pending || 0) : 0;
         $('admin-badge').classList.toggle('hidden', !n);
         $('admin-badge').textContent = n > 99 ? '99+' : String(n);
-        $('admin-link').title = n ? n + ' pendiente' + (n === 1 ? '' : 's') + ' de aprobar' : '';
+        $('admin-link').title = n ? T().pendingAdmin(n) : '';
       }
 
       // Red badge on "Admin": new places waiting for approval + pending ratings of places already on the map
@@ -1184,7 +1245,17 @@
         if (!lv.error && lv.data && lv.data[0]) { window.poodiesAuth.level = lv.data[0]; renderHeader(); }
         return window.poodiesAuth.level;
       };
-      helloBtn.addEventListener('click', () => { setMsg(profileForm, ''); openDialog('profile'); });
+      // "Hola, Marta" opens/closes the little menu; a click anywhere else closes it.
+      const userDropdown = $('user-dropdown');
+      const closeUserMenu = () => { userDropdown.classList.add('hidden'); helloBtn.setAttribute('aria-expanded', 'false'); };
+      helloBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = userDropdown.classList.toggle('hidden') === false;
+        helloBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', closeUserMenu);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUserMenu(); });
+      $('profile-btn').addEventListener('click', () => { closeUserMenu(); setMsg(profileForm, ''); openDialog('profile'); });
       logoutBtn.addEventListener('click', () => sb.auth.signOut());
       $('auth-close').addEventListener('click', () => dialog.close());
       $('auth-back').addEventListener('click', () => { setMsg(emailForm, ''); showStep('email'); });
@@ -1336,6 +1407,8 @@
         const t = T();
         document.querySelectorAll('[data-auth-i18n]').forEach(el => { el.textContent = t[el.dataset.authI18n]; });
         $('auth-close').setAttribute('aria-label', t.close);
+        $('myrates-close').setAttribute('aria-label', t.close);
+        document.querySelectorAll('.pw-toggle').forEach(b => b.setAttribute('aria-label', t[b.getAttribute('aria-pressed') === 'true' ? 'hidePass' : 'showPass']));
         if (sentTo) $('auth-sent-text').textContent = t[sentKey](sentTo);
         renderHeader();
       };
@@ -1363,14 +1436,14 @@
           noRatings: 'Sin valoraciones todavía',
           rateLabel: '¿Qué nota le das?',
           rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable).',
-          criteria: { smell: 'Olor', toilet: 'Limpieza del WC', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)' },
+          criteria: { smell: 'Olor', toilet: 'Limpieza del inodoro', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)' },
           sizeLabel: 'Tamaño del baño', sizes: ['Pequeño', 'Mediano', 'Grande'],
           sizeIs: v => 'Tamaño: ' + ['pequeño', 'mediano', 'grande'][v - 1],
           paperLabel: '¿Hay papel higiénico?', soapLabel: '¿Hay jabón?',
           extras: { has_paper: 'Papel higiénico', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
           yes: 'Sí', no: 'No',
-          countLabel: 'Número de WC', counts: ['1', '2', '3 o más'],
-          countIs: v => 'WC: ' + ['1', '2', '3 o más'][v - 1],
+          countLabel: 'Número de inodoros', counts: ['1', '2', '3 o más'],
+          countIs: v => 'Inodoros: ' + ['1', '2', '3 o más'][v - 1],
           genderLabel: 'Baño de mujeres y de hombres', genders: ['Mujeres mejor', 'Parecidos', 'Hombres mejor'],
           genderIs: v => ['El baño de mujeres está mejor que el de hombres', 'Los baños de mujeres y hombres son parecidos', 'El baño de hombres está mejor que el de mujeres'][v - 1],
           send: 'Enviar valoración',
@@ -1382,6 +1455,14 @@
           whyMissing: 'Explica por qué le das esta nota',
           byCriteria: 'Nota por apartados',
           extrasSeen: 'Lo que dice la gente',
+          scoreWords: ['Muy malo', 'Malo', 'Normal', 'Bueno', 'Muy bueno', 'Excelente'],
+          critShort: { smell: 'Olor', toilet: 'Inodoro limpio', floor: 'Suelo limpio', nice: 'Bonito' },
+          extrasShort: { has_paper: 'Papel', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' },
+          sizeShort: ['Pequeño', 'Mediano', 'Grande'],
+          countShort: v => ['1 inodoro', '2 inodoros', '3 o más inodoros'][v - 1],
+          genderShort: ['Mejor el de mujeres', 'Mujeres y hombres igual', 'Mejor el de hombres'],
+          best: 'Lo mejor', worst: 'A mejorar',
+          hasSays: (name, yes, n) => name + ': ' + yes + ' de ' + n + (n === 1 ? ' persona dice que sí' : ' personas dicen que sí'),
           votes: (y, n) => y + ' de ' + n,
           sending: 'Enviando…',
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
@@ -1412,7 +1493,7 @@
           edit: 'Editar', editMine: '✏️ Editar mi valoración', back: '← Volver a mis valoraciones',
           saveEdit: 'Guardar cambios', saved: '¡Cambios guardados! Revisaremos tu valoración antes de publicarla.',
           editNote: 'Cambia lo que quieras. Al guardar, el equipo de Poodies la revisará otra vez antes de publicarla.',
-          notFound: 'No hemos encontrado esta valoración.',
+          ratingNotFound: 'No hemos encontrado esta valoración.',
           directions: '🧭 Cómo llegar',
           close: 'Cerrar',
           outOf: 'de 5',
@@ -1423,6 +1504,7 @@
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
           northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
+          zoomIn: 'Acercar', zoomOut: 'Alejar', leafletTitle: 'Una biblioteca de JavaScript para mapas interactivos',
           pickToRate: 'Toca un baño del mapa o de la lista para valorarlo.',
           rateListNear: 'Elige el baño que quieres valorar (los más cercanos primero)',
           rateListAbc: 'Elige el baño que quieres valorar. Usa tu ubicación para ver primero los más cercanos.',
@@ -1497,6 +1579,14 @@
           whyMissing: 'Explain why you give this score',
           byCriteria: 'Score by item',
           extrasSeen: 'What people say',
+          scoreWords: ['Very bad', 'Bad', 'OK', 'Good', 'Very good', 'Excellent'],
+          critShort: { smell: 'Smell', toilet: 'Clean toilet', floor: 'Clean floor', nice: 'Nice' },
+          extrasShort: { has_paper: 'Paper', has_soap: 'Soap', has_brush: 'Brush', has_hygiene_products: 'Pads', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer', has_lock: 'Lock', has_baby_changer: 'Baby changer', is_accessible: 'Accessible' },
+          sizeShort: ['Small', 'Medium', 'Large'],
+          countShort: v => ['1 toilet', '2 toilets', '3+ toilets'][v - 1],
+          genderShort: ["Women's is better", "Women's and men's alike", "Men's is better"],
+          best: 'Best', worst: 'Could be better',
+          hasSays: (name, yes, n) => name + ': ' + yes + ' of ' + n + (n === 1 ? ' person says yes' : ' people say yes'),
           votes: (y, n) => y + ' of ' + n,
           sending: 'Sending…',
           thanks: "Thanks! We'll review your rating before publishing it.",
@@ -1527,7 +1617,7 @@
           edit: 'Edit', editMine: '✏️ Edit my rating', back: '← Back to my ratings',
           saveEdit: 'Save changes', saved: "Changes saved! We'll review your rating before publishing it.",
           editNote: "Change whatever you like. When you save, the Poodies team will review it again before publishing it.",
-          notFound: "We couldn't find this rating.",
+          ratingNotFound: "We couldn't find this rating.",
           directions: '🧭 Get directions',
           close: 'Close',
           outOf: 'out of 5',
@@ -1538,6 +1628,7 @@
           closest: 'No bathrooms within 500 metres. These are the closest:',
           northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
+          zoomIn: 'Zoom in', zoomOut: 'Zoom out', leafletTitle: 'A JavaScript library for interactive maps',
           pickToRate: 'Tap a bathroom on the map or in the list to rate it.',
           rateListNear: 'Pick the bathroom you want to rate (closest first)',
           rateListAbc: 'Pick the bathroom you want to rate. Use your location to see the closest ones first.',
@@ -1577,7 +1668,7 @@
           pending: "Waiting for review: you'll see it on the map once we approve it.",
           poiHint: 'Zoom in to see bars and restaurants and rate them',
           tapHint: 'Tap a place on the map to rate it, or type its name in the search bar',
-          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
+          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream shop', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
       const T = () => MAP_TEXT[currentLang] || MAP_TEXT.es;
@@ -1632,6 +1723,7 @@
         }
       });
       const northCtl = new NorthControl().addTo(map);
+      const LEAFLET_PREFIX = map.attributionControl.options.prefix || '';
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
@@ -1916,35 +2008,56 @@
         return box;
       }
 
-      // Tapping a bathroom shows only that bathroom under the map: big score, place info,
-      // directions and the rating controls.
+      const CRIT_ICONS = { smell: '👃', toilet: '🚽', floor: '🧽', nice: '✨' };
+      const EXTRA_ICONS = { has_paper: '🧻', has_soap: '🧼', has_brush: '🧹', has_hygiene_products: '🌸', has_air_freshener: '🌬️', has_hand_dryer: '💨', has_lock: '🔒', has_baby_changer: '👶', is_accessible: '♿' };
+      function tone(v) { return v >= 3.5 ? 'tone-good' : v >= 2.5 ? 'tone-mid' : 'tone-bad'; }
+      function scoreWord(v) { return T().scoreWords[v >= 4.5 ? 5 : v >= 4 ? 4 : v >= 3.5 ? 3 : v >= 2.5 ? 2 : v >= 1.5 ? 1 : 0]; }
+      // Five stars filled to the exact score (4,5 shows four and a half).
+      function starRow(v) {
+        const row = el('span', 'star-row', '★★★★★');
+        row.setAttribute('aria-hidden', 'true');
+        const fill = el('span', 'star-fill', '★★★★★');
+        fill.style.width = Math.max(0, Math.min(5, v)) / 5 * 100 + '%';
+        row.appendChild(fill);
+        return row;
+      }
+      // Badges next to the number of ratings (e.g. verified ratings). Empty for now: add <span>s here.
+      function detailBadges(b) { return []; }
+
+      // Tapping a bathroom shows only that bathroom under the map: big score with stars, place info,
+      // directions, a tile per rated item, what people say as icons, and the rating controls.
       function renderDetail() {
         const t = T();
         detailEl.innerHTML = '';
         detailEl.classList.toggle('hidden', !selected);
         if (!selected) return;
         const b = selected;
-        const head = el('div', 'detail-head');
+        const place = el('div', 'detail-place');
+        place.appendChild(el('div', 'detail-name', b.name));
+        const meta = [[b.address, b.city].filter(Boolean).join(', ')].filter(Boolean);
+        if (me) meta.push(t.away(distanceKm(me, b)));
+        if (meta.length) place.appendChild(el('div', 'detail-meta', meta.join(' · ')));
+        detailEl.appendChild(place);
+
+        const hero = el('div', 'score-hero');
         const big = el('div', 'big-score ' + scoreClass(b));
         big.appendChild(el('div', 'num', scoreText(b)));
+        big.appendChild(el('div', 'of', t.outOf));
+        hero.appendChild(big);
+        const side = el('div', 'score-side');
         if (b.ratings_count) {
-          const r = Math.min(5, Math.floor(b.avg_score + 0.25));
-          big.appendChild(el('div', 'stars', '★'.repeat(r) + '☆'.repeat(5 - r)));
-        } else {
-          big.appendChild(el('div', 'of', t.outOf));
+          side.appendChild(el('div', 'score-word', scoreWord(b.avg_score)));
+          side.appendChild(starRow(Number(b.avg_score)));
+          side.setAttribute('aria-label', scoreText(b) + ' ' + t.outOf + ', ' + t.ratings(b.ratings_count));
         }
-        head.appendChild(big);
-        const info = el('div', 'detail-info');
-        info.appendChild(el('div', 'detail-name', b.name));
-        const addr = [b.address, b.city].filter(Boolean).join(', ');
-        if (addr) info.appendChild(el('div', 'detail-meta', addr));
-        const meta = [];
-        if (me) meta.push(t.away(distanceKm(me, b)));
-        meta.push(b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings);
-        info.appendChild(el('div', 'detail-meta', meta.join(' · ')));
-        if (b.last_rated_at) info.appendChild(el('div', 'detail-meta', t.lastRated(ago(b.last_rated_at))));
-        head.appendChild(info);
-        detailEl.appendChild(head);
+        side.appendChild(el('div', 'score-count', b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings));
+        if (b.last_rated_at) side.appendChild(el('div', 'score-count', t.lastRated(ago(b.last_rated_at))));
+        const badges = el('div', 'detail-badges');
+        detailBadges(b).forEach(x => badges.appendChild(x));
+        side.appendChild(badges);
+        hero.appendChild(side);
+        detailEl.appendChild(hero);
+
         const actions = el('div', 'detail-actions');
         const go = el('a', 'directions-btn', t.directions);
         go.href = 'https://www.google.com/maps/dir/?api=1&destination=' + b.lat + ',' + b.lng;
@@ -1956,38 +2069,65 @@
         close.addEventListener('click', () => select(null));
         actions.appendChild(close);
         detailEl.appendChild(actions);
-        if (CRITERIA.some(k => b['avg_' + k] != null)) {
+
+        const scored = CRITERIA.filter(k => b['avg_' + k] != null);
+        if (scored.length) {
           detailEl.appendChild(el('div', 'detail-sub', t.byCriteria));
-          const list = el('div', 'criteria-list');
-          CRITERIA.forEach(k => {
-            const v = b['avg_' + k];
-            if (v == null) return;
-            const row = el('div', 'criteria-row');
-            row.appendChild(el('span', null, t.criteria[k]));
-            const bar = el('span', 'criteria-bar');
-            const fill = el('span', 'criteria-fill');
-            fill.style.width = (Number(v) / 5 * 100) + '%';
+          const grid = el('div', 'crit-grid');
+          scored.forEach(k => {
+            const v = Number(b['avg_' + k]);
+            const tile = el('div', 'crit-tile');
+            tile.title = t.criteria[k];
+            tile.setAttribute('aria-label', t.criteria[k] + ': ' + t.num(String(v)) + ' ' + t.outOf);
+            tile.appendChild(el('span', 'crit-icon', CRIT_ICONS[k]));
+            tile.appendChild(el('span', 'crit-name', t.critShort[k]));
+            tile.appendChild(el('span', 'crit-num ' + tone(v), t.num(String(Math.round(v * 10) / 10))));
+            const bar = el('span', 'crit-bar');
+            const fill = el('span', tone(v));
+            fill.style.width = (v / 5 * 100) + '%';
             bar.appendChild(fill);
-            row.appendChild(bar);
-            row.appendChild(el('strong', null, t.num(String(Math.round(v * 10) / 10))));
-            list.appendChild(row);
+            tile.appendChild(bar);
+            grid.appendChild(tile);
           });
-          detailEl.appendChild(list);
+          detailEl.appendChild(grid);
+          // One short line with the strongest and weakest item, when they clearly differ.
+          if (scored.length > 1) {
+            const sorted = scored.slice().sort((x, y) => b['avg_' + y] - b['avg_' + x]);
+            const top = sorted[0], low = sorted[sorted.length - 1];
+            const sum = el('div', 'detail-sum');
+            if (b['avg_' + top] >= 4) sum.appendChild(el('span', 'sum-pill up', '👍 ' + t.best + ': ' + t.critShort[top]));
+            if (b['avg_' + low] < 3.5 && b['avg_' + top] - b['avg_' + low] >= 1) sum.appendChild(el('span', 'sum-pill down', '👎 ' + t.worst + ': ' + t.critShort[low]));
+            if (sum.children.length) detailEl.appendChild(sum);
+          }
         }
+
         const seen = Object.keys(MUST_HAVE).concat(EXTRAS).filter(k => b[EXTRA_COLS[k] + '_answers'] > 0);
         if (seen.length || b.toilet_count || b.gender_diff || b.room_size) {
           detailEl.appendChild(el('div', 'detail-sub', t.extrasSeen));
-          const chips = el('div', 'extra-chips');
-          if (b.room_size) chips.appendChild(el('span', 'extra-chip yes', t.sizeIs(b.room_size)));
-          if (b.toilet_count) chips.appendChild(el('span', 'extra-chip yes', t.countIs(b.toilet_count)));
-          if (b.gender_diff) chips.appendChild(el('span', 'extra-chip yes', '🚻 ' + t.genderIs(b.gender_diff)));
-          seen.forEach(k => {
-            const yes = b[EXTRA_COLS[k] + '_yes'], n = b[EXTRA_COLS[k] + '_answers'];
-            const chip = el('span', 'extra-chip ' + (yes * 2 >= n ? 'yes' : 'no'),
-              (yes * 2 >= n ? '✓ ' : '✗ ') + t.extras[k] + ' · ' + t.votes(yes, n));
-            chips.appendChild(chip);
-          });
-          detailEl.appendChild(chips);
+          const facts = el('div', 'fact-row');
+          if (b.room_size) facts.appendChild(el('span', 'fact', '📐 ' + t.sizeShort[b.room_size - 1]));
+          if (b.toilet_count) facts.appendChild(el('span', 'fact', '🚽 ' + t.countShort(b.toilet_count)));
+          if (b.gender_diff) facts.appendChild(el('span', 'fact', '🚻 ' + t.genderShort[b.gender_diff - 1]));
+          if (facts.children.length) detailEl.appendChild(facts);
+          if (seen.length) {
+            const grid = el('div', 'has-grid');
+            // What most people found first, then what they missed.
+            seen.map(k => ({ k, yes: b[EXTRA_COLS[k] + '_yes'], n: b[EXTRA_COLS[k] + '_answers'] }))
+              .sort((x, y) => (y.yes * 2 >= y.n) - (x.yes * 2 >= x.n))
+              .forEach(({ k, yes, n }) => {
+                const ok = yes * 2 >= n;
+                const tile = el('div', 'has-tile ' + (ok ? 'yes' : 'no'));
+                tile.title = t.extras[k];
+                tile.setAttribute('role', 'img');
+                tile.setAttribute('aria-label', t.hasSays(t.extras[k], yes, n));
+                tile.appendChild(el('span', 'has-mark', ok ? '✓' : '✗'));
+                tile.appendChild(el('span', 'has-icon', EXTRA_ICONS[k]));
+                tile.appendChild(el('span', 'has-name', t.extrasShort[k]));
+                tile.appendChild(el('span', 'has-votes', yes + '/' + n + ' 👤'));
+                grid.appendChild(tile);
+              });
+            detailEl.appendChild(grid);
+          }
         }
         if (b.pending) { detailEl.appendChild(el('div', 'pending-note', t.pending)); return; }
         if (b.ratings_count) {
@@ -2175,7 +2315,7 @@
         if (error) {
           console.error('Saving my rating failed', error);
           msg.className = 'rate-msg err';
-          msg.textContent = error.code === 'P0001' ? t.whyMissing : error.code === 'P0002' ? t.notFound : t.rateErr;
+          msg.textContent = error.code === 'P0001' ? t.whyMissing : error.code === 'P0002' ? t.ratingNotFound : t.rateErr;
           sendBtn.disabled = false;
           return;
         }
@@ -2919,6 +3059,11 @@
         const t = T();
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
+        // Leaflet's own controls come in English: zoom buttons and the "Leaflet" credit.
+        [[map.zoomControl._zoomInButton, t.zoomIn], [map.zoomControl._zoomOutButton, t.zoomOut]].forEach(([b, label]) => {
+          b.title = label; b.setAttribute('aria-label', label);
+        });
+        map.attributionControl.setPrefix(LEAFLET_PREFIX.replace(/title="[^"]*"/, 'title="' + t.leafletTitle + '"'));
         northCtl._label();
         poiHint.update();
         searchInput.placeholder = addListMode ? t.addPrompt : t.addSearch;

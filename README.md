@@ -28,7 +28,13 @@ Put every file the site serves in `public/`. The share image is served from
 
 ## Language
 The page picks Spanish for Spanish/Catalan/Galician/Basque browsers and English
-otherwise. `https://poodies.app/en` is always English (built by `src/worker.js` with English tags in the HTML). Force one with `?lang=es` or `?lang=en`; the ES/EN buttons remember the choice.
+otherwise. `https://poodies.app/en` is always English (built by `src/worker.js` on Cloudflare and `scripts/build-pages.mjs` on GitHub Pages, both with `src/english-page.mjs`, so the HTML itself is in English before any JavaScript runs). Force one with `?lang=es` or `?lang=en`; the ES/EN buttons remember the choice.
+
+Every text must exist in both languages: the Spanish page should have no English words and the English page
+no Spanish ones (it matters for SEO). Texts written in JavaScript go in both `es` and `en` of the `TEXT`,
+`AUTH_TEXT` or `MAP_TEXT` dictionaries in `public/index.html`. Texts written once in the HTML for both languages
+(header, sign-in window, map) are in Spanish there; add their English to `src/english-page.mjs`.
+`node scripts/build-pages.mjs` fails if a Spanish text listed there is no longer in the page.
 
 ## User accounts
 People log in with email and password (Supabase Auth, "Confirm email" off; the first login creates the account). The first time, they fill in name,
