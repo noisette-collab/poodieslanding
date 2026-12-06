@@ -195,10 +195,10 @@
     async function load() {
       $('list-msg').textContent = '';
       let [rr, np] = await Promise.all([
-        sb.from('ratings').select(RATING_COLS + ',edited_at').order('created_at', { ascending: false }),
+        sb.from('ratings').select(RATING_COLS + ',edited_at,guest_name').order('created_at', { ascending: false }),
         sb.from('bathrooms').select('*').eq('status', 'pending').order('created_at', { ascending: false })
       ]);
-      // edited_at comes with "Mis valoraciones"; until that database change is in place, load without it.
+      // edited_at and guest_name come with later database changes; until they are in place, load without them.
       if (rr.error) rr = await sb.from('ratings').select(RATING_COLS).order('created_at', { ascending: false });
       if (rr.error || np.error) { $('list-msg').textContent = 'No se han podido cargar los datos: ' + (rr.error || np.error).message; return; }
       const data = rr.data;
@@ -227,9 +227,11 @@
     function placeText(b) { return b ? [b.name, b.address, b.city, b.category, CATS[b.category]].join(' ') : ''; }
     function personText(id) { const p = profiles[id]; return p ? [p.name, p.email, p.city].join(' ') : ''; }
     function matches(text) { return !query || query.split(/\s+/).every(w => norm(text).includes(w)); }
-    const ratingMatches = r => matches([placeText(bathrooms[r.bathroom_id]), personText(r.user_id), r.comment].join(' '));
-    const placeMatches = b => matches([placeText(b), personText(b.created_by)].join(' ')
-      + ' ' + ratings.filter(r => r.bathroom_id === b.id).map(r => personText(r.user_id) + ' ' + (r.comment || '')).join(' '));
+    const ratingMatches = r => matches([placeText(bathrooms[r.bathroom_id]), personText(r.user_id), r.guest_name, r.comment].join(' '));
+    const placeMatches = b => matches([placeText(b), personText(b.created_by), b.guest_name].join(' ')
+      + ' ' + ratings.filter(r => r.bathroom_id === b.id).map(r => personText(r.user_id) + ' ' + (r.guest_name || '') + ' ' + (r.comment || '')).join(' '));
+    // Guests rate with only a first name (no account); their rating counts half as much as a signed-in one.
+    const guestText = name => name + ' · sin cuenta (invitado)';
 
     function render() {
       const inTab = s => ratings.filter(r => r.status === s && !(s === 'pending' && onNewPlace(r)) && ratingMatches(r));
@@ -275,7 +277,7 @@
         a.target = '_blank'; a.rel = 'noopener';
         left.appendChild(a);
       }
-      left.appendChild(el('div', 'meta', '👤 Propuesto por ' + author(b.created_by)));
+      left.appendChild(el('div', 'meta', '👤 Propuesto por ' + (b.created_by ? author(b.created_by) : b.guest_name ? guestText(b.guest_name) : author(null))));
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(b.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
       c.appendChild(head);
@@ -326,7 +328,7 @@
         left.appendChild(el('div', 'bath', bath.name || ('Baño #' + r.bathroom_id)));
         if (bath.address || bath.city) left.appendChild(el('div', 'meta', [bath.address, bath.city].filter(Boolean).join(' · ')));
       }
-      left.appendChild(el('div', 'meta', '👤 ' + (r.user_id ? author(r.user_id) : 'Anónimo (valoración antigua)')));
+      left.appendChild(el('div', 'meta', '👤 ' + (r.user_id ? author(r.user_id) : r.guest_name ? guestText(r.guest_name) : 'Anónimo (valoración antigua)')));
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       if (r.edited_at) left.appendChild(el('div', 'meta', '✏️ Editada por el usuario el ' + new Date(r.edited_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       head.appendChild(left);
