@@ -23,7 +23,7 @@
   <meta property="og:image" content="https://poodies.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Poodies logo" />
+  <meta property="og:image:alt" content="Logotipo de Poodies" />
   <meta property="og:locale" content="es_ES" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -590,7 +590,7 @@
           <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
           <button id="btn-en" onclick="setLang('en')">EN</button>
         </div>
-        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
+        <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Entrar</button>
         <button type="button" class="hello-btn hidden" id="hello-btn"></button>
         <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
         <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
@@ -602,7 +602,7 @@
   <!-- "Mis valoraciones": the ratings this person sent, each with an Edit button -->
   <dialog class="auth-dialog myrates-dialog" id="myrates-dialog" aria-labelledby="myrates-title">
     <button type="button" class="close-x" id="myrates-close" aria-label="Cerrar">×</button>
-    <h2 id="myrates-title">Mis valoraciones</h2>
+    <h2 id="myrates-title" data-auth-i18n="myRatings">Mis valoraciones</h2>
     <div id="myrates-body"></div>
   </dialog>
 
@@ -611,9 +611,9 @@
     <button type="button" class="close-x" id="auth-close" aria-label="Cerrar">×</button>
     <div id="auth-step-email">
       <h2 id="auth-title" data-auth-i18n="emailTitle">Entra en Poodies</h2>
-      <p class="auth-sub" data-auth-i18n="emailSub">Con tu email y tu contraseña.</p>
+      <p class="auth-sub" data-auth-i18n="emailSub">Con tu correo electrónico y tu contraseña.</p>
       <form id="auth-email-form">
-        <label><span data-auth-i18n="email">Email</span>
+        <label><span data-auth-i18n="email">Correo electrónico</span>
           <input type="email" name="email" autocomplete="username" required />
         </label>
         <label><span data-auth-i18n="password">Contraseña</span>
@@ -629,14 +629,14 @@
     </div>
     <div id="auth-step-forgot" class="hidden">
       <h2 data-auth-i18n="forgotTitle">Recupera tu contraseña</h2>
-      <p class="auth-sub" data-auth-i18n="forgotSub">Pon tu email y te enviamos un enlace para elegir una contraseña nueva.</p>
+      <p class="auth-sub" data-auth-i18n="forgotSub">Pon tu correo electrónico y te enviamos un enlace para elegir una contraseña nueva.</p>
       <form id="auth-forgot-form">
-        <label><span data-auth-i18n="email">Email</span>
+        <label><span data-auth-i18n="email">Correo electrónico</span>
           <input type="email" name="email" autocomplete="username" required />
         </label>
         <button type="submit" class="primary" data-auth-i18n="sendLink">Envíame el enlace</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
-        <button type="button" class="link-btn" id="auth-forgot-back" data-auth-i18n="backToLogin">Volver al login</button>
+        <button type="button" class="link-btn" id="auth-forgot-back" data-auth-i18n="backToLogin">Volver a iniciar sesión</button>
       </form>
     </div>
     <div id="auth-step-reset" class="hidden">
@@ -654,7 +654,7 @@
     <div id="auth-step-sent" class="hidden">
       <h2 data-auth-i18n="sentTitle">Mira tu correo</h2>
       <p class="auth-sub" id="auth-sent-text"></p>
-      <button type="button" class="link-btn" id="auth-back" data-auth-i18n="otherEmail">Usar otro email</button>
+      <button type="button" class="link-btn" id="auth-back" data-auth-i18n="otherEmail">Usar otro correo</button>
     </div>
     <div id="auth-step-profile" class="hidden">
       <h2 data-auth-i18n="profileTitle">Cuéntanos un poco de ti</h2>
@@ -713,7 +713,7 @@
           <button type="button" class="locate-btn" id="locate-btn" data-i18n="locate">📍 Usar mi ubicación</button>
           <span class="map-status" id="map-status" role="status" aria-live="polite"></span>
         </div>
-        <div id="bath-map" role="region" aria-label="Mapa"></div>
+        <div id="bath-map" role="region" aria-label="Mapa de baños"></div>
       </div>
       <h3 class="bath-list-title hidden" id="bath-list-title"></h3>
       <ul class="bath-list" id="bath-list"></ul>
@@ -929,33 +929,34 @@
     (function () {
       const AUTH_TEXT = {
         es: {
-          login: 'Login', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones',
-          emailTitle: 'Entra en Poodies', emailSub: 'Con tu email y tu contraseña.',
-          signupTitle: 'Crea tu cuenta', signupSub: 'Solo un email y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
+          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones',
+          emailTitle: 'Entra en Poodies', emailSub: 'Con tu correo electrónico y tu contraseña.',
+          signupTitle: 'Crea tu cuenta', signupSub: 'Solo un correo electrónico y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
           createBtn: 'Crear cuenta', creating: 'Creando tu cuenta…',
           switchText: '¿Nuevo en Poodies?', switchBtn: 'Crea tu cuenta',
           switchTextSignup: '¿Ya tienes cuenta?', switchBtnSignup: 'Entra',
-          badLogin: 'Email o contraseña incorrectos. Si es tu primera vez, crea tu cuenta abajo.',
-          exists: 'Ese email ya tiene cuenta. Entra con tu contraseña.',
+          badLogin: 'Correo o contraseña incorrectos. Si es tu primera vez, crea tu cuenta abajo.',
+          exists: 'Ese correo ya tiene cuenta. Entra con tu contraseña.',
           password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', shortPass: 'La contraseña necesita al menos 6 caracteres.',
-          wrongPass: 'Ese email ya tiene cuenta y la contraseña no coincide.',
-          email: 'Email', sendLink: 'Envíame el enlace', sending: 'Enviando…',
+          wrongPass: 'Ese correo ya tiene cuenta y la contraseña no coincide.',
+          email: 'Correo electrónico', sendLink: 'Envíame el enlace', sending: 'Enviando…',
           sentTitle: 'Mira tu correo', sent: e => 'Te hemos enviado un enlace a ' + e + '. Ábrelo en este móvil u ordenador para entrar.',
-          otherEmail: 'Usar otro email', tooMany: 'Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.',
+          otherEmail: 'Usar otro correo', tooMany: 'Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.',
           err: 'Algo ha fallado. Inténtalo de nuevo en un momento.',
           profileTitle: 'Cuéntanos un poco de ti', profileSub: 'Solo lo necesario para que puedas puntuar baños.',
           name: 'Nombre', age: 'Edad', city: 'Ciudad', save: 'Guardar', saving: 'Guardando…', close: 'Cerrar',
           ageErr: 'Pon una edad entre 13 y 120.', linkErr: 'El enlace ha caducado o ya se usó. Pide otro.',
           forgot: '¿Has olvidado tu contraseña?', forgotTitle: 'Recupera tu contraseña',
-          forgotSub: 'Pon tu email y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver al login',
-          sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en spam.',
+          forgotSub: 'Pon tu correo electrónico y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver a iniciar sesión',
+          sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en la carpeta de correo no deseado.',
           remember: 'Recordarme en este dispositivo', showPass: 'Mostrar contraseña', hidePass: 'Ocultar contraseña',
           changePassword: 'Cambiar contraseña', backToProfile: 'Volver a mi perfil', passwordChanged: 'Contraseña cambiada.',
           resetTitle: 'Elige una contraseña nueva', resetSub: 'Mínimo 6 caracteres.', newPassword: 'Contraseña nueva',
-          savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!'
+          savePassword: 'Guardar contraseña', passwordSaved: 'Contraseña cambiada. ¡Ya estás dentro!',
+          pendingAdmin: n => n + (n === 1 ? ' pendiente' : ' pendientes') + ' de aprobar'
         },
         en: {
-          login: 'Login', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings',
+          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings',
           emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
           signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
           createBtn: 'Create account', creating: 'Creating your account…',
@@ -974,11 +975,12 @@
           ageErr: 'Enter an age between 13 and 120.', linkErr: 'The link has expired or was already used. Ask for a new one.',
           forgot: 'Forgot your password?', forgotTitle: 'Reset your password',
           forgotSub: "Enter your email and we'll send you a link to choose a new password.", backToLogin: 'Back to login',
-          sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check spam too.',
+          sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check your spam folder too.',
           remember: 'Remember me on this device', showPass: 'Show password', hidePass: 'Hide password',
           changePassword: 'Change password', backToProfile: 'Back to my profile', passwordChanged: 'Password changed.',
           resetTitle: 'Choose a new password', resetSub: 'At least 6 characters.', newPassword: 'New password',
-          savePassword: 'Save password', passwordSaved: "Password changed. You're logged in!"
+          savePassword: 'Save password', passwordSaved: "Password changed. You're logged in!",
+          pendingAdmin: n => n + ' waiting for approval'
         }
       };
       const T = () => AUTH_TEXT[currentLang] || AUTH_TEXT.es;
@@ -1023,7 +1025,7 @@
         const n = (user && isAdmin) ? (window.poodiesAuth.pending || 0) : 0;
         $('admin-badge').classList.toggle('hidden', !n);
         $('admin-badge').textContent = n > 99 ? '99+' : String(n);
-        $('admin-link').title = n ? n + ' pendiente' + (n === 1 ? '' : 's') + ' de aprobar' : '';
+        $('admin-link').title = n ? T().pendingAdmin(n) : '';
       }
 
       // Red badge on "Admin": new places waiting for approval + pending ratings of places already on the map
@@ -1239,6 +1241,8 @@
         const t = T();
         document.querySelectorAll('[data-auth-i18n]').forEach(el => { el.textContent = t[el.dataset.authI18n]; });
         $('auth-close').setAttribute('aria-label', t.close);
+        $('myrates-close').setAttribute('aria-label', t.close);
+        document.querySelectorAll('.pw-toggle').forEach(b => b.setAttribute('aria-label', t[b.getAttribute('aria-pressed') === 'true' ? 'hidePass' : 'showPass']));
         if (sentTo) $('auth-sent-text').textContent = t[sentKey](sentTo);
         renderHeader();
       };
@@ -1266,14 +1270,14 @@
           noRatings: 'Sin valoraciones todavía',
           rateLabel: '¿Qué nota le das?',
           rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable).',
-          criteria: { smell: 'Olor', toilet: 'Limpieza del WC', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)' },
+          criteria: { smell: 'Olor', toilet: 'Limpieza del inodoro', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)' },
           sizeLabel: 'Tamaño del baño', sizes: ['Pequeño', 'Mediano', 'Grande'],
           sizeIs: v => 'Tamaño: ' + ['pequeño', 'mediano', 'grande'][v - 1],
           paperLabel: '¿Hay papel higiénico?', soapLabel: '¿Hay jabón?',
           extras: { has_paper: 'Papel higiénico', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas o productos de higiene', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos o papel para las manos', has_lock: 'Pestillo que cierra bien', has_baby_changer: 'Cambiador de bebés', is_accessible: 'Accesible en silla de ruedas' },
           yes: 'Sí', no: 'No',
-          countLabel: 'Número de WC', counts: ['1', '2', '3 o más'],
-          countIs: v => 'WC: ' + ['1', '2', '3 o más'][v - 1],
+          countLabel: 'Número de inodoros', counts: ['1', '2', '3 o más'],
+          countIs: v => 'Inodoros: ' + ['1', '2', '3 o más'][v - 1],
           genderLabel: 'Baño de mujeres y de hombres', genders: ['Mujeres mejor', 'Parecidos', 'Hombres mejor'],
           genderIs: v => ['El baño de mujeres está mejor que el de hombres', 'Los baños de mujeres y hombres son parecidos', 'El baño de hombres está mejor que el de mujeres'][v - 1],
           send: 'Enviar valoración',
@@ -1299,7 +1303,7 @@
           edit: 'Editar', editMine: '✏️ Editar mi valoración', back: '← Volver a mis valoraciones',
           saveEdit: 'Guardar cambios', saved: '¡Cambios guardados! Revisaremos tu valoración antes de publicarla.',
           editNote: 'Cambia lo que quieras. Al guardar, el equipo de Poodies la revisará otra vez antes de publicarla.',
-          notFound: 'No hemos encontrado esta valoración.',
+          ratingNotFound: 'No hemos encontrado esta valoración.',
           directions: '🧭 Cómo llegar',
           close: 'Cerrar',
           outOf: 'de 5',
@@ -1310,6 +1314,7 @@
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
           northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
+          zoomIn: 'Acercar', zoomOut: 'Alejar', leafletTitle: 'Una biblioteca de JavaScript para mapas interactivos',
           pickToRate: 'Toca un baño del mapa o de la lista para valorarlo.',
           rateListNear: 'Elige el baño que quieres valorar (los más cercanos primero)',
           rateListAbc: 'Elige el baño que quieres valorar. Usa tu ubicación para ver primero los más cercanos.',
@@ -1397,7 +1402,7 @@
           edit: 'Edit', editMine: '✏️ Edit my rating', back: '← Back to my ratings',
           saveEdit: 'Save changes', saved: "Changes saved! We'll review your rating before publishing it.",
           editNote: "Change whatever you like. When you save, the Poodies team will review it again before publishing it.",
-          notFound: "We couldn't find this rating.",
+          ratingNotFound: "We couldn't find this rating.",
           directions: '🧭 Get directions',
           close: 'Close',
           outOf: 'out of 5',
@@ -1408,6 +1413,7 @@
           closest: 'No bathrooms within 500 metres. These are the closest:',
           northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
+          zoomIn: 'Zoom in', zoomOut: 'Zoom out', leafletTitle: 'A JavaScript library for interactive maps',
           pickToRate: 'Tap a bathroom on the map or in the list to rate it.',
           rateListNear: 'Pick the bathroom you want to rate (closest first)',
           rateListAbc: 'Pick the bathroom you want to rate. Use your location to see the closest ones first.',
@@ -1446,7 +1452,7 @@
           pending: "Waiting for review: you'll see it on the map once we approve it.",
           poiHint: 'Zoom in to see bars and restaurants and rate them',
           tapHint: 'Tap a place on the map to rate it, or type its name in the search bar',
-          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
+          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream shop', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
       const T = () => MAP_TEXT[currentLang] || MAP_TEXT.es;
@@ -1501,6 +1507,7 @@
         }
       });
       const northCtl = new NorthControl().addTo(map);
+      const LEAFLET_PREFIX = map.attributionControl.options.prefix || '';
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
@@ -1916,7 +1923,7 @@
         if (error) {
           console.error('Saving my rating failed', error);
           msg.className = 'rate-msg err';
-          msg.textContent = error.code === 'P0001' ? t.whyMissing : error.code === 'P0002' ? t.notFound : t.rateErr;
+          msg.textContent = error.code === 'P0001' ? t.whyMissing : error.code === 'P0002' ? t.ratingNotFound : t.rateErr;
           sendBtn.disabled = false;
           return;
         }
@@ -2627,6 +2634,11 @@
         const t = T();
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
+        // Leaflet's own controls come in English: zoom buttons and the "Leaflet" credit.
+        [[map.zoomControl._zoomInButton, t.zoomIn], [map.zoomControl._zoomOutButton, t.zoomOut]].forEach(([b, label]) => {
+          b.title = label; b.setAttribute('aria-label', label);
+        });
+        map.attributionControl.setPrefix(LEAFLET_PREFIX.replace(/title="[^"]*"/, 'title="' + t.leafletTitle + '"'));
         northCtl._label();
         poiHint.update();
         searchInput.placeholder = addListMode ? t.addPrompt : t.addSearch;
