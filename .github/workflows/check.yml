@@ -1,0 +1,16 @@
+# On every pull request, build the GitHub Pages site: it fails if the English page (src/english-page.mjs)
+# no longer matches the Spanish texts of public/index.html.
+name: Check English page
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-pages.mjs
