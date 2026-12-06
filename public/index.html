@@ -127,25 +127,27 @@
     }
     .login-btn:hover { background: var(--teal-hover); }
     .lang-switch {
-      position: absolute;
-      top: 1px;
-      right: 4px;
       display: flex;
-      gap: 1px;
+      border: 1px solid #4a5568;
+      border-radius: 8px;
+      overflow: hidden;
       line-height: 1;
+      margin-right: 4px;
     }
     .lang-switch button {
       background: transparent;
       border: none;
-      color: #718096;
-      padding: 1px 3px;
+      color: #a0aec0;
+      padding: 8px 10px;
+      min-width: 40px;
+      min-height: 34px;
       cursor: pointer;
-      font-size: 0.6rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 700;
       letter-spacing: 0.02em;
     }
     .lang-switch button:hover { color: #e2e8f0; }
-    .lang-switch button.active { color: var(--teal); }
+    .lang-switch button.active { color: white; background: #2d3748; }
     .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
     .hero {
       text-align: center;
@@ -590,7 +592,10 @@
       .cta-form button { width: 100%; }
       .top-header .container { gap: 8px; }
       .logo-img { height: 24px; }
-      .hello-btn { max-width: 110px; font-size: 0.85rem; }
+      .hello-btn { max-width: 100px; font-size: 0.85rem; }
+      .header-actions { gap: 4px; }
+      .lang-switch { margin-right: 0; }
+      .lang-switch button { min-width: 32px; padding: 8px 6px; font-size: 0.8rem; }
       .user-dropdown { left: auto; right: -60px; }
     }
   </style>
@@ -600,6 +605,11 @@
     <div class="container">
       <img src="poodies-logo-white.svg" alt="Poodies" class="logo-img" />
       <div class="header-actions">
+        <!-- Language: ES / EN, big enough to tap on a phone -->
+        <div class="lang-switch">
+          <button type="button" id="btn-es" class="active" onclick="setLang('es')">ES</button>
+          <button type="button" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
         <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Login</button>
         <!-- "Hola, Marta" opens a small menu with "Mis valoraciones" and the profile -->
         <div class="user-menu">
@@ -612,11 +622,6 @@
         <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
-    </div>
-    <!-- Language: tiny, in the top-right corner -->
-    <div class="lang-switch">
-      <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
-      <button id="btn-en" onclick="setLang('en')">EN</button>
     </div>
   </header>
 
