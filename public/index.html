@@ -92,7 +92,8 @@
     .top-header {
       background: var(--header-bg);
       color: white;
-      padding: 16px 0;
+      padding: 10px 0 8px;
+      position: relative;
     }
     .top-header .container {
       display: flex;
@@ -100,7 +101,7 @@
       align-items: center;
     }
     .logo-img {
-      height: 36px;
+      height: 28px;
       width: auto;
     }
     .big-logo-img {
@@ -112,38 +113,41 @@
     .header-actions {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 12px;
+      gap: 6px;
     }
     .login-btn {
       background: var(--teal);
       color: white;
       border: none;
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
     .login-btn:hover { background: var(--teal-hover); }
     .lang-switch {
       display: flex;
-      gap: 6px;
+      border: 1px solid #4a5568;
+      border-radius: 8px;
+      overflow: hidden;
+      line-height: 1;
+      margin-right: 4px;
     }
     .lang-switch button {
       background: transparent;
-      border: 1px solid #4a5568;
-      color: #e2e8f0;
-      padding: 5px 10px;
-      border-radius: 6px;
+      border: none;
+      color: #a0aec0;
+      padding: 8px 10px;
+      min-width: 40px;
+      min-height: 34px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
     }
-    .lang-switch button.active {
-      background: var(--teal);
-      color: white;
-      border-color: var(--teal);
-    }
+    .lang-switch button:hover { color: #e2e8f0; }
+    .lang-switch button.active { color: white; background: #2d3748; }
     .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
     .hero {
       text-align: center;
@@ -156,6 +160,7 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
+    .hero p.sub-cta { font-size: 1.05rem; font-weight: 700; color: var(--teal); margin: 8px auto 4px; max-width: 640px; }
     .scale-hint { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #4a5568; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .scale-hint .stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: 2px; line-height: 1; }
     .hero .tagline {
@@ -476,14 +481,27 @@
     .bath-list .name { font-weight: 700; color: #1a202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bath-list .meta { color: var(--muted); font-size: 0.85rem; }
     /* Sign-in */
+    .user-menu { position: relative; }
     .hello-btn {
-      background: transparent; border: none; color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer;
-      padding: 6px 4px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      background: transparent; border: none; color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      padding: 5px 2px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .hello-btn::after { content: " \25BE"; font-size: 0.75em; opacity: 0.7; }
     .hello-btn:hover { text-decoration: underline; }
+    .user-dropdown {
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; min-width: 180px;
+      background: #fff; border-radius: 10px; padding: 6px; box-shadow: 0 10px 30px rgba(26, 35, 50, 0.25);
+      display: grid; gap: 2px;
+    }
+    .user-dropdown.hidden { display: none; }
+    .user-dropdown button {
+      background: transparent; border: none; text-align: left; padding: 9px 12px; border-radius: 6px;
+      color: #1a202c; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .user-dropdown button:hover { background: #edf7f7; color: var(--teal); }
     .admin-link {
-      color: #fff; background: rgba(89, 173, 176, 0.25); border: 1px solid var(--teal); padding: 6px 12px; border-radius: 8px;
-      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      color: #fff; background: rgba(89, 173, 176, 0.25); border: 1px solid var(--teal); padding: 4px 10px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; text-decoration: none;
     }
     .admin-link:hover { background: var(--teal); }
     .admin-link { position: relative; }
@@ -492,11 +510,6 @@
       background: #e53e3e; color: #fff; font-size: 0.72rem; font-weight: 800; line-height: 20px; text-align: center;
       box-shadow: 0 0 0 2px var(--header-bg);
     }
-    .myrates-btn {
-      background: transparent; border: 1px solid var(--teal); color: #fff; padding: 6px 12px; border-radius: 8px;
-      cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
-    }
-    .myrates-btn:hover { background: var(--teal); }
     .myrates-dialog { width: min(94vw, 520px); max-height: 88vh; overflow-y: auto; }
     .my-list { list-style: none; display: grid; gap: 10px; margin-top: 8px; padding: 0; }
     .my-list li {
@@ -526,8 +539,8 @@
     .my-note { background: #fef3c7; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 12px; }
     .edit-mine { margin-top: 8px; }
     .logout-btn {
-      background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
-      cursor: pointer; font-size: 0.85rem;
+      background: transparent; border: 1px solid #4a5568; color: #e2e8f0; padding: 4px 10px; border-radius: 8px;
+      cursor: pointer; font-size: 0.8rem;
     }
     .auth-dialog {
       border: none; border-radius: 16px; padding: 28px 24px 22px; width: min(92vw, 400px); margin: auto;
@@ -577,7 +590,13 @@
     @media (max-width: 600px) {
       .cta-form { flex-direction: column; }
       .cta-form button { width: 100%; }
-      .top-header .container { flex-wrap: wrap; gap: 12px; }
+      .top-header .container { gap: 8px; }
+      .logo-img { height: 24px; }
+      .hello-btn { max-width: 100px; font-size: 0.85rem; }
+      .header-actions { gap: 4px; }
+      .lang-switch { margin-right: 0; }
+      .lang-switch button { min-width: 32px; padding: 8px 6px; font-size: 0.8rem; }
+      .user-dropdown { left: auto; right: -60px; }
     }
   </style>
 </head>
@@ -586,13 +605,20 @@
     <div class="container">
       <img src="poodies-logo-white.svg" alt="Poodies" class="logo-img" />
       <div class="header-actions">
+        <!-- Language: ES / EN, big enough to tap on a phone -->
         <div class="lang-switch">
-          <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
-          <button id="btn-en" onclick="setLang('en')">EN</button>
+          <button type="button" id="btn-es" class="active" onclick="setLang('es')">ES</button>
+          <button type="button" id="btn-en" onclick="setLang('en')">EN</button>
         </div>
         <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Entrar</button>
-        <button type="button" class="hello-btn hidden" id="hello-btn"></button>
-        <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
+        <!-- "Hola, Marta" opens a small menu with "Mis valoraciones" and the profile -->
+        <div class="user-menu">
+          <button type="button" class="hello-btn hidden" id="hello-btn" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="user-dropdown hidden" id="user-dropdown">
+            <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
+            <button type="button" id="profile-btn" data-auth-i18n="myProfile">Mi perfil</button>
+          </div>
+        </div>
         <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
@@ -686,6 +712,7 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios allá donde vayas</h1>
         <p class="sub">Consulta el estado de los baños cerca de ti, puntuados por la comunidad.</p>
+        <p class="sub-cta">Por fin alguien te pregunta por el baño. Añade tu opinión.</p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Notas del 1 al 5</p>
       </section>
     </div>
@@ -694,6 +721,7 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms wherever you go</h2>
         <p class="sub">Check the state of the bathrooms near you, rated by the community.</p>
+        <p class="sub-cta">Finally, someone asks you about the bathroom. Add your say.</p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Scores from 1 to 5</p>
       </section>
     </div>
@@ -929,7 +957,7 @@
     (function () {
       const AUTH_TEXT = {
         es: {
-          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones',
+          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones', myProfile: 'Mi perfil',
           emailTitle: 'Entra en Poodies', emailSub: 'Con tu correo electrónico y tu contraseña.',
           signupTitle: 'Crea tu cuenta', signupSub: 'Solo un correo electrónico y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
           createBtn: 'Crear cuenta', creating: 'Creando tu cuenta…',
@@ -956,7 +984,7 @@
           pendingAdmin: n => n + (n === 1 ? ' pendiente' : ' pendientes') + ' de aprobar'
         },
         en: {
-          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings',
+          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings', myProfile: 'My profile',
           emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
           signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
           createBtn: 'Create account', creating: 'Creating your account…',
@@ -1089,7 +1117,17 @@
       }
 
       loginBtn.addEventListener('click', () => { setMsg(emailForm, ''); openDialog('email'); });
-      helloBtn.addEventListener('click', () => { setMsg(profileForm, ''); openDialog('profile'); });
+      // "Hola, Marta" opens/closes the little menu; a click anywhere else closes it.
+      const userDropdown = $('user-dropdown');
+      const closeUserMenu = () => { userDropdown.classList.add('hidden'); helloBtn.setAttribute('aria-expanded', 'false'); };
+      helloBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = userDropdown.classList.toggle('hidden') === false;
+        helloBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', closeUserMenu);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUserMenu(); });
+      $('profile-btn').addEventListener('click', () => { closeUserMenu(); setMsg(profileForm, ''); openDialog('profile'); });
       logoutBtn.addEventListener('click', () => sb.auth.signOut());
       $('auth-close').addEventListener('click', () => dialog.close());
       $('auth-back').addEventListener('click', () => { setMsg(emailForm, ''); showStep('email'); });
