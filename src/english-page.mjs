@@ -33,6 +33,8 @@ const SWAPS = [
   ['aria-label="Cerrar"', 'aria-label="Close"', 2],
   ['>Entra en Poodies<', '>Log in to Poodies<', 1],
   ['>Con tu correo electrónico y tu contraseña.<', '>With your email and password.<', 1],
+  ['data-auth-i18n="google">Continuar con Google<', 'data-auth-i18n="google">Continue with Google<', 1],
+  ['data-auth-i18n="orEmail">o con tu correo<', 'data-auth-i18n="orEmail">or with your email<', 1],
   ['>Correo electrónico<', '>Email<', 2],
   ['>Contraseña<', '>Password<', 1],
   ['aria-label="Mostrar contraseña"', 'aria-label="Show password"', 2],

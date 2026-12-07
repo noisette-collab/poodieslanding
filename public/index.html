@@ -618,6 +618,35 @@
       font-weight: 600; cursor: pointer; font-size: 0.88rem; margin-bottom: 4px;
     }
     .rate-login:hover { background: var(--teal-hover); }
+    /* Google one-tap button and the "or with email" divider */
+    .google-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px;
+      background: #fff; color: #1f1f1f; border: 1px solid #dadce0; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer;
+    }
+    .google-btn:hover { background: #f7f8f8; }
+    .google-btn svg { width: 20px; height: 20px; flex: none; }
+    #auth-google-msg { min-height: 0; margin-top: 6px; }
+    .auth-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85rem; margin: 14px 0 10px; }
+    .auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid #e2e8f0; }
+    /* Rating without an account: first name + nudge to log in */
+    .guest-box { background: #fff; border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .guest-box label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; }
+    .guest-box input { padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fafafa; font-size: 1rem; }
+    .guest-box .guest-hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .guest-box .link-btn { background: none; border: none; color: var(--teal-hover); cursor: pointer; font-size: 0.82rem; text-decoration: underline; padding: 0; font-weight: 700; }
+    /* Who rated this place, with verified badge and level */
+    .raters { margin-top: 12px; display: grid; gap: 4px; font-size: 0.88rem; }
+    .raters .rater { color: var(--text); }
+    .raters .rater .when { color: var(--muted); }
+    .verified { color: #2b6cb0; font-weight: 700; }
+    .level-tag { display: inline-block; background: var(--lavender-soft); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; font-size: 0.78rem; font-weight: 700; }
+    .weight-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    /* "Mis valoraciones": my level and progress */
+    .level-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+    .level-card .level-name { font-weight: 800; font-size: 1.05rem; color: #1a202c; }
+    .level-card .level-next { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .level-bar { height: 8px; background: #fff; border: 1px solid var(--border); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .level-bar span { display: block; height: 100%; background: var(--teal); }
     @media (max-width: 600px) {
       .cta-form { flex-direction: column; }
       .cta-form button { width: 100%; }
@@ -669,6 +698,9 @@
     <div id="auth-step-email">
       <h2 id="auth-title" data-auth-i18n="emailTitle">Entra en Poodies</h2>
       <p class="auth-sub" data-auth-i18n="emailSub">Con tu correo electrónico y tu contraseña.</p>
+      <button type="button" class="google-btn" id="auth-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span data-auth-i18n="google">Continuar con Google</span></button>
+      <p class="auth-msg" id="auth-google-msg" role="status" aria-live="polite"></p>
+      <div class="auth-or"><span data-auth-i18n="orEmail">o con tu correo</span></div>
       <form id="auth-email-form">
         <label><span data-auth-i18n="email">Correo electrónico</span>
           <input type="email" name="email" autocomplete="username" required />
@@ -983,12 +1015,34 @@
     window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
     });
-    window.poodiesAuth = { user: null, profile: null, open: null };
+    window.poodiesAuth = { user: null, profile: null, open: null, level: null };
+
+    // An id for this browser, kept in localStorage. Guests (no account) send it with their rating so
+    // Supabase can limit them to one rating per bathroom and a few per hour.
+    window.poodiesDevice = function () {
+      try {
+        let id = localStorage.getItem('poodies-device');
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+          localStorage.setItem('poodies-device', id);
+        }
+        return id;
+      } catch (e) { return window.__poodiesDevice || (window.__poodiesDevice = crypto.randomUUID()); }
+    };
+    // Levels for people with an account (public.poodies_level in Supabase): title from the 1st approved rating,
+    // then up by approved ratings or by views of the bathrooms they rated.
+    window.POODIES_LEVELS = {
+      es: ['', '🧻 Rollito Novato', '🚽 Cazador de Tronos', '🍷 Sumiller de Porcelana', '🕵️ Inspector Poodies'],
+      en: ['', '🧻 Rookie Roll', '🚽 Throne Hunter', '🍷 Porcelain Sommelier', '🕵️ Poodies Inspector']
+    };
+    window.POODIES_LEVEL_STEPS = [null, { r: 1, v: Infinity }, { r: 5, v: 100 }, { r: 20, v: 1000 }, { r: 50, v: 10000 }];
 
     (function () {
       const AUTH_TEXT = {
         es: {
           login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones', myProfile: 'Mi perfil',
+          google: 'Continuar con Google', orEmail: 'o con tu correo', googleErr: 'No se ha podido abrir Google. Inténtalo de nuevo o entra con tu correo.',
           emailTitle: 'Entra en Poodies', emailSub: 'Con tu correo electrónico y tu contraseña.',
           signupTitle: 'Crea tu cuenta', signupSub: 'Solo un correo electrónico y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
           createBtn: 'Crear cuenta', creating: 'Creando tu cuenta…',
@@ -1016,6 +1070,7 @@
         },
         en: {
           login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings', myProfile: 'My profile',
+          google: 'Continue with Google', orEmail: 'or with your email', googleErr: "Couldn't open Google. Try again or log in with your email.",
           emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
           signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
           createBtn: 'Create account', creating: 'Creating your account…',
@@ -1068,6 +1123,12 @@
         if (step === 'profile') {
           const p = window.poodiesAuth.profile;
           if (p) { profileForm.name.value = p.name; profileForm.age.value = p.age; profileForm.city.value = p.city; }
+          else if (!profileForm.name.value) {
+            // Coming from Google: start with the first name Google gives us.
+            const md = (window.poodiesAuth.user && window.poodiesAuth.user.user_metadata) || {};
+            const nm = md.given_name || (md.full_name || md.name || '').split(' ')[0] || '';
+            profileForm.name.value = nm.slice(0, 60);
+          }
         }
         if (!dialog.open) dialog.showModal();
       }
@@ -1080,7 +1141,9 @@
         logoutBtn.classList.toggle('hidden', !user);
         helloBtn.classList.toggle('hidden', !profile);
         $('myrates-btn').classList.toggle('hidden', !profile);
-        if (profile) helloBtn.textContent = T().hello(profile.name);
+        const lv = window.poodiesAuth.level;
+        if (profile) helloBtn.textContent = T().hello(profile.name) + (lv && lv.level ? ' ' + window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'][lv.level].split(' ')[0] : '');
+        helloBtn.title = lv && lv.level ? window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'][lv.level] : '';
         const n = (user && isAdmin) ? (window.poodiesAuth.pending || 0) : 0;
         $('admin-badge').classList.toggle('hidden', !n);
         $('admin-badge').textContent = n > 99 ? '99+' : String(n);
@@ -1112,8 +1175,9 @@
         if (error) { console.error('Loading profile failed', error); return; }
         window.poodiesAuth.profile = data;
         // Admins (public.admins, checked by Supabase) get a shortcut to the moderation page.
-        const adm = await sb.rpc('is_admin');
+        const [adm, lv] = await Promise.all([sb.rpc('is_admin'), sb.rpc('my_level')]);
         window.poodiesAuth.isAdmin = !adm.error && adm.data === true;
+        window.poodiesAuth.level = !lv.error && lv.data && lv.data[0] ? lv.data[0] : null;
         notify();
         loadPending();
         // First visit after the magic link: ask for name, age and city.
@@ -1128,6 +1192,7 @@
           lastUserId = null;
           window.poodiesAuth.profile = null;
           window.poodiesAuth.isAdmin = false;
+          window.poodiesAuth.level = null;
           window.poodiesAuth.pending = 0;
           notify();
           return;
@@ -1148,6 +1213,38 @@
       }
 
       loginBtn.addEventListener('click', () => { setMsg(emailForm, ''); openDialog('email'); });
+
+      // "Continuar con Google": one tap, Supabase brings the person back here signed in.
+      // The button only shows once Google is switched on in Supabase (Authentication → Providers).
+      const googleBtn = $('auth-google'), googleMsg = $('auth-google-msg');
+      googleBtn.classList.add('hidden');
+      document.querySelector('.auth-or').classList.add('hidden');
+      fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } })
+        .then(r => r.ok ? r.json() : null)
+        .then(st => {
+          const on = !!(st && st.external && st.external.google);
+          googleBtn.classList.toggle('hidden', !on);
+          document.querySelector('.auth-or').classList.toggle('hidden', !on);
+        })
+        .catch(() => {});
+      googleBtn.addEventListener('click', async () => {
+        googleMsg.className = 'auth-msg'; googleMsg.textContent = '';
+        try { localStorage.setItem('poodies-remember', '1'); } catch (e) {}
+        googleBtn.disabled = true;
+        const { error } = await sb.auth.signInWithOAuth({ provider: 'google',
+          options: { redirectTo: location.origin + location.pathname } });
+        if (error) {
+          googleBtn.disabled = false;
+          console.error('Google login failed', error);
+          googleMsg.className = 'auth-msg err'; googleMsg.textContent = T().googleErr;
+        }
+      });
+      window.poodiesAuth.refreshLevel = async function () {
+        if (!window.poodiesAuth.user) return null;
+        const lv = await sb.rpc('my_level');
+        if (!lv.error && lv.data && lv.data[0]) { window.poodiesAuth.level = lv.data[0]; renderHeader(); }
+        return window.poodiesAuth.level;
+      };
       // "Hola, Marta" opens/closes the little menu; a click anywhere else closes it.
       const userDropdown = $('user-dropdown');
       const closeUserMenu = () => { userDropdown.classList.add('hidden'); helloBtn.setAttribute('aria-expanded', 'false'); };
@@ -1369,6 +1466,22 @@
           votes: (y, n) => y + ' de ' + n,
           sending: 'Enviando…',
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
+          thanksAdmin: '¡Publicada! Como eres del equipo, ya cuenta en el mapa.',
+          guestName: 'Tu nombre de pila',
+          guestPlaceholder: 'Por ejemplo: Marta',
+          guestHint: 'Puedes valorar sin cuenta. ',
+          guestLogin: 'Entra con Google y tu nota contará el doble ✓',
+          guestNameMissing: 'Escribe tu nombre de pila (solo el nombre)',
+          tooFast: 'Has enviado varias valoraciones muy seguidas. Espera unos minutos y vuelve a intentarlo.',
+          ratedBy: 'Valorado por',
+          verified: '✓ Verificado',
+          weightNote: 'Las valoraciones de usuarios verificados (✓) cuentan el doble en la nota.',
+          lastRated: d => 'Última valoración: ' + d,
+          ago: { now: 'ahora mismo', min: n => 'hace ' + n + ' min', h: n => 'hace ' + n + ' h', d: n => n === 1 ? 'ayer' : 'hace ' + n + ' días' },
+          levelNone: 'Aún sin título: consíguelo con tu primera valoración publicada.',
+          levelStats: (r, v) => r + (r === 1 ? ' valoración publicada' : ' valoraciones publicadas') + ' · ' + v + (v === 1 ? ' visita' : ' visitas'),
+          levelNext: (name, r, v) => 'Siguiente: ' + name + ' con ' + r + ' valoraciones o ' + v + ' visitas',
+          levelTop: '¡Has llegado al nivel más alto!',
           already: 'Ya has valorado este baño. ¡Gracias!',
           rateErr: 'No se ha podido enviar. Inténtalo de nuevo.',
           loginToRate: 'Entra para puntuar este baño',
@@ -1424,6 +1537,7 @@
           addOpenDup: 'Ver y puntuar ese baño',
           addSend: 'Añadir y enviar valoración',
           addThanks: '¡Gracias! Revisaremos el local y tu valoración antes de publicarlos en el mapa.',
+          addThanksAdmin: '¡Añadido y publicado en el mapa!',
           addExists: 'Este local ya está en Poodies o alguien lo ha propuesto y lo estamos revisando.',
           addLimit: 'Tienes muchos locales pendientes de revisión. Espera a que los revisemos.',
           addLogin: 'Entra para añadir un local',
@@ -1476,6 +1590,22 @@
           votes: (y, n) => y + ' of ' + n,
           sending: 'Sending…',
           thanks: "Thanks! We'll review your rating before publishing it.",
+          thanksAdmin: "Published! As a team member, it already counts on the map.",
+          guestName: 'Your first name',
+          guestPlaceholder: 'For example: Martha',
+          guestHint: 'You can rate without an account. ',
+          guestLogin: 'Log in with Google and your score counts double ✓',
+          guestNameMissing: 'Write your first name (just the name)',
+          tooFast: "You've sent several ratings in a row. Wait a few minutes and try again.",
+          ratedBy: 'Rated by',
+          verified: '✓ Verified',
+          weightNote: 'Ratings from verified users (✓) count double in the score.',
+          lastRated: d => 'Latest rating: ' + d,
+          ago: { now: 'just now', min: n => n + ' min ago', h: n => n + ' h ago', d: n => n === 1 ? 'yesterday' : n + ' days ago' },
+          levelNone: 'No title yet: earn it with your first published rating.',
+          levelStats: (r, v) => r + (r === 1 ? ' published rating' : ' published ratings') + ' · ' + v + (v === 1 ? ' view' : ' views'),
+          levelNext: (name, r, v) => 'Next: ' + name + ' at ' + r + ' ratings or ' + v + ' views',
+          levelTop: "You've reached the top level!",
           already: "You've already rated this bathroom. Thanks!",
           rateErr: "Couldn't send it. Please try again.",
           loginToRate: 'Log in to rate this bathroom',
@@ -1531,6 +1661,7 @@
           addOpenDup: 'See and rate that bathroom',
           addSend: 'Add and send rating',
           addThanks: "Thanks! We'll review the place and your rating before showing them on the map.",
+          addThanksAdmin: 'Added and published on the map!',
           addExists: "This place is already on Poodies, or someone proposed it and we're reviewing it.",
           addLimit: 'You have many places waiting for review. Please wait until we review them.',
           addLogin: 'Log in to add a place',
@@ -1640,8 +1771,60 @@
       }
       // Bathrooms the signed-in person has already rated (read from their own ratings).
       let myRated = new Set();
-      function rated(id) { return myRated.has(id); }
-      function markRated(id) { myRated.add(id); }
+      // Guests: the bathrooms rated from this browser (Supabase also checks it by device and IP).
+      function guestRated() { try { return JSON.parse(localStorage.getItem('poodies-guest-rated') || '{}'); } catch (e) { return {}; } }
+      function rated(id) {
+        if (window.poodiesAuth.user) return myRated.has(id);
+        const when = guestRated()[id];
+        return !!when && Date.now() - when < 30 * 864e5;
+      }
+      function markRated(id) {
+        if (window.poodiesAuth.user) { myRated.add(id); return; }
+        const all = guestRated(); all[id] = Date.now();
+        try { localStorage.setItem('poodies-guest-rated', JSON.stringify(all)); } catch (e) {}
+      }
+      // People who can rate or add places: signed in with a profile, or guests (not signed in) with a first name.
+      const isGuest = () => !window.poodiesAuth.user;
+      const canRate = () => !!window.poodiesAuth.profile || isGuest();
+      function guestNameValue() { try { return localStorage.getItem('poodies-guest-name') || ''; } catch (e) { return ''; } }
+      // First-name box shown above the form to guests, with a nudge to log in (their rating then counts double).
+      function guestBox() {
+        const t = T();
+        const box = el('div', 'guest-box');
+        const label = el('label');
+        label.appendChild(el('span', null, t.guestName));
+        const input = el('input');
+        input.type = 'text'; input.maxLength = 30; input.autocomplete = 'given-name'; input.placeholder = t.guestPlaceholder;
+        input.value = guestNameValue();
+        label.appendChild(input);
+        box.appendChild(label);
+        const hint = el('div', 'guest-hint', t.guestHint);
+        const login = el('button', 'link-btn', t.guestLogin);
+        login.type = 'button';
+        login.addEventListener('click', () => window.poodiesAuth.open());
+        hint.appendChild(login);
+        box.appendChild(hint);
+        box.getName = () => {
+          const v = input.value.replace(/\s+/g, ' ').trim();
+          if (v.length < 2 || v.length > 30 || /https?:|www\.|@/i.test(v)) { input.focus(); return null; }
+          try { localStorage.setItem('poodies-guest-name', v); } catch (e) {}
+          return v;
+        };
+        return box;
+      }
+      function guestAnswers(answers) {
+        const a = Object.assign({}, answers);
+        a.score = overallScore(answers);
+        if (a.comment) a.comment = a.comment.slice(0, COMMENT_MAX);
+        return a;
+      }
+      function ago(ts) {
+        const t = T(), mins = Math.max(0, Math.round((Date.now() - new Date(ts)) / 60000));
+        if (mins < 2) return t.ago.now;
+        if (mins < 60) return t.ago.min(mins);
+        if (mins < 24 * 60) return t.ago.h(Math.round(mins / 60));
+        return t.ago.d(Math.round(mins / 1440));
+      }
       async function loadMyRatings(user) {
         myRated = new Set();
         if (!user) return;
@@ -1802,11 +1985,13 @@
         const t = T();
         const box = el('div', 'detail-rate');
         const msg = el('div', 'rate-msg');
-        if (!window.poodiesAuth.profile) {
+        if (!canRate()) {
           const btn = el('button', 'rate-login', t.loginToRate);
           btn.type = 'button';
           btn.addEventListener('click', () => window.poodiesAuth.open());
           box.appendChild(btn);
+        } else if (rated(b.id) && isGuest()) {
+          msg.textContent = t.already;
         } else if (rated(b.id)) {
           msg.textContent = t.already;
           const edit = el('button', 'my-edit edit-mine', t.editMine);
@@ -1815,7 +2000,9 @@
           box.append(msg, edit);
           return box;
         } else {
-          box.appendChild(buildRateForm(t.send, (answers, form, sendBtn) => sendRating(b, answers, form, sendBtn, msg)));
+          const guest = isGuest() ? guestBox() : null;
+          if (guest) box.appendChild(guest);
+          box.appendChild(buildRateForm(t.send, (answers, form, sendBtn) => sendRating(b, answers, form, sendBtn, msg, guest)));
         }
         box.appendChild(msg);
         return box;
@@ -1864,6 +2051,7 @@
           side.setAttribute('aria-label', scoreText(b) + ' ' + t.outOf + ', ' + t.ratings(b.ratings_count));
         }
         side.appendChild(el('div', 'score-count', b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings));
+        if (b.last_rated_at) side.appendChild(el('div', 'score-count', t.lastRated(ago(b.last_rated_at))));
         const badges = el('div', 'detail-badges');
         detailBadges(b).forEach(x => badges.appendChild(x));
         side.appendChild(badges);
@@ -1942,7 +2130,46 @@
           }
         }
         if (b.pending) { detailEl.appendChild(el('div', 'pending-note', t.pending)); return; }
+        if (b.ratings_count) {
+          const raters = el('div', 'raters');
+          detailEl.appendChild(raters);
+          loadRaters(b, raters);
+        }
         detailEl.appendChild(ratingBlock(b));
+        countView(b);
+      }
+      // Who rated it lately: first name, ✓ for people with an account and their level.
+      const ratersCache = new Map();
+      async function loadRaters(b, box) {
+        let list = ratersCache.get(b.id);
+        if (!list) {
+          const { data, error } = await sb.rpc('bathroom_raters', { p_bathroom_id: b.id });
+          if (error) { console.error('Loading raters failed', error); return; }
+          list = data || [];
+          ratersCache.set(b.id, list);
+        }
+        const t = T();
+        box.innerHTML = '';
+        if (!list.length) return;
+        box.appendChild(el('div', 'detail-sub', t.ratedBy));
+        const levels = window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'];
+        list.forEach(r => {
+          const row = el('div', 'rater');
+          row.appendChild(el('strong', null, r.name));
+          if (r.verified) { row.append(' '); row.appendChild(el('span', 'verified', t.verified)); }
+          if (r.level) { row.append(' '); row.appendChild(el('span', 'level-tag', levels[r.level])); }
+          row.appendChild(el('span', 'when', ' · ' + ago(r.rated_at)));
+          box.appendChild(row);
+        });
+        if (list.some(r => r.verified)) box.appendChild(el('div', 'weight-note', t.weightNote));
+      }
+      // One view per bathroom and browser session (Supabase keeps one per device and day): feeds the raters' levels.
+      const viewed = new Set();
+      function countView(b) {
+        if (viewed.has(b.id)) return;
+        viewed.add(b.id);
+        sb.rpc('count_bathroom_view', { p_bathroom_id: b.id, p_device: window.poodiesDevice() })
+          .then(({ error }) => { if (error) console.error('Counting view failed', error); });
       }
 
       function select(b) {
@@ -1954,20 +2181,31 @@
         if (b) detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      async function sendRating(b, answers, form, sendBtn, msg) {
+      async function sendRating(b, answers, form, sendBtn, msg, guest) {
         const t = T();
+        let name = null;
+        if (guest) {
+          name = guest.getName();
+          if (!name) { msg.className = 'rate-msg err'; msg.textContent = t.guestNameMissing; return; }
+        }
         sendBtn.disabled = true;
         msg.className = 'rate-msg';
         msg.textContent = t.sending;
         const row = ratingRow(b.id, answers);
         try {
-          const { error } = await sb.from('ratings').insert(row);
+          const { error } = guest
+            ? await sb.rpc('guest_rate', { p_bathroom_id: b.id, p_answers: guestAnswers(answers), p_name: name, p_device: window.poodiesDevice() })
+            : await sb.from('ratings').insert(row);
           // 23505 = this person already rated this bathroom.
           if (error && error.code === 'P0001') { msg.className = 'rate-msg err'; msg.textContent = t.whyMissing; sendBtn.disabled = false; return; }
+          if (error && error.code === '22023') { msg.className = 'rate-msg err'; msg.textContent = t.guestNameMissing; sendBtn.disabled = false; return; }
+          if (error && (error.code === 'PT429' || error.status === 429)) { msg.className = 'rate-msg err'; msg.textContent = t.tooFast; sendBtn.disabled = false; return; }
           if (error && error.code !== '23505') throw error;
           markRated(b.id);
           form.remove();
-          msg.textContent = error ? t.already : t.thanks;
+          if (guest) guest.remove();
+          msg.textContent = error ? t.already : window.poodiesAuth.isAdmin ? t.thanksAdmin : t.thanks;
+          if (!error && window.poodiesAuth.isAdmin) loadBathrooms();
         } catch (err) {
           console.error('Rating failed', err);
           msg.className = 'rate-msg err';
@@ -1990,7 +2228,8 @@
         myBody.innerHTML = '';
         myBody.appendChild(el('p', 'auth-sub', t.myLoading));
         if (!myDlg.open) myDlg.showModal();
-        const { data, error } = await sb.rpc('my_ratings');
+        const [{ data, error }] = await Promise.all([sb.rpc('my_ratings'),
+          window.poodiesAuth.refreshLevel ? window.poodiesAuth.refreshLevel() : null]);
         if (error) {
           console.error('Loading my ratings failed', error);
           myBody.innerHTML = '';
@@ -2005,6 +2244,7 @@
         const t = T();
         myBody.innerHTML = '';
         if (note) myBody.appendChild(el('p', 'rate-msg', note));
+        myBody.appendChild(levelCard());
         if (!myList.length) { myBody.appendChild(el('p', 'auth-sub', t.myEmpty)); return; }
         const ul = el('ul', 'my-list');
         myList.forEach(r => {
@@ -2025,6 +2265,25 @@
           ul.appendChild(li);
         });
         myBody.appendChild(ul);
+      }
+      // My level: title, numbers and how far the next one is.
+      function levelCard() {
+        const t = T(), lv = window.poodiesAuth.level;
+        const names = window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'], steps = window.POODIES_LEVEL_STEPS;
+        const card = el('div', 'level-card');
+        if (!lv) return card;
+        const n = Number(lv.level) || 0, r = Number(lv.ratings_count) || 0, v = Number(lv.views) || 0;
+        card.appendChild(el('div', 'level-name', n ? names[n] : t.levelNone));
+        card.appendChild(el('div', 'level-next', t.levelStats(r, v)));
+        if (n >= 4) { card.appendChild(el('div', 'level-next', t.levelTop)); return card; }
+        const next = steps[n + 1];
+        if (n) card.appendChild(el('div', 'level-next', t.levelNext(names[n + 1], next.r, next.v)));
+        const pct = Math.min(100, Math.max(r / next.r, isFinite(next.v) ? v / next.v : 0) * 100);
+        const bar = el('div', 'level-bar'), fill = el('span');
+        fill.style.width = pct + '%';
+        bar.appendChild(fill);
+        card.appendChild(bar);
+        return card;
       }
       function renderMyEdit(r) {
         const t = T();
@@ -2336,19 +2595,19 @@
       function renderAdd() {
         const t = T();
         if (window.poodiesPoiReady) poiHint.update();
-        const marking = adding && addState === 'mark' && window.poodiesAuth.profile;
+        const marking = adding && addState === 'mark' && canRate();
         addEl.classList.toggle('hidden', !adding || marking);
         addEl.innerHTML = '';
         if (!adding || marking) return;
         addEl.appendChild(el('h3', null, t.addTitle));
-        if (!window.poodiesAuth.profile) {
+        if (!canRate()) {
           addEl.appendChild(el('p', 'add-help', t.addHelp));
           const btn = el('button', 'rate-login', t.addLogin);
           btn.type = 'button';
           btn.addEventListener('click', () => window.poodiesAuth.open());
           addEl.appendChild(btn);
         } else if (addState === 'done') {
-          addEl.appendChild(el('div', 'rate-msg', t.addThanks));
+          addEl.appendChild(el('div', 'rate-msg', addDoneAdmin ? t.addThanksAdmin : t.addThanks));
         } else if (addState === 'rate' && addChosen) {
           const pl = addChosen;
           const chosen = el('div', 'add-chosen');
@@ -2376,7 +2635,9 @@
           }
           if (!dup || !dup.pending) {
             const msg = el('div', 'rate-msg');
-            addEl.appendChild(buildRateForm(t.addSend, (answers, form, sendBtn) => sendNewPlace(pl, answers, form, sendBtn, msg)));
+            const guest = isGuest() ? guestBox() : null;
+            if (guest) addEl.appendChild(guest);
+            addEl.appendChild(buildRateForm(t.addSend, (answers, form, sendBtn) => sendNewPlace(pl, answers, form, sendBtn, msg, guest)));
             addEl.appendChild(msg);
           }
         } else {
@@ -2414,11 +2675,11 @@
         if (!adding && map.getZoom() >= TAP_ZOOM && window.poodiesAddReady !== false) {
           adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = '';
           selected = null; renderMarkers(); renderList(); renderDetail();
-          if (window.poodiesAuth.profile) searchAtPoint(e.latlng); else renderAdd();
+          if (canRate()) searchAtPoint(e.latlng); else renderAdd();
           addEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           return;
         }
-        if (!adding || addState === 'done' || !window.poodiesAuth.profile) return;
+        if (!adding || addState === 'done' || !canRate()) return;
         if (addState === 'mark') markPlace(e.latlng); else searchAtPoint(e.latlng);
       });
       // A place that is not on OpenStreetMap: the name is what the person searched for, the spot is where
@@ -2428,7 +2689,7 @@
         adding = true; addState = 'mark'; addChosen = null; addResults = []; addNote = '';
         selected = null; renderMarkers(); renderList(); renderDetail();
         renderAdd();
-        if (window.poodiesAuth.profile) setStatus('markHint');
+        if (canRate()) setStatus('markHint');
         document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       async function markPlace(latlng) {
@@ -2446,12 +2707,41 @@
         choosePlace(pl);
       }
 
-      async function sendNewPlace(pl, answers, form, sendBtn, msg) {
+      let addDoneAdmin = false;
+      async function sendNewPlace(pl, answers, form, sendBtn, msg, guest) {
         const t = T();
+        let name = null;
+        if (guest) {
+          name = guest.getName();
+          if (!name) { msg.className = 'rate-msg err'; msg.textContent = t.guestNameMissing; return; }
+        }
         sendBtn.disabled = true;
         msg.className = 'rate-msg';
         msg.textContent = t.sending;
+        addDoneAdmin = false;
         try {
+          if (guest) {
+            // Without an account: the place and its rating go in together, both pending review.
+            const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
+              osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category };
+            const { data: newId, error } = await sb.rpc('guest_add_place', { p_place: place, p_answers: guestAnswers(answers),
+              p_name: name, p_device: window.poodiesDevice() });
+            if (error) {
+              msg.className = 'rate-msg err';
+              sendBtn.disabled = false;
+              if (error.code === '23505') { msg.textContent = t.addExists; return; }
+              if (error.code === 'P0001') { msg.textContent = t.whyMissing; return; }
+              if (error.code === '22023') { msg.textContent = t.guestNameMissing; return; }
+              if (error.code === 'PT429' || error.status === 429) { msg.textContent = t.tooFast; return; }
+              throw error;
+            }
+            markRated(newId);
+            myPending.push(Object.assign({ pending: true, ratings_count: 0, id: newId }, place));
+            renderMarkers();
+            addState = 'done';
+            renderAdd();
+            return;
+          }
           const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
             osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category, status: 'pending',
             created_by: window.poodiesAuth.user.id };
@@ -2465,7 +2755,9 @@
           const { error: rErr } = await sb.from('ratings').insert(ratingRow(data.id, answers));
           if (rErr && rErr.code !== '23505') throw rErr;
           markRated(data.id);
-          myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
+          // Admins publish straight away (Supabase approves their places and ratings), so reload the map.
+          if (window.poodiesAuth.isAdmin) { addDoneAdmin = true; loadBathrooms(); }
+          else myPending.push(Object.assign({ pending: true, ratings_count: 0 }, data));
           renderMarkers();
           addState = 'done';
           renderAdd();
