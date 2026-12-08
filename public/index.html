@@ -229,18 +229,6 @@
     }
     .feature h3 { margin-bottom: 8px; font-size: 1.15rem; color: #1a202c; }
     .feature p { color: var(--muted); font-size: 0.95rem; }
-    /* Two actions (rate existing / add new) as tappable cards, then the community line as plain info */
-    .actions { display: grid; gap: 14px; padding: 40px 0 0; max-width: 720px; margin: 0 auto; }
-    a.action-card {
-      display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit;
-      background: var(--card); border: 2px solid var(--teal); border-radius: 16px; padding: 20px 22px;
-      box-shadow: 0 4px 12px rgba(89, 173, 176, 0.12); transition: transform .15s, background .15s;
-    }
-    a.action-card:hover, a.action-card:focus-visible { background: var(--lavender-soft); transform: translateY(-2px); }
-    .action-card .action-text { flex: 1; min-width: 0; }
-    .action-card h3 { font-size: 1.15rem; color: #1a202c; margin-bottom: 4px; }
-    .action-card p { color: var(--muted); font-size: 0.95rem; }
-    .action-card .go { flex: none; background: var(--teal); color: #fff; font-weight: 700; border-radius: 999px; padding: 8px 14px; font-size: 0.92rem; white-space: nowrap; }
     /* Information, not an action: plain text between thin rules, no card */
     .good-guest {
       max-width: 680px; margin: 40px auto 72px; padding: 22px 4px;
@@ -514,21 +502,23 @@
     /* Sign-in */
     .user-menu { position: relative; min-width: 0; display: flex; }
     .header-actions .lang-switch, .header-actions .admin-link { flex: none; }
-    /* Looks like a button (pill + arrow) so it is clear it opens a menu */
+    /* Account menu: a solid teal button with the person's initial and a big arrow, so it reads as a menu */
     .hello-btn {
-      display: inline-flex; align-items: center; gap: 6px; max-width: 190px; min-height: 34px;
-      background: #2d3748; border: 1px solid #4a5568; border-radius: 999px; color: #fff;
-      font-weight: 700; font-size: 0.9rem; cursor: pointer; padding: 6px 10px 6px 12px;
+      display: inline-flex; align-items: center; gap: 8px; max-width: 210px; min-height: 40px;
+      background: var(--teal); border: 2px solid var(--teal); border-radius: 999px; color: #fff;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; padding: 3px 10px 3px 3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
     .hello-btn.hidden { display: none; }
-    .hello-btn .hello-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hello-btn .hello-arrow {
-      flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff;
-      display: grid; place-items: center; transition: transform 0.15s ease;
+    .hello-btn .hello-avatar {
+      flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--teal-hover);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; text-transform: uppercase;
     }
-    .hello-btn .hello-arrow svg { width: 12px; height: 12px; display: block; }
+    .hello-btn .hello-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hello-btn .hello-arrow { flex: none; display: grid; place-items: center; transition: transform 0.15s ease; }
+    .hello-btn .hello-arrow svg { width: 16px; height: 16px; display: block; }
     .hello-btn[aria-expanded="true"] .hello-arrow { transform: rotate(180deg); }
-    .hello-btn:hover, .hello-btn[aria-expanded="true"] { border-color: var(--teal); background: #33404f; }
+    .hello-btn:hover, .hello-btn[aria-expanded="true"] { background: var(--teal-hover); border-color: #fff; }
     .user-dropdown {
       position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; min-width: 180px;
       background: #fff; border-radius: 10px; padding: 6px; box-shadow: 0 10px 30px rgba(26, 35, 50, 0.25);
@@ -540,6 +530,10 @@
       color: #1a202c; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .user-dropdown button:hover { background: #edf7f7; color: var(--teal); }
+    .user-dropdown button::before { display: inline-block; width: 1.6em; }
+    .user-dropdown #myrates-btn::before { content: '⭐'; }
+    .user-dropdown #profile-btn::before { content: '👤'; }
+    .user-dropdown .menu-logout::before { content: '🚪'; }
     .user-dropdown .menu-logout { border-top: 1px solid #e2e8f0; border-radius: 0 0 6px 6px; margin-top: 2px; color: #718096; }
     .admin-link {
       color: #fff; background: rgba(89, 173, 176, 0.25); border: 1px solid var(--teal); padding: 4px 10px; border-radius: 8px;
@@ -640,11 +634,12 @@
     .auth-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85rem; margin: 14px 0 10px; }
     .auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid #e2e8f0; }
     /* Rating without an account: first name + nudge to log in */
-    .guest-box { background: #fff; border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .guest-box { background: #fff; border: 2px solid var(--teal); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .guest-box .guest-title { font-weight: 800; color: var(--teal-hover); font-size: 1rem; margin-bottom: 8px; }
     .guest-box label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; }
     .guest-box input { padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fafafa; font-size: 1rem; }
     .guest-box .guest-hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
-    .guest-box .link-btn { background: none; border: none; color: var(--teal-hover); cursor: pointer; font-size: 0.82rem; text-decoration: underline; padding: 0; font-weight: 700; }
+    .guest-box .link-btn { background: none; border: none; color: var(--teal-hover); cursor: pointer; font-size: 0.82rem; text-decoration: underline; padding: 0; font-weight: 700; display: inline; text-align: left; }
     /* Who rated this place, with verified badge and level */
     .raters { margin-top: 12px; display: grid; gap: 4px; font-size: 0.88rem; }
     .raters .rater { color: var(--text); }
@@ -663,7 +658,9 @@
       .cta-form button { width: 100%; }
       .top-header .container { gap: 8px; }
       .logo-img { height: 24px; }
-      .hello-btn { max-width: 100%; font-size: 0.85rem; padding: 6px 6px 6px 10px; gap: 4px; }
+      .hello-btn { max-width: 100%; font-size: 0.85rem; padding: 2px 8px 2px 2px; gap: 6px; min-height: 36px; }
+      .hello-btn .hello-avatar { width: 28px; height: 28px; }
+      .hello-btn .hello-greet { display: none; }
       .header-actions { gap: 4px; }
       .lang-switch { margin-right: 0; }
       .lang-switch button { min-width: 32px; padding: 8px 6px; font-size: 0.8rem; }
@@ -684,7 +681,7 @@
         <button type="button" class="login-btn" id="login-btn" data-auth-i18n="login">Entrar</button>
         <!-- "Hola, Marta" opens a small menu: "Mis valoraciones", profile and log out -->
         <div class="user-menu">
-          <button type="button" class="hello-btn hidden" id="hello-btn" aria-haspopup="true" aria-expanded="false"><span class="hello-text" id="hello-text"></span><span class="hello-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span></button>
+          <button type="button" class="hello-btn hidden" id="hello-btn" aria-haspopup="true" aria-expanded="false"><span class="hello-avatar" id="hello-avatar" aria-hidden="true"></span><span class="hello-text" id="hello-text"></span><span class="hello-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4 6 8.5 10 4"/></svg></span></button>
           <div class="user-dropdown hidden" id="user-dropdown">
             <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
             <button type="button" id="profile-btn" data-auth-i18n="myProfile">Mi perfil</button>
@@ -827,22 +824,6 @@
 
     <!-- Features and tips (per language) -->
     <div class="lang lang-es">
-      <section class="actions">
-        <a class="action-card" href="#valorar">
-          <div class="action-text">
-            <h3>Valora baños existentes</h3>
-            <p>Papel, jabón, olor, limpieza y más. Elige un baño en el mapa y puntúalo.</p>
-          </div>
-          <span class="go">Valorar →</span>
-        </a>
-        <a class="action-card" href="#anadir">
-          <div class="action-text">
-            <h3>Añade baños nuevos</h3>
-            <p>¿Has estado en un baño aún sin puntuar? Añádelo.</p>
-          </div>
-          <span class="go">Añadir →</span>
-        </a>
-      </section>
       <aside class="good-guest">
         <h3>Poodies depende de todos</h3>
         <p>Un baño limpio es responsabilidad de todos.</p>
@@ -871,22 +852,6 @@
       </section>
     </div>
     <div class="lang lang-en hidden">
-      <section class="actions">
-        <a class="action-card" href="#valorar">
-          <div class="action-text">
-            <h3>Rate existing bathrooms</h3>
-            <p>Toilet paper, soap, smell, cleanliness and more. Pick a bathroom on the map and rate it.</p>
-          </div>
-          <span class="go">Rate →</span>
-        </a>
-        <a class="action-card" href="#anadir">
-          <div class="action-text">
-            <h3>Add new bathrooms</h3>
-            <p>Been to a bathroom that hasn't been rated yet? Add it.</p>
-          </div>
-          <span class="go">Add →</span>
-        </a>
-      </section>
       <aside class="good-guest">
         <h3>Poodies depends on all of us</h3>
         <p>A clean bathroom is everyone's responsibility.</p>
@@ -1154,7 +1119,14 @@
         helloBtn.classList.toggle('hidden', !profile);
         $('myrates-btn').classList.toggle('hidden', !profile);
         const lv = window.poodiesAuth.level;
-        if (profile) $('hello-text').textContent = T().hello(profile.name) + (lv && lv.level ? ' ' + window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'][lv.level].split(' ')[0] : '');
+        if (profile) $('hello-avatar').textContent = (profile.name || '?').trim().charAt(0);
+        if (profile) {
+          // "Hola, " is dropped on small phones so the name itself always fits.
+          const ht = $('hello-text'), greet = document.createElement('span');
+          greet.className = 'hello-greet'; greet.textContent = T().hello('');
+          ht.replaceChildren(greet, document.createTextNode(((profile.name || '').trim().split(/\s+/)[0] || '')
+            + (lv && lv.level ? ' ' + window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'][lv.level].split(' ')[0] : '')));
+        }
         helloBtn.title = lv && lv.level ? window.POODIES_LEVELS[currentLang === 'en' ? 'en' : 'es'][lv.level] : '';
         const n = (user && isAdmin) ? (window.poodiesAuth.pending || 0) : 0;
         $('admin-badge').classList.toggle('hidden', !n);
@@ -1449,7 +1421,7 @@
           noRatings: 'Sin valoraciones todavía',
           rateLabel: '¿Qué nota le das?',
           rateHelp: 'Puntúa cada apartado de 1 (horrible) a 5 (impecable).',
-          criteria: { smell: 'Olor', toilet: 'Limpieza del baño', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)' },
+          criteria: { smell: 'Olor', toilet: 'Limpieza del WC', floor: 'Limpieza del suelo', nice: 'Bonito y acogedor (bien diseñado)' },
           sizeLabel: 'Tamaño del baño', sizes: ['Pequeño', 'Mediano', 'Grande'],
           sizeIs: v => 'Tamaño: ' + ['pequeño', 'mediano', 'grande'][v - 1],
           paperLabel: '¿Hay papel higiénico?', soapLabel: '¿Hay jabón?',
@@ -1469,7 +1441,7 @@
           byCriteria: 'Nota por apartados',
           extrasSeen: 'Lo que dice la gente',
           scoreWords: ['Muy malo', 'Malo', 'Normal', 'Bueno', 'Muy bueno', 'Excelente'],
-          critShort: { smell: 'Olor', toilet: 'Limpieza baño', floor: 'Limpieza suelo', nice: 'Bonito' },
+          critShort: { smell: 'Olor', toilet: 'Limpieza WC', floor: 'Limpieza suelo', nice: 'Bonito' },
           extrasShort: { has_paper: 'Papel', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' },
           sizeShort: ['Pequeño', 'Mediano', 'Grande'],
           countShort: v => ['1 inodoro', '2 inodoros', '3 o más inodoros'][v - 1],
@@ -1482,8 +1454,9 @@
           thanksAdmin: '¡Publicada! Como eres del equipo, ya cuenta en el mapa.',
           guestName: 'Tu nombre de pila',
           guestPlaceholder: 'Por ejemplo: Marta',
-          guestHint: 'Puedes valorar sin cuenta. ',
-          guestLogin: 'Entra con Google y tu nota contará el doble ✓',
+          guestTitle: '✍️ Sin registrarte: solo tu nombre',
+          guestHint: 'Opcional: ',
+          guestLogin: 'entra con Google y tu nota contará el doble ✓',
           guestNameMissing: 'Escribe tu nombre de pila (solo el nombre)',
           tooFast: 'Has enviado varias valoraciones muy seguidas. Espera unos minutos y vuelve a intentarlo.',
           ratedBy: 'Valorado por',
@@ -1573,7 +1546,7 @@
           noRatings: 'No ratings yet',
           rateLabel: 'What score would you give it?',
           rateHelp: 'Rate each item from 1 (awful) to 5 (spotless).',
-          criteria: { smell: 'Smell', toilet: 'Bathroom cleanliness', floor: 'Floor cleanliness', nice: 'Nice and cosy (well designed)' },
+          criteria: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor cleanliness', nice: 'Nice and cosy (well designed)' },
           sizeLabel: 'Bathroom size', sizes: ['Small', 'Medium', 'Large'],
           sizeIs: v => 'Size: ' + ['small', 'medium', 'large'][v - 1],
           paperLabel: 'Is there toilet paper?', soapLabel: 'Is there soap?',
@@ -1593,7 +1566,7 @@
           byCriteria: 'Score by item',
           extrasSeen: 'What people say',
           scoreWords: ['Very bad', 'Bad', 'OK', 'Good', 'Very good', 'Excellent'],
-          critShort: { smell: 'Smell', toilet: 'Clean bathroom', floor: 'Clean floor', nice: 'Nice' },
+          critShort: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor cleanliness', nice: 'Nice' },
           extrasShort: { has_paper: 'Paper', has_soap: 'Soap', has_brush: 'Brush', has_hygiene_products: 'Pads', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer', has_lock: 'Lock', has_baby_changer: 'Baby changer', is_accessible: 'Accessible' },
           sizeShort: ['Small', 'Medium', 'Large'],
           countShort: v => ['1 toilet', '2 toilets', '3+ toilets'][v - 1],
@@ -1606,8 +1579,9 @@
           thanksAdmin: "Published! As a team member, it already counts on the map.",
           guestName: 'Your first name',
           guestPlaceholder: 'For example: Martha',
-          guestHint: 'You can rate without an account. ',
-          guestLogin: 'Log in with Google and your score counts double ✓',
+          guestTitle: '✍️ No account needed: just your first name',
+          guestHint: 'Optional: ',
+          guestLogin: 'log in with Google and your score counts double ✓',
           guestNameMissing: 'Write your first name (just the name)',
           tooFast: "You've sent several ratings in a row. Wait a few minutes and try again.",
           ratedBy: 'Rated by',
@@ -1787,23 +1761,25 @@
       // Guests: the bathrooms rated from this browser (Supabase also checks it by device and IP).
       function guestRated() { try { return JSON.parse(localStorage.getItem('poodies-guest-rated') || '{}'); } catch (e) { return {}; } }
       function rated(id) {
-        if (window.poodiesAuth.user) return myRated.has(id);
+        if (window.poodiesAuth.profile) return myRated.has(id);
         const when = guestRated()[id];
         return !!when && Date.now() - when < 30 * 864e5;
       }
       function markRated(id) {
-        if (window.poodiesAuth.user) { myRated.add(id); return; }
+        if (window.poodiesAuth.profile) { myRated.add(id); return; }
         const all = guestRated(); all[id] = Date.now();
         try { localStorage.setItem('poodies-guest-rated', JSON.stringify(all)); } catch (e) {}
       }
-      // People who can rate or add places: signed in with a profile, or guests (not signed in) with a first name.
-      const isGuest = () => !window.poodiesAuth.user;
-      const canRate = () => !!window.poodiesAuth.profile || isGuest();
+      // Anyone can rate: people without a profile (not signed in, or signed in but the profile is missing
+      // or failed to load) rate as guests with just a first name.
+      const isGuest = () => !window.poodiesAuth.profile;
+      const canRate = () => true;
       function guestNameValue() { try { return localStorage.getItem('poodies-guest-name') || ''; } catch (e) { return ''; } }
       // First-name box shown above the form to guests, with a nudge to log in (their rating then counts double).
       function guestBox() {
         const t = T();
         const box = el('div', 'guest-box');
+        box.appendChild(el('div', 'guest-title', t.guestTitle));
         const label = el('label');
         label.appendChild(el('span', null, t.guestName));
         const input = el('input');
@@ -2538,7 +2514,11 @@
       }
       function catLabel(c) { return (c && T().cats[c]) || ''; }
       async function photon(path) {
-        const res = await fetch(PHOTON + path + PLACE_TAGS.map(x => '&osm_tag=' + encodeURIComponent(x)).join(''));
+        // Photon is a free public server that sometimes refuses or hangs: give up after 6 s.
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+        let res;
+        try { res = await fetch(PHOTON + path + PLACE_TAGS.map(x => '&osm_tag=' + encodeURIComponent(x)).join(''), { signal: ctl.signal }); }
+        finally { clearTimeout(timer); }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const seen = new Set();
@@ -2808,6 +2788,39 @@
           category: (g.amenity || '').slice(0, 40) || null
         };
       }
+      // Places whose name contains the text typed, within 20 km (backup for the search bar when Photon fails).
+      // Accents and capitals don't matter: "cafe" finds "Café".
+      const ACCENTS = { a: 'aàáâä', e: 'eèéêë', i: 'iìíîï', o: 'oòóôö', u: 'uùúûü', n: 'nñ', c: 'cç' };
+      function nameRegex(text) {
+        return normName(text).split(' ').filter(Boolean).map(w => [...w].map(ch => ACCENTS[ch] ? '[' + ACCENTS[ch] + ']' : ch).join(''))
+          .join('.*');
+      }
+      async function overpassByName(text, near) {
+        const re = nameRegex(text);
+        if (!re) return [];
+        const around = '(around:20000,' + near.lat.toFixed(5) + ',' + near.lng.toFixed(5) + ')';
+        const f = '["name"~"' + re + '",i]';
+        const q = '[out:json][timeout:15];(' +
+          'nwr' + f + '["amenity"~"^(' + POI_KINDS + '|fuel|library|cinema|theatre|arts_centre|marketplace|toilets)$"]' + around + ';' +
+          'nwr' + f + '["shop"~"^(mall|department_store|supermarket|bakery)$"]' + around + ';' +
+          'nwr' + f + '["tourism"~"^(hotel|hostel|museum|attraction|gallery)$"]' + around + ';' +
+          'nwr' + f + '["railway"="station"]' + around + ';' +
+          ');out center tags 40;';
+        const data = await overpass(q);
+        const seen = new Set();
+        return (data.elements || []).map(e => {
+          const pl = placeFromOsm(e);
+          const g = e.tags || {};
+          pl.category = (g.amenity || g.shop || g.tourism || (g.railway ? 'station' : '') || '').slice(0, 40) || null;
+          pl.text = [pl.name, g['addr:street'], g['addr:city']].filter(Boolean).join(' ');
+          return pl;
+        }).filter(pl => {
+          const key = pl.osm_type + pl.osm_id;
+          if (!pl.name || pl.lat == null || !pl.osm_type || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).sort((a, b) => distanceKm(near, a) - distanceKm(near, b)).slice(0, 15);
+      }
       // One request at a time, main server first and then the mirror.
       function overpass(q) {
         const ask = async () => {
@@ -2986,11 +2999,17 @@
           try {
             const near = me || c;
             const ask = text => photon('api/?q=' + encodeURIComponent(text) + '&lat=' + near.lat.toFixed(5) + '&lon=' + near.lng.toFixed(5) + '&limit=15');
-            remote = await ask(q);
+            // When Photon is down or finds nothing, look the name up in OpenStreetMap through Overpass.
+            let photonErr = null;
+            try { remote = await ask(q); } catch (err) { photonErr = err; console.error('Photon search failed', err); remote = []; }
+            if (!remote.length) {
+              try { remote = await overpassByName(q, near); }
+              catch (err) { console.error('Overpass name search failed', err); if (photonErr) throw photonErr; }
+            }
             // "Saona Aribau": the map data calls it "Saona" (Aribau is the street), so if the whole
             // text finds little, also search with fewer words and put the ones that match the rest first.
             const words = q.split(/\s+/).filter(Boolean);
-            if (remote.length < 3 && words.length > 1) {
+            if (!photonErr && remote.length < 3 && words.length > 1) {
               const seen = new Set(remote.map(pl => pl.osm_type + pl.osm_id));
               for (let n = words.length - 1; n >= 1 && remote.length < 10; n--) {
                 (await ask(words.slice(0, n).join(' '))).forEach(pl => {
@@ -2998,6 +3017,7 @@
                 });
               }
             }
+            if (seq !== barSeq) return;
             const qWords = normName(q).split(' ').filter(w => w.length > 2);
             const hits = pl => { const tx = normName(pl.text); return qWords.filter(w => tx.includes(w)).length; };
             remote = remote.map((pl, i) => ({ pl, i, h: hits(pl) }))
@@ -3029,7 +3049,7 @@
         myPending = data.map(b => Object.assign({ pending: true, ratings_count: 0 }, b));
       }
 
-      // Links from the cards under the map: #valorar (rate existing) and #anadir (add new).
+      // Links #valorar (rate existing) and #anadir (add new), e.g. from shared links.
       function followHash(hash) {
         if (typeof hash !== 'string') hash = location.hash;
         if (hash === '#anadir') {
@@ -3052,12 +3072,6 @@
         }
       }
       window.addEventListener('hashchange', followHash);
-      // Tapping the same card twice should work too (the hash does not change then).
-      // The cards act directly and leave the address alone, so reloading the page never reopens these lists.
-      document.querySelectorAll('a.action-card').forEach(a => a.addEventListener('click', e => {
-        e.preventDefault();
-        followHash(a.getAttribute('href'));
-      }));
 
       window.onAuthChange = async function (auth) {
         map.closePopup();
@@ -3096,7 +3110,6 @@
           const res = await fetch(SUPABASE_URL + '/rest/v1/bathrooms?select=status&limit=1', { headers: { 'apikey': SUPABASE_KEY } });
           if (res.ok) return;
         } catch (err) { /* keep the option if the check itself fails to run */ return; }
-        document.querySelectorAll('a.action-card[href="#anadir"]').forEach(a => { a.style.display = 'none'; });
         window.poodiesAddReady = false;
       }
       checkAddReady();
