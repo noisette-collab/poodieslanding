@@ -155,7 +155,7 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
     });
 
-    const CRITERIA = { smell: 'Olor', toilet: 'WC', floor: 'Suelo', nice: 'Bonito', size: 'Tamaño (antiguo)', paper: 'Papel (antiguo)', soap: 'Jabón (antiguo)' };
+    const CRITERIA = { smell: 'Olor', toilet: 'Limpieza WC', floor: 'Limpieza suelo', nice: 'Bonito', size: 'Tamaño (antiguo)', paper: 'Papel (antiguo)', soap: 'Jabón (antiguo)' };
     // Same weights as public.rating_value in Supabase. "paper" (1-5) is only in old ratings and no longer weighs.
     const WEIGHTS = { smell: 3, toilet: 3, floor: 2, nice: 1 };
     const SIZES = ['Pequeño', 'Mediano', 'Grande'], SIZE_ADJUST = { 1: -0.2, 2: 0, 3: 0.2 };
