@@ -2520,9 +2520,11 @@
         try { res = await fetch(PHOTON + path + PLACE_TAGS.map(x => '&osm_tag=' + encodeURIComponent(x)).join(''), { signal: ctl.signal }); }
         finally { clearTimeout(timer); }
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        return photonPlaces((await res.json()).features);
+      }
+      function photonPlaces(features) {
         const seen = new Set();
-        return (data.features || []).map(placeFromFeature).filter(pl => {
+        return (features || []).map(placeFromFeature).filter(pl => {
           const key = pl.osm_type + pl.osm_id;
           if (!pl.name || !pl.osm_id || !['N', 'W', 'R'].includes(pl.osm_type) || seen.has(key)) return false;
           seen.add(key);
@@ -2807,8 +2809,11 @@
           'nwr' + f + '["railway"="station"]' + around + ';' +
           ');out center tags 40;';
         const data = await overpass(q, isStale);
+        return osmPlaces(data.elements, near);
+      }
+      function osmPlaces(elements, near) {
         const seen = new Set();
-        return (data.elements || []).map(e => {
+        return (elements || []).map(e => {
           const pl = placeFromOsm(e);
           const g = e.tags || {};
           pl.category = (g.amenity || g.shop || g.tourism || (g.railway ? 'station' : '') || '').slice(0, 40) || null;
@@ -3026,6 +3031,24 @@
             const note = remote.length || !done ? (done ? '' : T().addSearching) : (photonFailed && overpassFailed ? T().addErr : '');
             renderDrop(q, local, remote, note, true, !done);
           };
+          // First ask Poodies' own server (Supabase function "places"), which calls both services with a proper
+          // User-Agent; if it doesn't answer, the browser asks them directly.
+          try {
+            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+            const res = await fetch(SUPABASE_URL + '/functions/v1/places?q=' + encodeURIComponent(q) + '&lat=' + near.lat.toFixed(4)
+              + '&lon=' + near.lng.toFixed(4), { headers: { apikey: SUPABASE_KEY }, signal: ctl.signal }).finally(() => clearTimeout(timer));
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (seq !== barSeq) return;
+            fromPhoton = photonPlaces(data.photon && data.photon.features);
+            fromOverpass = osmPlaces(data.overpass && data.overpass.elements, near);
+            if (fromPhoton.length || fromOverpass.length || (data.photon.status === 200 && data.overpass.status === 200)) { show(); return; }
+            console.error('Place search on the server found nothing usable', data.photon.status, data.overpass.status);
+            fromPhoton = fromOverpass = null;
+          } catch (err) {
+            if (seq !== barSeq) return;
+            console.error('Place search on the server failed', err);
+          }
           const photonJob = (async () => {
             let found = await ask(q);
             // "Saona Aribau": the map data calls it "Saona" (Aribau is the street), so if the whole
