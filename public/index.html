@@ -2795,7 +2795,7 @@
         return normName(text).split(' ').filter(Boolean).map(w => [...w].map(ch => ACCENTS[ch] ? '[' + ACCENTS[ch] + ']' : ch).join(''))
           .join('.*');
       }
-      async function overpassByName(text, near) {
+      async function overpassByName(text, near, isStale) {
         const re = nameRegex(text);
         if (!re) return [];
         const around = '(around:20000,' + near.lat.toFixed(5) + ',' + near.lng.toFixed(5) + ')';
@@ -2806,7 +2806,7 @@
           'nwr' + f + '["tourism"~"^(hotel|hostel|museum|attraction|gallery)$"]' + around + ';' +
           'nwr' + f + '["railway"="station"]' + around + ';' +
           ');out center tags 40;';
-        const data = await overpass(q);
+        const data = await overpass(q, isStale);
         const seen = new Set();
         return (data.elements || []).map(e => {
           const pl = placeFromOsm(e);
@@ -2822,8 +2822,10 @@
         }).sort((a, b) => distanceKm(near, a) - distanceKm(near, b)).slice(0, 15);
       }
       // One request at a time, main server first and then the mirror.
-      function overpass(q) {
+      function overpass(q, isStale) {
         const ask = async () => {
+          // A search the person has already typed past is dropped before it is sent.
+          if (isStale && isStale()) throw new Error('stale');
           let lastErr;
           for (const url of OVERPASS) {
             try {
@@ -2989,46 +2991,60 @@
         const nq = normName(q);
         const c = map.getCenter();
         const all = bathrooms.concat(myPending);
-        const local = all.filter(b => normName(b.name + ' ' + (b.city || '')).includes(nq))
+        const nWords = nq.split(' ').filter(Boolean);
+        // A place on Poodies matches when its name has one of the words and every word is in its name, street or
+        // city ("bar" alone doesn't list every place in Barcelona).
+        const local = all.filter(b => {
+          const nm = normName(b.name), tx = nm + ' ' + normName((b.address || '') + ' ' + (b.city || ''));
+          return nWords.some(w => nm.includes(w)) && nWords.every(w => tx.includes(w));
+        })
           .sort((a, b) => distanceKm(c, a) - distanceKm(c, b)).slice(0, 5);
         const canAdd = window.poodiesAddReady !== false;
         renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '', canAdd, true);
         if (q.length < 3 || !canAdd) return;
         barTimer = setTimeout(async () => {
-          let remote = [], note = '';
-          try {
-            const near = me || c;
-            const ask = text => photon('api/?q=' + encodeURIComponent(text) + '&lat=' + near.lat.toFixed(5) + '&lon=' + near.lng.toFixed(5) + '&limit=15');
-            // When Photon is down or finds nothing, look the name up in OpenStreetMap through Overpass.
-            let photonErr = null;
-            try { remote = await ask(q); } catch (err) { photonErr = err; console.error('Photon search failed', err); remote = []; }
-            if (!remote.length) {
-              try { remote = await overpassByName(q, near); }
-              catch (err) { console.error('Overpass name search failed', err); if (photonErr) throw photonErr; }
-            }
+          // Two OpenStreetMap sources at once, so every bar or restaurant shows up even when one is slow or down:
+          // Photon (fast, whole world) and Overpass (places near you whose name matches). The list is shown as
+          // soon as the first answers and completed when the second arrives.
+          const near = me || c;
+          const ask = text => photon('api/?q=' + encodeURIComponent(text) + '&lat=' + near.lat.toFixed(5) + '&lon=' + near.lng.toFixed(5) + '&limit=15');
+          const qWords = normName(q).split(' ').filter(w => w.length > 2);
+          const hits = pl => { const tx = normName(pl.text); return qWords.filter(w => tx.includes(w)).length; };
+          let fromPhoton = null, fromOverpass = null, photonFailed = false, overpassFailed = false;
+          const show = () => {
+            if (seq !== barSeq) return;
+            const seen = new Set(), all = [];
+            (fromPhoton || []).concat(fromOverpass || []).forEach(pl => {
+              const key = pl.osm_type + pl.osm_id;
+              if (seen.has(key)) return;
+              seen.add(key); all.push(pl);
+            });
+            const remote = all.map((pl, i) => ({ pl, i, h: hits(pl), d: distanceKm(near, pl) }))
+              .sort((a, b) => (b.h - a.h) || (a.d - b.d)).map(x => x.pl)
+              .filter(pl => !existingMatch(pl)).slice(0, 10);
+            const done = (fromPhoton || photonFailed) && (fromOverpass || overpassFailed);
+            const note = remote.length || !done ? (done ? '' : T().addSearching) : (photonFailed && overpassFailed ? T().addErr : '');
+            renderDrop(q, local, remote, note, true, !done);
+          };
+          const photonJob = (async () => {
+            let found = await ask(q);
             // "Saona Aribau": the map data calls it "Saona" (Aribau is the street), so if the whole
-            // text finds little, also search with fewer words and put the ones that match the rest first.
+            // text finds little, also search with fewer words.
             const words = q.split(/\s+/).filter(Boolean);
-            if (!photonErr && remote.length < 3 && words.length > 1) {
-              const seen = new Set(remote.map(pl => pl.osm_type + pl.osm_id));
-              for (let n = words.length - 1; n >= 1 && remote.length < 10; n--) {
+            if (found.length < 3 && words.length > 1) {
+              const seen = new Set(found.map(pl => pl.osm_type + pl.osm_id));
+              for (let n = words.length - 1; n >= 1 && found.length < 10; n--) {
                 (await ask(words.slice(0, n).join(' '))).forEach(pl => {
-                  if (!seen.has(pl.osm_type + pl.osm_id)) { seen.add(pl.osm_type + pl.osm_id); remote.push(pl); }
+                  if (!seen.has(pl.osm_type + pl.osm_id)) { seen.add(pl.osm_type + pl.osm_id); found.push(pl); }
                 });
               }
             }
-            if (seq !== barSeq) return;
-            const qWords = normName(q).split(' ').filter(w => w.length > 2);
-            const hits = pl => { const tx = normName(pl.text); return qWords.filter(w => tx.includes(w)).length; };
-            remote = remote.map((pl, i) => ({ pl, i, h: hits(pl) }))
-              .sort((a, b) => (b.h - a.h) || (a.i - b.i)).map(x => x.pl);
-            remote = remote.filter(pl => !existingMatch(pl)).slice(0, 6);
-          } catch (err) {
-            console.error('Place search failed', err);
-            note = T().addErr;
-          }
-          if (seq === barSeq) renderDrop(q, local, remote, note, true);
-        }, 300);
+            return found;
+          })().then(r => { fromPhoton = r; }, err => { photonFailed = true; console.error('Photon search failed', err); });
+          const overpassJob = overpassByName(q, near, () => seq !== barSeq)
+            .then(r => { fromOverpass = r; }, err => { overpassFailed = true; console.error('Overpass name search failed', err); });
+          photonJob.then(show); overpassJob.then(show);
+        }, 400);
       }
       searchInput.addEventListener('input', runSearch);
       searchInput.addEventListener('focus', () => { if (searchInput.value.trim().length >= 2) runSearch(); });
