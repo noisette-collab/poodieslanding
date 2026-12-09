@@ -2926,6 +2926,14 @@
       });
       searchInput.addEventListener('input', () => { updateClear(); if (searchInput.value) searchHint.classList.add('hidden'); });
       let barSeq = 0, barTimer = null;
+      // Google Maps bills a search session (the letters typed + the place picked) as one: same token until a pick.
+      let gSession = null;
+      function googleSession(end) {
+        if (!gSession) gSession = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+        const t = gSession;
+        if (end) gSession = null;
+        return t;
+      }
       const normName = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       function hideDrop() { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; }
       function renderDrop(q, local, remote, note, offerManual, searching) {
@@ -2959,7 +2967,24 @@
             info.appendChild(el('span', 'r-name', pl.name));
             info.appendChild(el('span', 'r-meta', [catLabel(pl.category), pl.address, pl.city].filter(Boolean).join(' · ')));
             btn.appendChild(info);
-            btn.addEventListener('click', () => { hideDrop(); searchInput.value = pl.name; updateClear(); searchHint.classList.add('hidden'); searchInput.blur(); openAdd(pl); });
+            btn.addEventListener('click', async () => {
+              hideDrop(); searchInput.value = pl.name; updateClear(); searchHint.classList.add('hidden'); searchInput.blur();
+              if (pl.google_id && pl.lat == null) {
+                // A place from Google Maps: ask for its exact spot and address only now that it was picked.
+                try {
+                  const res = await fetch(SUPABASE_URL + '/functions/v1/places?place_id=' + encodeURIComponent(pl.google_id)
+                    + '&session=' + googleSession(true) + '&lang=' + (currentLang === 'en' ? 'en' : 'es'), { headers: { apikey: SUPABASE_KEY } });
+                  const d = await res.json();
+                  if (!res.ok || !d.place || d.place.lat == null) throw new Error('HTTP ' + res.status);
+                  Object.assign(pl, { lat: d.place.lat, lng: d.place.lng, address: d.place.address || pl.address, city: d.place.city || null });
+                } catch (err) {
+                  console.error('Loading the place failed', err);
+                  startMark(pl.name);
+                  return;
+                }
+              }
+              openAdd(pl);
+            });
             dropEl.appendChild(btn);
           });
         }
@@ -3034,20 +3059,24 @@
             const note = remote.length || !done ? (done ? '' : T().addSearching) : (photonFailed && overpassFailed ? T().addErr : '');
             renderDrop(q, local, remote, note, true, !done);
           };
-          // First ask Poodies' own server (Supabase function "places"), which calls both services with a proper
-          // User-Agent; if it doesn't answer, the browser asks them directly.
+          // First ask Poodies' own server (Supabase function "places"), which searches Google Maps.
+          // If it doesn't answer, the browser tries the free OpenStreetMap services directly.
           try {
-            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
             const res = await fetch(SUPABASE_URL + '/functions/v1/places?q=' + encodeURIComponent(q) + '&lat=' + near.lat.toFixed(4)
-              + '&lon=' + near.lng.toFixed(4), { headers: { apikey: SUPABASE_KEY }, signal: ctl.signal }).finally(() => clearTimeout(timer));
+              + '&lon=' + near.lng.toFixed(4) + '&session=' + googleSession() + '&lang=' + (currentLang === 'en' ? 'en' : 'es'),
+              { headers: { apikey: SUPABASE_KEY }, signal: ctl.signal }).finally(() => clearTimeout(timer));
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (seq !== barSeq) return;
-            fromPhoton = photonPlaces(data.photon && data.photon.features);
-            fromOverpass = osmPlaces(data.overpass && data.overpass.elements, near);
-            if (fromPhoton.length || fromOverpass.length || (data.photon.status === 200 && data.overpass.status === 200)) { show(); return; }
-            console.error('Place search on the server found nothing usable', data.photon.status, data.overpass.status);
-            fromPhoton = fromOverpass = null;
+            if (!data.google || data.google.status !== 200) throw new Error('Google search: ' + JSON.stringify(data.google || data).slice(0, 200));
+            const taken = new Set(local.map(b => normName(b.name)));
+            const remote = (data.google.places || []).filter(pl => pl.name && !taken.has(normName(pl.name))).map(pl => ({
+              name: pl.name.slice(0, 120), address: pl.address || null, city: null, lat: null, lng: null,
+              osm_type: null, osm_id: null, google_id: pl.id, category: pl.category || null, text: pl.name + ' ' + (pl.address || '')
+            })).slice(0, 10);
+            renderDrop(q, local, remote, '', true, false);
+            return;
           } catch (err) {
             if (seq !== barSeq) return;
             console.error('Place search on the server failed', err);
