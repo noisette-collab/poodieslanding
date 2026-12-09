@@ -58,7 +58,7 @@ async function suggest(q: string, lat: number, lon: number, session: string, lan
       locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: 30000 } },
     }),
   });
-  if (!r.ok) return { status: r.status, error: (await r.text()).slice(0, 300), places: [] };
+  if (!r.ok) return { status: r.status, error: (await r.text()).slice(0, 1500), places: [] };
   const d = await r.json();
   const places = (d.suggestions || []).map((s: any) => s.placePrediction).filter(Boolean)
     // Businesses and landmarks only: no streets, towns or postcodes.
@@ -78,7 +78,7 @@ async function details(id: string, session: string, lang: string) {
   const r = await google('https://places.googleapis.com/v1/places/' + encodeURIComponent(id) + '?' + qs, {
     headers: { 'X-Goog-Api-Key': KEY, 'X-Goog-FieldMask': 'location,formattedAddress,addressComponents' },
   });
-  if (!r.ok) return { status: r.status, error: (await r.text()).slice(0, 300) };
+  if (!r.ok) return { status: r.status, error: (await r.text()).slice(0, 1500) };
   const d = await r.json();
   const comps: any[] = d.addressComponents || [];
   const pick = (type: string) => comps.find((c) => (c.types || []).includes(type))?.longText;
