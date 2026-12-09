@@ -2834,8 +2834,10 @@
           let lastErr;
           for (const url of OVERPASS) {
             try {
-              const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+              // Overpass can hang for a long time when busy: give up after 10 s and try the next server.
+              const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+              const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl.signal,
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).finally(() => clearTimeout(timer));
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return await res.json();
             } catch (err) { lastErr = err; }
@@ -2999,10 +3001,11 @@
         const nWords = nq.split(' ').filter(Boolean);
         // A place on Poodies matches when its name has one of the words and every word is in its name, street or
         // city ("bar" alone doesn't list every place in Barcelona).
-        const local = all.filter(b => {
-          const nm = normName(b.name), tx = nm + ' ' + normName((b.address || '') + ' ' + (b.city || ''));
-          return nWords.some(w => nm.includes(w)) && nWords.every(w => tx.includes(w));
-        })
+        const inAll = b => { const tx = normName(b.name + ' ' + (b.address || '') + ' ' + (b.city || '')); return nWords.every(w => tx.includes(w)); };
+        const inName = b => nWords.some(w => normName(b.name).includes(w));
+        // Typing a city or street ("Sitges", "Provença") lists the places there; otherwise name matches go first.
+        const byName = all.filter(b => inName(b) && inAll(b));
+        const local = (byName.length ? byName : all.filter(inAll))
           .sort((a, b) => distanceKm(c, a) - distanceKm(c, b)).slice(0, 5);
         const canAdd = window.poodiesAddReady !== false;
         renderDrop(q, local, [], q.length >= 3 && canAdd ? T().addSearching : '', canAdd, true);
