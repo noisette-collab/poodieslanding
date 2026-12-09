@@ -10,6 +10,19 @@
 // Billing: suggestions + the picked place's details in one session count as one session; only
 // "Essentials" fields are asked (location, address), never the name, so details stay in the cheapest tier.
 const KEY = Deno.env.get('GOOGLE_MAPS_KEY') || '';
+// Daily caps so Poodies stays inside Google's free usage (10,000 a month of each); counted in public.places_usage.
+const CAP = { suggest: 300, details: 300 };
+async function underCap(kind: 'suggest' | 'details') {
+  try {
+    const r = await fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/places_take', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
+        Authorization: 'Bearer ' + (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '') },
+      body: JSON.stringify({ p_kind: kind, p_cap: CAP[kind] }),
+    });
+    return r.ok && (await r.json()) === true;
+  } catch { return false; }  // if the count can't be checked, don't spend
+}
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -82,12 +95,13 @@ async function details(id: string, session: string, lang: string) {
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (!KEY) return json({ error: 'GOOGLE_MAPS_KEY is not set' }, 503);
+  if (!KEY) return json({ google: { status: 503, error: 'GOOGLE_MAPS_KEY is not set', places: [] } });
   const u = new URL(req.url);
   const lang = u.searchParams.get('lang') === 'en' ? 'en' : 'es';
   const session = (u.searchParams.get('session') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   const placeId = (u.searchParams.get('place_id') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 300);
   if (placeId) {
+    if (!(await underCap('details'))) return json({ error: 'daily limit reached' }, 429);
     const r = await details(placeId, session, lang);
     return r.status === 200 ? json(r) : json({ error: r.error }, 502);
   }
@@ -96,5 +110,6 @@ Deno.serve(async (req: Request) => {
   if (q.length < 2 || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     return json({ error: 'q, lat and lon are needed' }, 400);
   }
+  if (!(await underCap('suggest'))) return json({ google: { status: 429, error: 'daily limit reached', places: [] } });
   return json({ google: await suggest(q, lat, lon, session, lang) });
 });
