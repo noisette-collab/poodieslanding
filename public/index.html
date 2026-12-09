@@ -67,7 +67,6 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
   <style>
     :root {
       --bg: #ffffff;
@@ -374,6 +373,12 @@
     .map-compass a { display: flex; align-items: center; justify-content: center; background: #fff; }
     .map-compass svg { transition: transform .15s; }
     .map-compass.is-rotated a { background: #fff4d6; }
+    .tap-ring { width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 3px solid #59adb0; background: rgba(89,173,176,0.2); }
+    .tap-ring.is-chosen { border-width: 4px; background: rgba(89,173,176,0.35); }
+    /* Google Maps: our controls sit like Google's own buttons. */
+    .gmap .gmap-control { margin: 10px; }
+    .gmap .map-compass a { width: 40px; height: 40px; border-radius: 2px; box-shadow: rgba(0,0,0,0.3) 0 1px 4px -1px; cursor: pointer; }
+    .gmap .poi-hint { margin-bottom: 28px; }
     #bath-map {
       height: min(60vh, 460px); min-height: 320px; border-radius: 16px; border: 1px solid var(--border);
       box-shadow: 0 4px 12px rgba(89, 173, 176, 0.08); z-index: 0;
@@ -1400,12 +1405,12 @@
       window.onAuthLang();
     })();
   </script>
-  <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
-  <script src="vendor/leaflet-rotate-0.2.8/leaflet-rotate.js"></script>
+  <script src="map.js?v=1"></script>
   <script>
-    // Bathroom map. Bathrooms and their average score come from the "bathrooms_map" view in Supabase.
+    // Bathroom map (Google Maps, or OpenStreetMap as a backup: see map.js). Bathrooms and their average score come from the
+    // "bathrooms_map" view in Supabase.
     // Signed-in visitors rate each bathroom per item (1-5); the rating is saved as "pending" and only counts once the team approves it.
-    (function () {
+    (async function () {
       const MAP_TEXT = {
         es: {
           mapTitle: 'Baños cerca de ti',
@@ -1686,38 +1691,24 @@
 
       // Two-finger twist rotates the map (shift + drag on a computer), so people
       // can line it up with the street they are standing on. Pins stay upright.
-      const map = L.map(mapEl, {
-        scrollWheelZoom: false, rotate: true, touchRotate: true, rotateControl: false, bearing: 0
-      }).setView(BARCELONA, 13);
+      const map = await window.poodiesMakeMap(mapEl, { center: BARCELONA, zoom: 13, lang: currentLang });
       // Compass: the needle shows where north is; tapping it puts north back up.
-      const NorthControl = L.Control.extend({
-        options: { position: 'topleft' },
-        onAdd(m) {
-          const box = L.DomUtil.create('div', 'leaflet-bar map-compass');
-          const a = L.DomUtil.create('a', '', box);
-          a.href = '#'; a.setAttribute('role', 'button');
-          a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#e5484d"/><path d="M12 22l-4-10h8z" fill="#9aa0a6"/></svg>';
-          const label = () => { const t = T(); a.title = t.northUp; a.setAttribute('aria-label', t.northUp); };
-          const turn = () => {
-            a.firstChild.style.transform = 'rotate(' + m.getBearing() + 'deg)';
-            box.classList.toggle('is-rotated', Math.round(m.getBearing()) % 360 !== 0);
-          };
-          L.DomEvent.disableClickPropagation(box);
-          L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); m.setBearing(0); turn(); });
-          m.on('rotate', turn);
-          this._label = label; label(); turn();
-          return box;
-        }
-      });
-      const northCtl = new NorthControl().addTo(map);
-      const LEAFLET_PREFIX = map.attributionControl.options.prefix || '';
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-      }).addTo(map);
-      // Let the page scroll normally; zoom with the wheel only after clicking the map.
-      map.on('click', () => map.scrollWheelZoom.enable());
-      map.on('mouseout', () => map.scrollWheelZoom.disable());
+      const northCtl = (function () {
+        const box = el('div', 'leaflet-bar map-compass');
+        const a = el('a');
+        box.appendChild(a);
+        a.href = '#'; a.setAttribute('role', 'button');
+        a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#e5484d"/><path d="M12 22l-4-10h8z" fill="#9aa0a6"/></svg>';
+        const turn = () => {
+          a.firstChild.style.transform = 'rotate(' + (map.kind === 'google' ? -1 : 1) * map.getBearing() + 'deg)';
+          box.classList.toggle('is-rotated', Math.round(map.getBearing()) % 360 !== 0);
+        };
+        a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); map.setBearing(0); turn(); });
+        map.onRotate(turn);
+        map.addControl(box, 'topleft');
+        turn();
+        return { _label() { const t = T(); a.title = t.northUp; a.setAttribute('aria-label', t.northUp); } };
+      })();
 
       let bathrooms = [];
       let markers = {};
@@ -1739,10 +1730,9 @@
       // Position of each bathroom in the "near you" list, shown as a small number on its map pin
       // so the list and the map always match.
       const listRank = new Map();
-      function pinIcon(b) {
-        return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
-          html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) +
-            (listRank.has(b.id) && !rateMode && !addListMode ? '<span class="pin-rank">' + listRank.get(b.id) + '</span>' : '') + '</div>' });
+      function pinHtml(b) {
+        return '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) +
+            (listRank.has(b.id) && !rateMode && !addListMode ? '<span class="pin-rank">' + listRank.get(b.id) + '</span>' : '') + '</div>';
       }
       function el(tag, cls, text) {
         const e = document.createElement(tag);
@@ -2428,9 +2418,8 @@
         Object.values(markers).forEach(m => m.remove());
         markers = {};
         bathrooms.concat(myPending).forEach(b => {
-          markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name, zIndexOffset: listRank.has(b.id) && !rateMode && !addListMode ? 500 : 0 })
-            .on('click', () => select(b))
-            .addTo(map);
+          markers[b.id] = map.marker([b.lat, b.lng], { html: pinHtml(b), size: 38, title: b.name,
+            z: listRank.has(b.id) && !rateMode && !addListMode ? 500 : 0, onClick: () => select(b) });
         });
         if (window.poodiesPoiReady) renderPois();   // hide places that are now on Poodies
       }
@@ -2463,10 +2452,7 @@
           locateBtn.disabled = false;
           me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           if (meMarker) meMarker.remove();
-          meMarker = L.marker([me.lat, me.lng], {
-            icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-pin"></div>' }),
-            zIndexOffset: 1000, title: T().you
-          }).bindPopup(() => T().you).addTo(map);
+          meMarker = map.marker([me.lat, me.lng], { html: '<div class="me-pin"></div>', size: 18, z: 1000, title: T().you });
           // Show you and every bathroom in the list, numbered like the list, so both always match.
           // (When rating, the list holds every bathroom by distance: show the first few, unnumbered.)
           const listed = !bathrooms.length ? [] : (rateMode
@@ -2477,7 +2463,7 @@
           renderMarkers();
           const pts = [[me.lat, me.lng]].concat(listed.map(b => [b.lat, b.lng]));
           if (addListMode) map.setView([me.lat, me.lng], 17);
-          else if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
+          else if (pts.length > 1) map.fitBounds(pts, { maxZoom: 17, left: 30, top: 110, right: 30, bottom: 30 });
           else map.setView([me.lat, me.lng], 15);
           setStatus(bathrooms.length ? 'located' : 'empty');
           renderList();
@@ -2534,7 +2520,7 @@
       async function searchAtPoint(latlng) {
         const seq = ++searchSeq;
         if (tapMarker) tapMarker.remove();
-        tapMarker = L.circleMarker(latlng, { radius: 9, color: '#59adb0', weight: 3, fillOpacity: 0.2 }).addTo(map);
+        tapMarker = map.marker([latlng.lat, latlng.lng], { html: '<div class="tap-ring"></div>', size: 24, z: 900 });
         addState = 'search'; addChosen = null; addResults = []; addNote = T().addSearching;
         renderAdd();
         try {
@@ -2582,7 +2568,7 @@
       function choosePlace(pl) {
         addChosen = pl; addState = 'rate';
         if (tapMarker) tapMarker.remove();
-        tapMarker = L.circleMarker([pl.lat, pl.lng], { radius: 11, color: '#59adb0', weight: 4, fillOpacity: 0.35 }).addTo(map);
+        tapMarker = map.marker([pl.lat, pl.lng], { html: '<div class="tap-ring is-chosen"></div>', size: 30, z: 900 });
         map.setView([pl.lat, pl.lng], Math.max(map.getZoom(), 17));
         renderAdd();
         addEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2665,17 +2651,17 @@
         renderAdd();
         if (location.hash === '#anadir') history.replaceState(null, '', location.pathname + location.search);
       }
-      map.on('click', e => {
+      map.onClick(latlng => {
         // Zoomed in, tapping any spot (a name printed on the map too) lists the places right there to rate.
         if (!adding && map.getZoom() >= TAP_ZOOM && window.poodiesAddReady !== false) {
           adding = true; addState = 'search'; addChosen = null; addResults = []; addNote = '';
           selected = null; renderMarkers(); renderList(); renderDetail();
-          if (canRate()) searchAtPoint(e.latlng); else renderAdd();
+          if (canRate()) searchAtPoint(latlng); else renderAdd();
           addEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           return;
         }
         if (!adding || addState === 'done' || !canRate()) return;
-        if (addState === 'mark') markPlace(e.latlng); else searchAtPoint(e.latlng);
+        if (addState === 'mark') markPlace(latlng); else searchAtPoint(latlng);
       });
       // A place that is not on OpenStreetMap: the name is what the person searched for, the spot is where
       // they tap. Admins review it like any other new place.
@@ -2774,7 +2760,7 @@
       let poiQueue = Promise.resolve();   // one request at a time: Overpass refuses parallel ones
       const POI_KINDS = 'restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten|food_court';
       const poiCells = new Map();   // cell key -> 'loading' | [places]
-      const poiLayer = L.layerGroup().addTo(map);
+      let poiMarkers = [];
       let poiTimer = null;
 
       function placeFromOsm(e) {
@@ -2866,10 +2852,11 @@
         renderPois();
       }
       function renderPois() {
-        poiLayer.clearLayers();
+        poiMarkers.forEach(m => m.remove());
+        poiMarkers = [];
         poiHint.update();
         if (map.getZoom() < POI_ZOOM || window.poodiesAddReady === false) return;
-        const b = map.getBounds().pad(0.1);
+        const b = map.getBounds(0.1);
         const seen = new Set();
         poiCells.forEach(list => {
           if (!Array.isArray(list)) return;
@@ -2877,12 +2864,9 @@
             const key = pl.osm_type + pl.osm_id;
             if (seen.has(key) || !b.contains([pl.lat, pl.lng]) || existingMatch(pl)) return;
             seen.add(key);
-            const icon = L.divIcon({ className: 'poi-icon', iconSize: [30, 30], iconAnchor: [15, 15],
-              html: '<span class="poi-dot"></span><span class="poi-name"></span>' });
-            L.marker([pl.lat, pl.lng], { icon, title: pl.name, keyboard: true })
-              .on('add', ev => { ev.target.getElement().querySelector('.poi-name').textContent = pl.name; })
-              .on('click', () => openAdd(pl))
-              .addTo(poiLayer);
+            poiMarkers.push(map.marker([pl.lat, pl.lng], { cls: 'poi-icon', size: 30, title: pl.name,
+              html: '<span class="poi-dot"></span><span class="poi-name"></span>',
+              setup: box => { box.querySelector('.poi-name').textContent = pl.name; }, onClick: () => openAdd(pl) }));
           });
         });
       }
@@ -2892,24 +2876,23 @@
         if (map.getZoom() < POI_ZOOM) return;
         poiTimer = setTimeout(() => {
           const b = map.getBounds();
-          for (let cx = Math.floor(b.getWest() / POI_CELL); cx <= Math.floor(b.getEast() / POI_CELL); cx++)
-            for (let cy = Math.floor(b.getSouth() / POI_CELL); cy <= Math.floor(b.getNorth() / POI_CELL); cy++)
+          for (let cx = Math.floor(b.west / POI_CELL); cx <= Math.floor(b.east / POI_CELL); cx++)
+            for (let cy = Math.floor(b.south / POI_CELL); cy <= Math.floor(b.north / POI_CELL); cy++)
               loadPoiCell(cx, cy);
         }, 350);
       }
       // A small hint inside the map until people zoom in enough to see the places.
-      const PoiHint = L.Control.extend({
-        options: { position: 'bottomleft' },
-        onAdd() { this._div = L.DomUtil.create('div', 'poi-hint'); L.DomEvent.disableClickPropagation(this._div); this.update(); return this._div; },
+      const poiHint = {
+        _div: el('div', 'poi-hint'),
         update() {
-          if (!this._div) return;
           const z = map.getZoom();
           this._div.textContent = z >= TAP_ZOOM ? T().tapHint : T().poiHint;
           this._div.style.display = z >= 14 && !adding ? '' : 'none';
         }
-      });
-      const poiHint = new PoiHint().addTo(map);
-      map.on('moveend zoomend', refreshPois);
+      };
+      poiHint.update();
+      map.addControl(poiHint._div, 'bottomleft');
+      map.onMove(refreshPois);
       window.poodiesPoiReady = true;
 
       // ---- Search bar (like a maps app) ---------------------------------------------------
@@ -3145,7 +3128,6 @@
       window.addEventListener('hashchange', followHash);
 
       window.onAuthChange = async function (auth) {
-        map.closePopup();
         await Promise.all([loadMyRatings(auth.user), loadMyPending(auth.user)]);
         renderMarkers();
         renderDetail();
@@ -3158,23 +3140,21 @@
         document.querySelectorAll('.map-section [data-i18n]').forEach(e => { e.textContent = t[e.dataset.i18n]; });
         mapEl.setAttribute('aria-label', t.mapLabel);
         // Leaflet's own controls come in English: zoom buttons and the "Leaflet" credit.
-        [[map.zoomControl._zoomInButton, t.zoomIn], [map.zoomControl._zoomOutButton, t.zoomOut]].forEach(([b, label]) => {
-          b.title = label; b.setAttribute('aria-label', label);
-        });
-        map.attributionControl.setPrefix(LEAFLET_PREFIX.replace(/title="[^"]*"/, 'title="' + t.leafletTitle + '"'));
+        map.setLabels(t);
         northCtl._label();
         poiHint.update();
         searchInput.placeholder = addListMode ? t.addPrompt : t.addSearch;
         searchInput.setAttribute('aria-label', t.addSearch);
         clearBtn.setAttribute('aria-label', t.clear);
         if (statusKey) setStatus(statusKey, statusEl.classList.contains('err'));
-        map.closePopup();
         renderMarkers();
         renderList();
         renderDetail();
         renderAdd();
       };
       window.onLangChange(currentLang);
+      // The map loads after the login check may have finished: catch up with the signed-in person.
+      if (window.poodiesAuth && window.poodiesAuth.user) window.onAuthChange(window.poodiesAuth);
       // Adding places needs the database change for pending places; until it is in place, hide the option.
       async function checkAddReady() {
         try {
