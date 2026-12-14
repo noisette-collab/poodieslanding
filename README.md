@@ -2,6 +2,12 @@
 
 Single-page site for Poodies (ES/EN). Plain HTML, no build step; a small worker (`src/worker.js`) serves `/en`.
 
+## Under construction mode
+While `window.POODIES_CONSTRUCTION = true` (top of `public/index.html`, in `<head>`), everyone sees an
+"Estamos en obras / We're under construction" cover. Admins (`public.admins`) tap "Acceso del equipo", sign in
+and see the full site; other accounts keep seeing the cover. `/admin` works as always. Set it to `false` to open the site.
+Note: it is a cover in the browser, not a lock: the page's code and the public Supabase data are still downloadable.
+
 ## Waitlist
 Signups are saved to the `waitlist` table in the **poodies** Supabase project
 (`mvxpbhtvnjamnortkbec`, eu-west-1). The page uses the publishable key, which can
