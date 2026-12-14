@@ -67,6 +67,12 @@
     ]
   }
   </script>
+  <script>
+    // WEB EN CONSTRUCCIÓN. true: el público solo ve el aviso "Estamos en obras"; los administradores
+    // (public.admins) entran con "Acceso del equipo" y ven la web entera. Para abrir la web a todo el mundo, pon false.
+    window.POODIES_CONSTRUCTION = true;
+    if (window.POODIES_CONSTRUCTION) document.documentElement.classList.add('construction');
+  </script>
   <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
   <style>
     :root {
@@ -256,6 +262,29 @@
     footer a { color: var(--teal); text-decoration: none; }
     .footer-made { color: #2d3748; font-size: 0.98rem; margin-bottom: 14px; text-align: center; line-height: 1.5; }
     .footer-made .footer-contact { margin-top: 10px; }
+    /* "En construcción": covers the page for everyone except admins (see POODIES_CONSTRUCTION in <head>). */
+    #construction { display: none; }
+    html.construction body { overflow: hidden; }
+    html.construction body > :not(#construction):not(dialog) { visibility: hidden; }
+    html.construction #construction {
+      display: flex; position: fixed; inset: 0; z-index: 10000; overflow-y: auto;
+      flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      padding: 32px 22px; text-align: center; background: var(--header-bg); color: #fff;
+    }
+    #construction .uc-logo { width: min(220px, 60vw); height: auto; }
+    #construction .uc-icon { font-size: 3rem; line-height: 1; }
+    #construction h1 { font-size: clamp(1.5rem, 5vw, 2.1rem); margin: 0; }
+    #construction p { max-width: 460px; margin: 0; line-height: 1.55; color: #e2e8f0; font-size: 1.05rem; }
+    #construction a { color: var(--lavender); }
+    #construction .uc-langs { display: flex; gap: 6px; }
+    #construction .uc-langs button, #construction .uc-team {
+      background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px;
+      padding: 8px 12px; font: inherit; font-size: 0.85rem; cursor: pointer;
+    }
+    #construction .uc-langs button.active { background: rgba(255,255,255,0.15); }
+    #construction .uc-team { margin-top: 18px; opacity: 0.75; }
+    #construction .uc-team:hover, #construction .uc-langs button:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+    #construction .uc-note { font-size: 0.9rem; color: #cbd5e0; }
     .hidden { display: none; }
     .hero.hero-intro { padding-bottom: 10px; }
     .hero.hero-intro p.sub { margin-bottom: 0; }
@@ -669,6 +698,28 @@
   </style>
 </head>
 <body>
+  <!-- "Estamos en obras": what the public sees while POODIES_CONSTRUCTION is true. Admins sign in with "Acceso del equipo". -->
+  <div id="construction">
+    <img src="poodies-logo-white.svg" alt="Poodies" class="uc-logo" />
+    <div class="uc-icon" aria-hidden="true">🚧</div>
+    <div class="lang lang-es">
+      <h1>Estamos en obras</h1>
+    </div>
+    <div class="lang lang-en hidden">
+      <h1>We're under construction</h1>
+    </div>
+    <p class="lang lang-es">Estamos preparando Poodies para que puedas encontrar baños limpios allá donde vayas. Volvemos muy pronto.</p>
+    <p class="lang lang-en hidden">We're getting Poodies ready so you can find clean bathrooms wherever you go. We'll be back very soon.</p>
+    <p class="lang lang-es">Escríbenos a <a href="mailto:info@poodies.app">info@poodies.app</a> o síguenos en <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>.</p>
+    <p class="lang lang-en hidden">Write to us at <a href="mailto:info@poodies.app">info@poodies.app</a> or follow us on <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>.</p>
+    <div class="uc-langs">
+      <button type="button" id="uc-es" onclick="setLang('es')">ES</button>
+      <button type="button" id="uc-en" onclick="setLang('en')">EN</button>
+    </div>
+    <p class="uc-note hidden" id="uc-noaccess"><span class="lang lang-es">Esta cuenta no tiene acceso de administrador.</span><span class="lang lang-en hidden">This account doesn't have admin access.</span></p>
+    <button type="button" class="uc-team" id="uc-team"><span class="lang lang-es">Acceso del equipo</span><span class="lang lang-en hidden">Team access</span></button>
+    <button type="button" class="uc-team hidden" id="uc-logout"><span class="lang lang-es">Salir</span><span class="lang lang-en hidden">Log out</span></button>
+  </div>
   <header class="top-header">
     <div class="container">
       <img src="poodies-logo-white.svg" alt="Poodies" class="logo-img" />
@@ -932,6 +983,8 @@
       document.querySelectorAll('.lang').forEach(el => el.classList.toggle('hidden', !el.classList.contains('lang-' + lang)));
       document.getElementById('btn-es').classList.toggle('active', lang === 'es');
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('uc-es').classList.toggle('active', lang === 'es');
+      document.getElementById('uc-en').classList.toggle('active', lang === 'en');
       document.getElementById('footer-text').innerHTML = TEXT[lang].footer +
         '<a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a>';
       document.documentElement.lang = lang;
@@ -1149,7 +1202,19 @@
       }
       setInterval(loadPending, 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPending(); });
+      // "En construcción": only admins see the page; everyone else keeps the "Estamos en obras" cover.
+      function renderConstruction() {
+        if (!window.POODIES_CONSTRUCTION) return;
+        const { user, isAdmin, adminChecked } = window.poodiesAuth;
+        document.documentElement.classList.toggle('construction', !(user && isAdmin));
+        $('uc-noaccess').classList.toggle('hidden', !(user && adminChecked && !isAdmin));
+        $('uc-team').classList.toggle('hidden', !!user);
+        $('uc-logout').classList.toggle('hidden', !user);
+      }
+      $('uc-team').addEventListener('click', () => { setMsg(emailForm, ''); openDialog('email'); });
+      $('uc-logout').addEventListener('click', () => sb.auth.signOut());
       function notify() {
+        renderConstruction();
         renderHeader();
         if (window.onAuthChange) window.onAuthChange(window.poodiesAuth);
       }
@@ -1161,6 +1226,7 @@
         // Admins (public.admins, checked by Supabase) get a shortcut to the moderation page.
         const [adm, lv] = await Promise.all([sb.rpc('is_admin'), sb.rpc('my_level')]);
         window.poodiesAuth.isAdmin = !adm.error && adm.data === true;
+        window.poodiesAuth.adminChecked = true;
         window.poodiesAuth.level = !lv.error && lv.data && lv.data[0] ? lv.data[0] : null;
         notify();
         loadPending();
@@ -1176,6 +1242,7 @@
           lastUserId = null;
           window.poodiesAuth.profile = null;
           window.poodiesAuth.isAdmin = false;
+          window.poodiesAuth.adminChecked = false;
           window.poodiesAuth.level = null;
           window.poodiesAuth.pending = 0;
           notify();
