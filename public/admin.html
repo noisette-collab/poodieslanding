@@ -77,6 +77,11 @@
     .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: none; font-size: 1.2rem; color: var(--muted); padding: 4px 8px; }
     .search-note { font-size: 0.85rem; color: var(--muted); margin: -6px 0 12px; }
     .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+    .reject-box { display: grid; gap: 8px; width: 100%; }
+    .reject-box textarea, .resolve-box textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.92rem; resize: vertical; }
+    .resolve-box { display: grid; gap: 8px; width: 100%; margin-top: 8px; }
+    .flag { display: inline-block; font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: #fff3cd; color: #8a6100; margin-left: 6px; }
+    .actions a.btn { text-decoration: none; display: inline-block; }
     .hidden { display: none !important; }
     @media (max-width: 520px) { .who span { display: none; } }
   </style>
@@ -125,6 +130,8 @@
         <button data-status="places">Baños nuevos <span class="count" id="count-places">0</span></button>
         <button data-status="approved">Aprobadas <span class="count" id="count-approved">0</span></button>
         <button data-status="rejected">Rechazadas <span class="count" id="count-rejected">0</span></button>
+        <button data-status="reports">Denuncias <span class="count" id="count-reports">0</span></button>
+        <button data-status="replies">Respuestas de locales <span class="count" id="count-replies">0</span></button>
       </div>
       <div class="search-note hidden" id="search-note"></div>
       <div class="msg" id="list-msg"></div>
@@ -167,7 +174,10 @@
     const STATUS_TEXT = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' };
 
     const $ = id => document.getElementById(id);
-    let ratings = [], profiles = {}, bathrooms = {}, newPlaces = [], tab = 'pending';
+    let ratings = [], profiles = {}, bathrooms = {}, newPlaces = [], reports = [], replies = [], tab = 'pending';
+    const REPORT_TARGETS = { ratings: 'Las valoraciones o la nota', place: 'Los datos del local', reply: 'La respuesta del establecimiento' };
+    const REPORT_REASONS = { fake: 'Valoraciones falsas', conflict: 'Competencia o el propio local', offensive: 'Ofensivo / atenta contra el honor', personal_data: 'Datos personales', illegal: 'Otro contenido ilegal', wrong_place: 'Local inexistente o datos erróneos', other: 'Otro motivo' };
+    const fmt = ts => new Date(ts).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
     // Ratings of a place that is still waiting for approval are handled in the "Baños nuevos" tab, together with the place.
     const onNewPlace = r => (bathrooms[r.bathroom_id] || {}).status === 'pending';
 
@@ -195,11 +205,19 @@
     async function load() {
       $('list-msg').textContent = '';
       let [rr, np] = await Promise.all([
-        sb.from('ratings').select(RATING_COLS + ',edited_at,guest_name').order('created_at', { ascending: false }),
+        sb.from('ratings').select(RATING_COLS + ',edited_at,guest_name,visited_on,honest_declaration,reject_reason,comment_public').order('created_at', { ascending: false }),
         sb.from('bathrooms').select('*').eq('status', 'pending').order('created_at', { ascending: false })
       ]);
       // edited_at and guest_name come with later database changes; until they are in place, load without them.
+      if (rr.error) rr = await sb.from('ratings').select(RATING_COLS + ',edited_at,guest_name').order('created_at', { ascending: false });
       if (rr.error) rr = await sb.from('ratings').select(RATING_COLS).order('created_at', { ascending: false });
+      // Reports and establishment replies (tables added on 2026-12-14; empty until that migration is applied).
+      const [rp, rl] = await Promise.all([
+        sb.from('content_reports').select('*').order('created_at', { ascending: false }),
+        sb.from('establishment_replies').select('*').order('created_at', { ascending: false })
+      ]);
+      reports = rp.error ? [] : rp.data;
+      replies = rl.error ? [] : rl.data;
       if (rr.error || np.error) { $('list-msg').textContent = 'No se han podido cargar los datos: ' + (rr.error || np.error).message; return; }
       const data = rr.data;
       // The written reason is private (no public read access to it), so admins fetch it through a function.
@@ -210,7 +228,7 @@
       ratings = data;
       newPlaces = np.data;
       const userIds = [...new Set(data.map(r => r.user_id).concat(newPlaces.map(b => b.created_by)).filter(Boolean))];
-      const bathIds = [...new Set(data.map(r => r.bathroom_id))];
+      const bathIds = [...new Set(data.map(r => r.bathroom_id).concat(reports.map(x => x.bathroom_id), replies.map(x => x.bathroom_id)).filter(Boolean))];
       const [p, b] = await Promise.all([
         userIds.length ? sb.from('profiles').select('id,name,age,city,email').in('id', userIds) : { data: [] },
         bathIds.length ? sb.from('bathrooms').select('id,name,address,city,status,category').in('id', bathIds) : { data: [] }
@@ -238,12 +256,25 @@
       ['pending', 'approved', 'rejected'].forEach(s => { $('count-' + s).textContent = inTab(s).length; });
       const places = newPlaces.filter(placeMatches);
       $('count-places').textContent = places.length;
+      const reportRows = reports.filter(x => matches([placeText(bathrooms[x.bathroom_id]), x.details, x.reporter_name, x.reporter_email].join(' ')));
+      const replyRows = replies.filter(x => matches([placeText(bathrooms[x.bathroom_id]), x.body, x.author_name, x.contact_email].join(' ')));
+      $('count-reports').textContent = reportRows.filter(x => x.status === 'open').length;
+      $('count-replies').textContent = replyRows.filter(x => x.status === 'pending').length;
       const total = places.length + ['pending', 'approved', 'rejected'].reduce((n, s) => n + inTab(s).length, 0);
       $('search-note').classList.toggle('hidden', !query);
       $('search-note').textContent = total === 1 ? '1 resultado en total' : total + ' resultados en total (mira los números de cada pestaña)';
       document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.status === tab));
       const list = $('list');
       list.replaceChildren();
+      if (tab === 'reports' || tab === 'replies') {
+        const rows = tab === 'reports' ? reportRows : replyRows;
+        if (!rows.length) { list.appendChild(el('div', 'empty', tab === 'reports' ? 'No hay denuncias. 🎉' : 'No hay respuestas de locales.')); return; }
+        // Open / pending first, then the rest.
+        const first = tab === 'reports' ? 'open' : 'pending';
+        rows.slice().sort((a, b) => (b.status === first) - (a.status === first))
+          .forEach(x => list.appendChild(tab === 'reports' ? reportCard(x) : replyCard(x)));
+        return;
+      }
       if (tab === 'places') {
         if (!places.length) { list.appendChild(el('div', 'empty', query ? 'Ningún baño nuevo coincide con la búsqueda.' : 'No hay baños nuevos por revisar. 🎉')); return; }
         places.forEach(b => list.appendChild(placeCard(b)));
@@ -331,6 +362,8 @@
       left.appendChild(el('div', 'meta', '👤 ' + (r.user_id ? author(r.user_id) : r.guest_name ? guestText(r.guest_name) : 'Anónimo (valoración antigua)')));
       left.appendChild(el('div', 'meta', '🕒 ' + new Date(r.created_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
       if (r.edited_at) left.appendChild(el('div', 'meta', '✏️ Editada por el usuario el ' + new Date(r.edited_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })));
+      if (r.visited_on) left.appendChild(el('div', 'meta', '📅 Visita: ' + new Date(r.visited_on + 'T12:00:00').toLocaleDateString('es-ES', { dateStyle: 'medium' })
+        + (r.honest_declaration ? ' · declaración aceptada ✓' : '')));
       head.appendChild(left);
 
       // Same formula as the map: weighted average of the items, − 0.5 without paper, − 0.3 without soap, ∓ 0.2 for small / large,
@@ -371,8 +404,21 @@
       // Private reason (required for a score of 3 or less). Never shown on the public map.
       if (r.comment) {
         const q = el('div', 'reason');
-        q.appendChild(el('div', 'reason-label', '💬 Explicación (privada)'));
+        // New comments are published with the rating; older ones (written when they were private) stay private.
+        q.appendChild(el('div', 'reason-label', r.comment_public ? '💬 Comentario (público al aprobar)' : '💬 Comentario (privado)'));
         q.appendChild(el('div', 'reason-text', r.comment));
+        if (!nested && r.comment_public !== undefined) {
+          const tg = el('button', 'btn light', r.comment_public ? 'Ocultar el comentario' : 'Hacer público el comentario');
+          tg.style.marginTop = '6px';
+          tg.addEventListener('click', async () => {
+            tg.disabled = true;
+            const { data, error } = await sb.from('ratings').update({ comment_public: !r.comment_public }).eq('id', r.id).select('id,comment_public');
+            if (error || !data || !data.length) { $('list-msg').textContent = 'No se ha podido guardar: ' + (error ? error.message : 'sin permiso'); tg.disabled = false; return; }
+            r.comment_public = data[0].comment_public;
+            render();
+          });
+          q.appendChild(tg);
+        }
         c.appendChild(q);
       } else if (r.score != null && r.score <= 3) {
         c.appendChild(el('div', 'reason none', '💬 Sin explicación (valoración anterior al cambio)'));
@@ -381,9 +427,141 @@
       if (nested) return c;
       const actions = el('div', 'actions');
       if (r.status !== 'approved') actions.appendChild(actionBtn(r, 'approved', 'Aprobar', 'btn'));
-      if (r.status !== 'rejected') actions.appendChild(actionBtn(r, 'rejected', 'Rechazar', 'btn red'));
+      if (r.status !== 'rejected') actions.appendChild(rejectBtn(r));
       if (r.status !== 'pending') actions.appendChild(actionBtn(r, 'pending', 'Volver a pendiente', 'btn light'));
       actions.appendChild(el('span', 'status ' + r.status, STATUS_TEXT[r.status]));
+      c.appendChild(actions);
+      if (r.status === 'rejected' && r.reject_reason) c.appendChild(el('div', 'meta', '✗ Motivo que ve el autor: ' + r.reject_reason));
+      return c;
+    }
+
+    // Rejecting asks for a reason the author will see in "Mis valoraciones" (DSA art. 17). Optional.
+    function rejectBtn(r) {
+      const b = el('button', 'btn red', 'Rechazar');
+      b.addEventListener('click', () => {
+        const actions = b.closest('.actions');
+        const box = el('div', 'reject-box');
+        const why = el('textarea');
+        why.rows = 2; why.maxLength = 300;
+        why.placeholder = 'Motivo para el autor (lo verá en «Mis valoraciones»). Ej.: la visita no es de los últimos 30 días.';
+        const row = el('div', 'actions');
+        const ok = el('button', 'btn red', 'Confirmar rechazo'), cancel = el('button', 'btn light', 'Cancelar');
+        ok.addEventListener('click', async () => {
+          ok.disabled = cancel.disabled = true;
+          const reason = why.value.trim();
+          let res = await sb.from('ratings').update(reason ? { status: 'rejected', reject_reason: reason } : { status: 'rejected' }).eq('id', r.id).select('id,status');
+          // Before the 2026-12-14 migration there is no reject_reason column: reject without it.
+          if (res.error && reason) res = await sb.from('ratings').update({ status: 'rejected' }).eq('id', r.id).select('id,status');
+          if (res.error || !res.data || !res.data.length) {
+            $('list-msg').textContent = 'No se ha podido guardar: ' + (res.error ? res.error.message : 'sin permiso');
+            ok.disabled = cancel.disabled = false;
+            return;
+          }
+          r.status = 'rejected';
+          r.reject_reason = reason || null;
+          render();
+        });
+        cancel.addEventListener('click', () => render());
+        row.append(ok, cancel);
+        box.append(why, row);
+        actions.replaceWith(box);
+        why.focus();
+      });
+      return b;
+    }
+
+    function mailto(to, subject, body) {
+      const a = el('a', 'btn light', '✉️ Escribir');
+      a.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      return a;
+    }
+
+    // A report (DSA art. 16). The admin acts on the content (reject ratings, hide comments, edit the place) in the
+    // other tabs or in Supabase, then closes the report here and tells the person who sent it what was decided.
+    function reportCard(x) {
+      const c = el('article', 'card');
+      const bath = bathrooms[x.bathroom_id] || {};
+      const head = el('div', 'card-head');
+      const left = el('div');
+      const t = el('div', 'bath', '⚑ ' + (bath.name || 'Local #' + x.bathroom_id));
+      if (x.is_establishment) t.appendChild(el('span', 'flag', 'Del propio local'));
+      left.appendChild(t);
+      if (bath.address || bath.city) left.appendChild(el('div', 'meta', [bath.address, bath.city].filter(Boolean).join(' · ')));
+      left.appendChild(el('div', 'meta', 'Sobre: ' + (REPORT_TARGETS[x.target] || x.target) + ' · Motivo: ' + (REPORT_REASONS[x.reason] || x.reason)));
+      left.appendChild(el('div', 'meta', '👤 ' + x.reporter_name + ' · ' + x.reporter_email));
+      left.appendChild(el('div', 'meta', '🕒 ' + fmt(x.created_at)));
+      head.appendChild(left);
+      c.appendChild(head);
+      const q = el('div', 'reason');
+      q.appendChild(el('div', 'reason-label', 'Explicación'));
+      q.appendChild(el('div', 'reason-text', x.details));
+      c.appendChild(q);
+      if (x.status !== 'open') {
+        c.appendChild(el('div', 'meta', (x.status === 'removed' ? '✓ Contenido retirado' : '✓ Se mantiene') + (x.resolved_at ? ' · ' + fmt(x.resolved_at) : '')
+          + (x.resolution ? ' · ' + x.resolution : '')));
+        return c;
+      }
+      const box = el('div', 'resolve-box');
+      const why = el('textarea');
+      why.rows = 2; why.maxLength = 1000;
+      why.placeholder = 'Decisión y motivo (se guarda y se copia en el correo a quien denunció).';
+      const actions = el('div', 'actions');
+      const close = async status => {
+        actions.querySelectorAll('button').forEach(b => b.disabled = true);
+        const upd = { status, resolution: why.value.trim() || null, resolved_at: new Date().toISOString() };
+        const { data, error } = await sb.from('content_reports').update(upd).eq('id', x.id).select('*');
+        if (error || !data || !data.length) {
+          $('list-msg').textContent = 'No se ha podido guardar: ' + (error ? error.message : 'sin permiso');
+          actions.querySelectorAll('button').forEach(b => b.disabled = false);
+          return;
+        }
+        Object.assign(x, data[0]);
+        render();
+      };
+      const removed = el('button', 'btn', 'Retirado'), kept = el('button', 'btn light', 'Se mantiene');
+      removed.title = 'Ya has rechazado o corregido el contenido denunciado';
+      removed.addEventListener('click', () => close('removed'));
+      kept.addEventListener('click', () => close('kept'));
+      actions.append(removed, kept, mailto(x.reporter_email, 'Tu denuncia sobre ' + (bath.name || 'un local') + ' en Poodies',
+        'Hola ' + x.reporter_name + ',\n\nHemos revisado tu denuncia del ' + fmt(x.created_at) + '.\n\nDecisión: \n\nSi no estás de acuerdo, puedes responder a este correo.\n\nEl equipo de Poodies'));
+      box.append(why, actions);
+      c.appendChild(box);
+      return c;
+    }
+
+    // A reply from an establishment (Ley 10/2025). Published on the place's card once approved.
+    function replyCard(x) {
+      const c = el('article', 'card');
+      const bath = bathrooms[x.bathroom_id] || {};
+      const head = el('div', 'card-head');
+      const left = el('div');
+      left.appendChild(el('div', 'bath', '🏪 ' + (bath.name || 'Local #' + x.bathroom_id)));
+      if (bath.address || bath.city) left.appendChild(el('div', 'meta', [bath.address, bath.city].filter(Boolean).join(' · ')));
+      left.appendChild(el('div', 'meta', '👤 ' + x.author_name + ' (' + x.author_role + ') · ' + x.contact_email + (x.contact_phone ? ' · ' + x.contact_phone : '')));
+      left.appendChild(el('div', 'meta', '🕒 ' + fmt(x.created_at)));
+      head.appendChild(left);
+      c.appendChild(head);
+      const q = el('div', 'reason');
+      q.appendChild(el('div', 'reason-label', 'Respuesta'));
+      q.appendChild(el('div', 'reason-text', x.body));
+      c.appendChild(q);
+      c.appendChild(el('div', 'meta', 'Antes de aprobar, comprueba que es del local (por ejemplo, llamando al teléfono público del local o con un correo de su dominio).'));
+      const actions = el('div', 'actions');
+      const set = async status => {
+        actions.querySelectorAll('button').forEach(b => b.disabled = true);
+        const { data, error } = await sb.from('establishment_replies').update({ status, reviewed_at: new Date().toISOString() }).eq('id', x.id).select('*');
+        if (error || !data || !data.length) {
+          $('list-msg').textContent = 'No se ha podido guardar: ' + (error ? error.message : 'sin permiso');
+          actions.querySelectorAll('button').forEach(b => b.disabled = false);
+          return;
+        }
+        Object.assign(x, data[0]);
+        render();
+      };
+      if (x.status !== 'approved') { const b = el('button', 'btn', 'Aprobar y publicar'); b.addEventListener('click', () => set('approved')); actions.appendChild(b); }
+      if (x.status !== 'rejected') { const b = el('button', 'btn red', x.status === 'approved' ? 'Retirar' : 'Rechazar'); b.addEventListener('click', () => set('rejected')); actions.appendChild(b); }
+      actions.appendChild(mailto(x.contact_email, 'Tu respuesta en Poodies sobre ' + (bath.name || 'tu local'), 'Hola ' + x.author_name + ',\n\n'));
+      actions.appendChild(el('span', 'status ' + x.status, { pending: 'Pendiente', approved: 'Publicada', rejected: 'Rechazada' }[x.status]));
       c.appendChild(actions);
       return c;
     }
@@ -411,7 +589,7 @@
       const count = s => Number($('count-' + s).textContent);
       render();
       if (query && !count(tab)) {
-        const next = ['pending', 'places', 'approved', 'rejected'].find(s => count(s) > 0);
+        const next = ['pending', 'places', 'approved', 'rejected', 'reports', 'replies'].find(s => count(s) > 0);
         if (next) { tab = next; render(); }
       }
     });

@@ -64,3 +64,21 @@ the place from OpenStreetMap (search by name with Photon, or tap the map), so th
 from the map data, and then rate it. The new row in `bathrooms` has `status = 'pending'` (hidden from the
 public map, `published` follows `status`), and its rating is pending too. An admin approves both; after that
 everyone can rate it. The person who added it sees it on the map as a grey ⏳ pin until then.
+
+## Legal (ratings, privacy, reports)
+Applied in `supabase/migrations/20261214100000_review_legal_compliance.sql`. Not formal legal advice: have a lawyer review the texts.
+- **Pages:** `/legal` (aviso legal, condiciones, privacidad, cookies) and `/valoraciones` ("Cómo funcionan las valoraciones"),
+  with English versions at `/en/legal` and `/en/reviews` (`public/en/`). Linked from the footer, the profile form and the rating form.
+  The owner's name, NIF and address in `/legal` are marked **[PENDIENTE]** until filled in.
+- **Visit in the last 30 days** (Ley 10/2025): new ratings carry `visited_on` and `honest_declaration` (a checkbox); Supabase
+  rejects new ratings without them (error PD001 / PD002). Edits keep the original date.
+- **"✓ Con cuenta"** (not "Verificado"): an account does not mean the visit was checked (art. 27.7 LCD). The card links to `/valoraciones`,
+  which says we can't guarantee visits and how ratings are checked (art. 20.4 TRLGDCU).
+- **Public comments:** comments written from 2026-12-14 (`comment_public = true`) are shown on the card once the rating is approved.
+  Older ones were written as private and stay private unless the author edits the rating. Admins can hide a comment on `/admin`.
+- **Reports** (DSA art. 16): "⚑ Denunciar contenido" on each card → table `content_reports`, tab "Denuncias" on `/admin`. Close each one
+  as "Retirado" or "Se mantiene" and email the person (button "✉️ Escribir").
+- **Establishment replies:** "🏪 ¿Es tu local? Responde" → table `establishment_replies`, tab "Respuestas de locales" on `/admin`.
+  Check the person is from the place before approving; the latest approved reply shows on the card.
+- **Rejection reason** (DSA art. 17): when rejecting a rating, admins can write a reason; the author sees it in "Mis valoraciones".
+- **Minimum age 14** (LOPDGDD art. 7) for new and edited profiles.

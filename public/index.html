@@ -256,6 +256,9 @@
     footer a { color: var(--teal); text-decoration: none; }
     .footer-made { color: #2d3748; font-size: 0.98rem; margin-bottom: 14px; text-align: center; line-height: 1.5; }
     .footer-made .footer-contact { margin-top: 10px; }
+    .footer-made .footer-legal { margin-top: 10px; font-size: 0.85rem; }
+    .auth-dialog p.auth-legal { color: var(--muted); font-size: 0.82rem; line-height: 1.4; margin: 4px 0 12px; }
+    .auth-dialog p.auth-legal a { color: var(--teal); }
     .hidden { display: none; }
     .hero.hero-intro { padding-bottom: 10px; }
     .hero.hero-intro p.sub { margin-bottom: 0; }
@@ -645,8 +648,36 @@
     .raters .rater { color: var(--text); }
     .raters .rater .when { color: var(--muted); }
     .verified { color: #2b6cb0; font-weight: 700; }
+    .raters .rater-comment { margin: 2px 0 6px; padding: 6px 10px; background: #f7fafc; border-radius: 8px; white-space: pre-line; color: var(--text); }
     .level-tag { display: inline-block; background: var(--lavender-soft); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; font-size: 0.78rem; font-weight: 700; }
     .weight-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    /* Legal: visit date and declaration in the form, transparency note, reply of the establishment, report / reply links */
+    .rate-visit { margin: 12px 0 4px; }
+    .rate-visit input[type="date"] { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 1rem; background: #fff; }
+    .rate-visit-note, .rate-legal { color: var(--muted); font-size: 0.8rem; margin-top: 4px; line-height: 1.4; }
+    .rate-legal a, .review-info a, .detail-legal a { color: var(--teal-hover); }
+    .rate-declare { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; font-size: 0.88rem; line-height: 1.4; cursor: pointer; }
+    .rate-declare input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--teal); }
+    .rate-declare.missing { outline: 2px solid #c53030; outline-offset: 4px; border-radius: 6px; }
+    .review-info { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+    .owner-reply { background: #f0fbfa; border-left: 4px solid var(--teal); border-radius: 8px; padding: 10px 12px; margin-top: 14px; font-size: 0.9rem; }
+    .owner-reply .owner-reply-title { font-weight: 800; color: var(--teal-hover); margin-bottom: 4px; }
+    .owner-reply .owner-reply-text { white-space: pre-line; }
+    .owner-reply .owner-reply-when { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+    .detail-legal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.82rem; }
+    .detail-legal button { background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+    .legal-dialog { width: min(94vw, 460px); max-height: 92vh; }
+    .legal-dialog select, .legal-dialog textarea {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fafafa; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text);
+    }
+    .legal-dialog textarea { resize: vertical; }
+    .legal-dialog form, .legal-dialog label { min-width: 0; }
+    .legal-dialog select, .legal-dialog textarea, .legal-dialog label:not(.check) input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .legal-dialog label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; font-size: 0.86rem; line-height: 1.4; }
+    .legal-dialog label.check input { width: 18px; height: 18px; flex: none; padding: 0; margin-top: 1px; accent-color: var(--teal); }
+    .legal-dialog .auth-sub a, .legal-dialog .legal-small a { color: var(--teal-hover); }
+    .legal-dialog .legal-small { color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+    .my-reject { font-size: 0.82rem; color: #c53030; margin-top: 4px; }
     /* "Mis valoraciones": my level and progress */
     .level-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
     .level-card .level-name { font-weight: 800; font-size: 1.05rem; color: #1a202c; }
@@ -702,6 +733,12 @@
   </dialog>
 
   <!-- Sign in / sign up: email magic link, then name, age and city the first time -->
+  <!-- Report content / establishment reply (filled in by the map script) -->
+  <dialog class="auth-dialog legal-dialog" id="legal-dialog" aria-labelledby="legal-dialog-title">
+    <button type="button" class="close-x" id="legal-dialog-close" aria-label="Cerrar">×</button>
+    <div id="legal-dialog-body"></div>
+  </dialog>
+
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
     <button type="button" class="close-x" id="auth-close" aria-label="Cerrar">×</button>
     <div id="auth-step-email">
@@ -762,11 +799,13 @@
           <input type="text" name="name" autocomplete="given-name" maxlength="60" required />
         </label>
         <label><span data-auth-i18n="age">Edad</span>
-          <input type="number" name="age" inputmode="numeric" min="13" max="120" required />
+          <input type="number" name="age" inputmode="numeric" min="14" max="120" required />
         </label>
         <label><span data-auth-i18n="city">Ciudad</span>
           <input type="text" name="city" autocomplete="address-level2" maxlength="80" required />
         </label>
+        <p class="auth-legal lang lang-es">Necesitas tener al menos 14 años. Al guardar aceptas las <a href="/legal#condiciones" target="_blank">condiciones de uso</a> y la <a href="/legal#privacidad" target="_blank">política de privacidad</a>.</p>
+        <p class="auth-legal lang lang-en hidden">You must be at least 14. By saving you accept the <a href="/en/legal#terms" target="_blank">terms of use</a> and the <a href="/en/legal#privacy" target="_blank">privacy policy</a>.</p>
         <button type="submit" class="primary" data-auth-i18n="save">Guardar</button>
         <p class="auth-msg" role="status" aria-live="polite"></p>
         <button type="button" class="link-btn hidden" id="auth-change-pass" data-auth-i18n="changePassword">Cambiar contraseña</button>
@@ -887,12 +926,14 @@
           <p>Àlex, Àlvaro, Mar y Marta</p>
           <p>Barcelona, 2026</p>
           <p class="footer-contact">¿Sugerencias o dudas? Escríbenos a <a href="mailto:info@poodies.app">info@poodies.app</a></p>
+          <p class="footer-legal"><a href="/valoraciones">Cómo funcionan las valoraciones</a> · <a href="/legal#aviso-legal">Aviso legal</a> · <a href="/legal#condiciones">Condiciones de uso</a> · <a href="/legal#privacidad">Privacidad y cookies</a></p>
         </div>
         <div class="lang lang-en hidden">
           <p>A project created by four friends</p>
           <p>Àlex, Àlvaro, Mar and Marta</p>
           <p>Barcelona, 2026</p>
           <p class="footer-contact">Suggestions or questions? Write to us at <a href="mailto:info@poodies.app">info@poodies.app</a></p>
+          <p class="footer-legal"><a href="/en/reviews">How ratings work</a> · <a href="/en/legal#legal-notice">Legal notice</a> · <a href="/en/legal#terms">Terms of use</a> · <a href="/en/legal#privacy">Privacy and cookies</a></p>
         </div>
       </div>
       <p id="footer-text">Próximamente · Global · <a href="https://instagram.com/poodiesbcn" target="_blank" rel="noopener">Instagram</a></p>
@@ -1035,7 +1076,7 @@
           err: 'Algo ha fallado. Inténtalo de nuevo en un momento.',
           profileTitle: 'Cuéntanos un poco de ti', profileSub: 'Solo lo necesario para que puedas puntuar baños.',
           name: 'Nombre', age: 'Edad', city: 'Ciudad', save: 'Guardar', saving: 'Guardando…', close: 'Cerrar',
-          ageErr: 'Pon una edad entre 13 y 120.', linkErr: 'El enlace ha caducado o ya se usó. Pide otro.',
+          ageErr: 'Necesitas tener al menos 14 años (edad entre 14 y 120).', linkErr: 'El enlace ha caducado o ya se usó. Pide otro.',
           forgot: '¿Has olvidado tu contraseña?', forgotTitle: 'Recupera tu contraseña',
           forgotSub: 'Pon tu correo electrónico y te enviamos un enlace para elegir una contraseña nueva.', backToLogin: 'Volver a iniciar sesión',
           sentReset: e => 'Si ' + e + ' tiene cuenta, te llegará un enlace en unos minutos. Ábrelo para elegir una contraseña nueva. Mira también en la carpeta de correo no deseado.',
@@ -1063,7 +1104,7 @@
           err: 'Something went wrong. Please try again in a moment.',
           profileTitle: 'Tell us a bit about you', profileSub: 'Just what we need so you can rate bathrooms.',
           name: 'Name', age: 'Age', city: 'City', save: 'Save', saving: 'Saving…', close: 'Close',
-          ageErr: 'Enter an age between 13 and 120.', linkErr: 'The link has expired or was already used. Ask for a new one.',
+          ageErr: 'You must be at least 14 (age between 14 and 120).', linkErr: 'The link has expired or was already used. Ask for a new one.',
           forgot: 'Forgot your password?', forgotTitle: 'Reset your password',
           forgotSub: "Enter your email and we'll send you a link to choose a new password.", backToLogin: 'Back to login',
           sentReset: e => 'If ' + e + ' has an account, a link will arrive in a few minutes. Open it to choose a new password. Check your spam folder too.',
@@ -1373,7 +1414,7 @@
         const user = window.poodiesAuth.user;
         if (!user) { showStep('email'); return; }
         const age = parseInt(profileForm.age.value, 10);
-        if (!(age >= 13 && age <= 120)) { setMsg(profileForm, 'ageErr', true); return; }
+        if (!(age >= 14 && age <= 120)) { setMsg(profileForm, 'ageErr', true); return; }
         const row = { id: user.id, name: profileForm.name.value.trim(), age, city: profileForm.city.value.trim() };
         const btn = profileForm.querySelector('button[type=submit]');
         btn.disabled = true;
@@ -1436,7 +1477,7 @@
           whyLabel: 'Cuéntanos por qué (obligatorio para publicar)',
           whyLabelLow: n => 'Tu nota es un ' + n + '. Explícanos por qué (obligatorio para publicar)',
           whyPlaceholder: 'Por ejemplo: no había papel y el suelo estaba mojado.',
-          whyPrivate: '🔒 Solo lo verá el equipo de Poodies. No se publica.',
+          whyPrivate: '🌍 Se publicará con tu nombre de pila cuando el equipo apruebe la valoración. No pongas datos personales, insultos ni acusaciones.',
           whyMissing: 'Explica por qué le das esta nota',
           byCriteria: 'Nota por apartados',
           extrasSeen: 'Lo que dice la gente',
@@ -1460,8 +1501,8 @@
           guestNameMissing: 'Escribe tu nombre de pila (solo el nombre)',
           tooFast: 'Has enviado varias valoraciones muy seguidas. Espera unos minutos y vuelve a intentarlo.',
           ratedBy: 'Valorado por',
-          verified: '✓ Verificado',
-          weightNote: 'Las valoraciones de usuarios verificados (✓) cuentan el doble en la nota.',
+          verified: '✓ Con cuenta',
+          weightNote: 'Las valoraciones de personas con cuenta (✓) cuentan el doble en la nota. Tener cuenta no significa que hayamos comprobado la visita.',
           lastRated: d => 'Última valoración: ' + d,
           ago: { now: 'ahora mismo', min: n => 'hace ' + n + ' min', h: n => 'hace ' + n + ' h', d: n => n === 1 ? 'ayer' : 'hace ' + n + ' días' },
           levelNone: 'Aún sin título: consíguelo con tu primera valoración publicada.',
@@ -1480,6 +1521,46 @@
           saveEdit: 'Guardar cambios', saved: '¡Cambios guardados! Revisaremos tu valoración antes de publicarla.',
           editNote: 'Cambia lo que quieras. Al guardar, el equipo de Poodies la revisará otra vez antes de publicarla.',
           ratingNotFound: 'No hemos encontrado esta valoración.',
+          // Legal: visit date (last 30 days), declaration, transparency, reports and establishment replies.
+          visitLabel: '¿Qué día fuiste?',
+          visitNote: 'Solo se pueden valorar visitas de los últimos 30 días.',
+          visitErr: 'Solo puedes valorar una visita de los últimos 30 días.',
+          declare: 'Declaro que he estado en este local en los últimos 30 días, que mi valoración es honesta y que no trabajo en él ni tengo relación con él o con su competencia.',
+          declareMissing: 'Marca la casilla de la declaración',
+          rateLegal: ['Al enviar aceptas las ', 'condiciones de uso', ' y la ', 'política de privacidad', '.'],
+          reviewInfo: ['ℹ️ Poodies no comprueba que cada persona haya estado en el local: cada valoración incluye la fecha de la visita y una declaración, y el equipo las revisa antes de publicarlas. ', 'Cómo funcionan las valoraciones'],
+          ownerReply: 'Respuesta del establecimiento',
+          ownerReplyBy: (role, d) => role + ' · ' + d,
+          reportBtn: '⚑ Denunciar contenido',
+          replyBtn: '🏪 ¿Es tu local? Responde',
+          reportTitle: 'Denunciar contenido',
+          reportSub: 'Cuéntanos qué está mal en este local. El equipo lo revisará y te responderá por correo.',
+          reportWhat: '¿Qué quieres denunciar?',
+          reportTargets: { ratings: 'Las valoraciones o la nota', place: 'Los datos del local (nombre, dirección…)', reply: 'La respuesta del establecimiento' },
+          reportWhy: 'Motivo',
+          reportReasons: { fake: 'Valoraciones falsas (personas que no han ido)', conflict: 'Valoraciones de la competencia o del propio local', offensive: 'Contenido ofensivo o que atenta contra el honor', personal_data: 'Datos personales de alguien', illegal: 'Otro contenido ilegal', wrong_place: 'El local no existe o los datos son erróneos', other: 'Otro motivo' },
+          reportDetails: 'Explica el problema (mínimo 10 caracteres)',
+          reportDetailsPh: 'Por ejemplo: estas valoraciones son de fechas en las que el local estaba cerrado por obras.',
+          yourName: 'Tu nombre', yourEmail: 'Tu correo electrónico',
+          reportIsOwner: 'Soy el propietario o responsable de este local',
+          reportGoodFaith: 'Declaro de buena fe que la información de esta denuncia es correcta y completa.',
+          reportSend: 'Enviar denuncia',
+          reportThanks: '¡Gracias! Hemos recibido tu denuncia. La revisaremos y te escribiremos con la decisión.',
+          replyTitle: 'Responder como establecimiento',
+          replySub: 'Si eres el propietario o responsable de este local, puedes publicar una respuesta. La revisamos antes de mostrarla y puede que te contactemos para comprobar que eres del local.',
+          replyText: 'Tu respuesta (10 a 1000 caracteres)',
+          replyTextPh: 'Por ejemplo: gracias por las valoraciones, desde noviembre limpiamos el baño cada hora.',
+          replyRole: 'Tu cargo', replyRolePh: 'Por ejemplo: propietaria, encargado',
+          replyPhone: 'Teléfono del local (opcional)',
+          replyAuth: 'Declaro que soy el propietario o tengo autorización del local para responder en su nombre.',
+          replySend: 'Enviar respuesta',
+          replyThanks: '¡Gracias! Revisaremos tu respuesta y la publicaremos en la ficha del local.',
+          formMissing: 'Rellena todos los campos y marca la casilla.',
+          formErr: 'No se ha podido enviar. Inténtalo de nuevo o escríbenos a info@poodies.app.',
+          formTooFast: 'Has enviado varios mensajes seguidos. Espera un rato y vuelve a intentarlo.',
+          legalSmall: ['Tratamos estos datos para gestionar tu solicitud. ', 'Más información', '.'],
+          myRejected: r => 'Motivo: ' + r,
+          visitedOn: d => 'fue el ' + d,
           directions: '🧭 Cómo llegar',
           close: 'Cerrar',
           outOf: 'de 5',
@@ -1561,7 +1642,7 @@
           whyLabel: 'Tell us why (required to publish)',
           whyLabelLow: n => 'Your score is ' + n + '. Tell us why (required to publish)',
           whyPlaceholder: 'For example: there was no paper and the floor was wet.',
-          whyPrivate: '🔒 Only the Poodies team will see this. It is never published.',
+          whyPrivate: "🌍 It will be published with your first name once the team approves the rating. Don't include personal data, insults or accusations.",
           whyMissing: 'Explain why you give this score',
           byCriteria: 'Score by item',
           extrasSeen: 'What people say',
@@ -1585,8 +1666,8 @@
           guestNameMissing: 'Write your first name (just the name)',
           tooFast: "You've sent several ratings in a row. Wait a few minutes and try again.",
           ratedBy: 'Rated by',
-          verified: '✓ Verified',
-          weightNote: 'Ratings from verified users (✓) count double in the score.',
+          verified: '✓ Has an account',
+          weightNote: "Ratings from people with an account (✓) count double in the score. Having an account doesn't mean we checked the visit.",
           lastRated: d => 'Latest rating: ' + d,
           ago: { now: 'just now', min: n => n + ' min ago', h: n => n + ' h ago', d: n => n === 1 ? 'yesterday' : n + ' days ago' },
           levelNone: 'No title yet: earn it with your first published rating.',
@@ -1605,6 +1686,45 @@
           saveEdit: 'Save changes', saved: "Changes saved! We'll review your rating before publishing it.",
           editNote: "Change whatever you like. When you save, the Poodies team will review it again before publishing it.",
           ratingNotFound: "We couldn't find this rating.",
+          visitLabel: 'When did you go?',
+          visitNote: 'Only visits from the last 30 days can be rated.',
+          visitErr: 'You can only rate a visit from the last 30 days.',
+          declare: "I declare that I have been to this place in the last 30 days, that my rating is honest and that I don't work there or have any tie to it or its competitors.",
+          declareMissing: 'Tick the declaration box',
+          rateLegal: ['By sending you accept the ', 'terms of use', ' and the ', 'privacy policy', '.'],
+          reviewInfo: ['ℹ️ Poodies does not check that each person has been to the place: every rating includes the date of the visit and a declaration, and the team reviews them before publishing. ', 'How ratings work'],
+          ownerReply: 'Reply from the establishment',
+          ownerReplyBy: (role, d) => role + ' · ' + d,
+          reportBtn: '⚑ Report content',
+          replyBtn: '🏪 Is this your place? Reply',
+          reportTitle: 'Report content',
+          reportSub: "Tell us what is wrong with this place. The team will review it and answer you by email.",
+          reportWhat: 'What do you want to report?',
+          reportTargets: { ratings: 'The ratings or the score', place: "The place's details (name, address…)", reply: "The establishment's reply" },
+          reportWhy: 'Reason',
+          reportReasons: { fake: "Fake ratings (people who haven't been there)", conflict: 'Ratings by competitors or by the place itself', offensive: 'Offensive or defamatory content', personal_data: "Someone's personal data", illegal: 'Other illegal content', wrong_place: "The place doesn't exist or its details are wrong", other: 'Other reason' },
+          reportDetails: 'Explain the problem (at least 10 characters)',
+          reportDetailsPh: 'For example: these ratings are from days when the place was closed for works.',
+          yourName: 'Your name', yourEmail: 'Your email',
+          reportIsOwner: 'I am the owner or manager of this place',
+          reportGoodFaith: 'I declare in good faith that the information in this report is accurate and complete.',
+          reportSend: 'Send report',
+          reportThanks: "Thanks! We've received your report. We'll review it and write to you with our decision.",
+          replyTitle: 'Reply as the establishment',
+          replySub: "If you own or manage this place, you can publish a reply. We review it before showing it and may contact you to check you're from the place.",
+          replyText: 'Your reply (10 to 1000 characters)',
+          replyTextPh: 'For example: thanks for the ratings, since November we clean the bathroom every hour.',
+          replyRole: 'Your role', replyRolePh: 'For example: owner, manager',
+          replyPhone: "Place's phone (optional)",
+          replyAuth: "I declare that I am the owner or have the place's permission to reply on its behalf.",
+          replySend: 'Send reply',
+          replyThanks: "Thanks! We'll review your reply and publish it on the place's card.",
+          formMissing: 'Fill in every field and tick the box.',
+          formErr: "It couldn't be sent. Try again or write to us at info@poodies.app.",
+          formTooFast: "You've sent several messages in a row. Wait a while and try again.",
+          legalSmall: ['We process this data to handle your request. ', 'More information', '.'],
+          myRejected: r => 'Reason: ' + r,
+          visitedOn: d => 'visited ' + d,
           directions: '🧭 Get directions',
           close: 'Close',
           outOf: 'out of 5',
@@ -1843,10 +1963,37 @@
         why.append(whyLabel, whyText, el('div', 'rate-why-note', t.whyPrivate));
         const start = k => initial && initial[k] != null ? initial[k] : undefined;
         if (initial && initial.comment) whyText.value = initial.comment;
+        // New ratings (not edits): the day of the visit, in the last 30 days, and a declaration (Spanish consumer law).
+        const isNew = !initial;
+        const visit = el('div', 'rate-visit');
+        const declare = el('label', 'rate-declare');
+        const declareBox = el('input');
+        if (isNew) {
+          const visitLabel = el('label', 'rate-row-label', t.visitLabel);
+          const visitInput = el('input');
+          visitInput.type = 'date';
+          visitInput.id = 'rate-visit-' + whyCounter;
+          visitLabel.htmlFor = visitInput.id;
+          const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+          const today = new Date();
+          visitInput.max = iso(today);
+          visitInput.min = iso(new Date(today.getTime() - 30 * 864e5));
+          visitInput.value = visitInput.max;
+          answers.visited_on = visitInput.value;
+          ['input', 'change', 'blur'].forEach(ev => visitInput.addEventListener(ev, () => {
+            answers.visited_on = visitInput.value >= visitInput.min && visitInput.value <= visitInput.max ? visitInput.value : undefined;
+            refresh();
+          }));
+          visit.append(visitLabel, visitInput, el('div', 'rate-visit-note', t.visitNote));
+          declareBox.type = 'checkbox';
+          declareBox.addEventListener('change', () => { answers.honest_declaration = declareBox.checked || undefined; refresh(); });
+          declare.append(declareBox, el('span', null, t.declare));
+        }
         const refresh = () => {
           // Every question is required.
           const left = CRITERIA.filter(k => !answers[k]).length
-            + ['room_size', 'toilet_count', 'gender_diff'].concat(Object.keys(MUST_HAVE), EXTRAS).filter(k => answers[k] === undefined).length;
+            + ['room_size', 'toilet_count', 'gender_diff'].concat(Object.keys(MUST_HAVE), EXTRAS).filter(k => answers[k] === undefined).length
+            + (isNew && !answers.visited_on ? 1 : 0);
           const score = left ? null : overallScore(answers);
           const needsWhy = score != null && score <= 3;
           answers.comment = whyText.value.trim();
@@ -1855,9 +2002,10 @@
           const whyShort = answers.comment.length < COMMENT_MIN;
           // The button is never disabled: some phone keyboards don't report every keystroke, so it is
           // only greyed out and checks everything again when tapped.
-          sendBtn.classList.toggle('is-off', left > 0 || whyShort);
-          sendBtn.textContent = left ? t.missing(left) : whyShort ? t.whyMissing : sendLabel;
-          return !(left > 0 || whyShort);
+          const noDeclare = isNew && !answers.honest_declaration;
+          sendBtn.classList.toggle('is-off', left > 0 || whyShort || noDeclare);
+          sendBtn.textContent = left ? t.missing(left) : whyShort ? t.whyMissing : noDeclare ? t.declareMissing : sendLabel;
+          return !(left > 0 || whyShort || noDeclare);
         };
         ['input', 'keyup', 'change', 'compositionend', 'blur'].forEach(ev => whyText.addEventListener(ev, refresh));
         CRITERIA.forEach(k => {
@@ -1930,25 +2078,43 @@
         yesNo('has_air_freshener', t.extras.has_air_freshener);
         yesNo('has_baby_changer', t.extras.has_baby_changer);
         yesNo('is_accessible', t.extras.is_accessible);
+        if (isNew) form.appendChild(visit);
         form.appendChild(why); // the written reason goes last, just above the send button
+        if (isNew) form.appendChild(declare);
         sendBtn.type = 'button';
         sendBtn.addEventListener('click', () => {
           if (refresh()) { onSend(answers, form, sendBtn); return; }
-          // Show what is missing: the first unanswered question, or the reason box.
+          // Show what is missing: the first unanswered question, the visit date, the reason box or the declaration.
           const firstMissing = [...form.querySelectorAll('.rate-row, .extra-row')]
-            .find(row => row.querySelector('button') && !row.querySelector('button.on'));
-          const target = firstMissing || why;
+            .find(row => row.querySelector('button') && !row.querySelector('button.on'))
+            || (isNew && !answers.visited_on ? visit : null);
+          const target = firstMissing || ((answers.comment || '').length < COMMENT_MIN ? why : declare);
           target.classList.add('missing');
           setTimeout(() => target.classList.remove('missing'), 1500);
           target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          if (!firstMissing) whyText.focus();
+          if (target === why) whyText.focus();
         });
         form.appendChild(sendBtn);
+        form.appendChild(legalLine(t.rateLegal));
         refresh();
         return form;
       }
+      // "By sending you accept the terms of use and the privacy policy" with links to the right language.
+      function legalHref(part) {
+        const en = currentLang === 'en';
+        return { terms: en ? '/en/legal#terms' : '/legal#condiciones', privacy: en ? '/en/legal#privacy' : '/legal#privacidad',
+          reviews: en ? '/en/reviews' : '/valoraciones' }[part];
+      }
+      function link(text, href) { const a = el('a', null, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }
+      function legalLine(parts) {
+        const p = el('div', 'rate-legal');
+        p.append(parts[0], link(parts[1], legalHref('terms')), parts[2], link(parts[3], legalHref('privacy')), parts[4]);
+        return p;
+      }
       function ratingRow(bathroomId, answers) {
         const row = { bathroom_id: bathroomId };
+        if (answers.visited_on) row.visited_on = answers.visited_on;
+        if (answers.honest_declaration) row.honest_declaration = true;
         CRITERIA.forEach(k => { row[k] = answers[k]; });
         EXTRAS.concat(Object.keys(MUST_HAVE), ['room_size', 'toilet_count', 'gender_diff']).forEach(k => { if (answers[k] !== undefined) row[k] = answers[k]; });
         // The database also computes this; sent so the row is valid on its own.
@@ -2124,7 +2290,22 @@
           detailEl.appendChild(raters);
           loadRaters(b, raters);
         }
+        const reply = el('div');
+        detailEl.appendChild(reply);
+        loadReply(b, reply);
+        // Whether and how ratings are checked (Spanish consumer law, art. 20 TRLGDCU).
+        const info = el('div', 'review-info');
+        info.append(t.reviewInfo[0], link(t.reviewInfo[1], legalHref('reviews')));
+        detailEl.appendChild(info);
         detailEl.appendChild(ratingBlock(b));
+        const legal = el('div', 'detail-legal');
+        [['reportBtn', 'report'], ['replyBtn', 'reply']].forEach(([k, kind]) => {
+          const btn = el('button', null, t[k]);
+          btn.type = 'button';
+          btn.addEventListener('click', () => openLegalForm(b, kind));
+          legal.appendChild(btn);
+        });
+        detailEl.appendChild(legal);
         countView(b);
       }
       // Who rated it lately: first name, ✓ for people with an account and their level.
@@ -2148,10 +2329,115 @@
           if (r.verified) { row.append(' '); row.appendChild(el('span', 'verified', t.verified)); }
           if (r.level) { row.append(' '); row.appendChild(el('span', 'level-tag', levels[r.level])); }
           row.appendChild(el('span', 'when', ' · ' + ago(r.rated_at)));
+          if (r.visited_on) row.appendChild(el('span', 'when', ' · ' + t.visitedOn(shortDate(r.visited_on))));
+          if (r.comment) row.appendChild(el('div', 'rater-comment', r.comment));
           box.appendChild(row);
         });
         if (list.some(r => r.verified)) box.appendChild(el('div', 'weight-note', t.weightNote));
       }
+      function shortDate(d) {
+        return new Date(String(d).length === 10 ? d + 'T12:00:00' : d)
+          .toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      // The establishment's reply (approved by the team), shown under the ratings.
+      const replyCache = new Map();
+      async function loadReply(b, box) {
+        let r = replyCache.get(b.id);
+        if (r === undefined) {
+          const { data, error } = await sb.rpc('bathroom_reply', { p_bathroom_id: b.id });
+          if (error) { console.error('Loading the reply failed', error); return; }
+          r = (data && data[0]) || null;
+          replyCache.set(b.id, r);
+        }
+        box.innerHTML = '';
+        if (!r) return;
+        const t = T();
+        const card = el('div', 'owner-reply');
+        card.appendChild(el('div', 'owner-reply-title', '🏪 ' + t.ownerReply));
+        card.appendChild(el('div', 'owner-reply-text', r.body));
+        card.appendChild(el('div', 'owner-reply-when', t.ownerReplyBy(r.author_role, shortDate(r.replied_at))));
+        box.appendChild(card);
+      }
+
+      // Report content (DSA art. 16) and establishment replies (Ley 10/2025), in one dialog.
+      const legalDlg = document.getElementById('legal-dialog'), legalBody = document.getElementById('legal-dialog-body');
+      document.getElementById('legal-dialog-close').addEventListener('click', () => legalDlg.close());
+      function field(labelText, input) { const l = el('label'); l.append(el('span', null, labelText), input); return l; }
+      function textInput(type, max, ph) {
+        const i = el(type === 'textarea' ? 'textarea' : 'input');
+        if (type !== 'textarea') i.type = type; else i.rows = 4;
+        i.maxLength = max;
+        if (ph) i.placeholder = ph;
+        return i;
+      }
+      function checkBox(text) { const l = el('label', 'check'), c = el('input'); c.type = 'checkbox'; l.append(c, el('span', null, text)); l.box = c; return l; }
+      function openLegalForm(b, kind) {
+        const t = T();
+        legalBody.innerHTML = '';
+        const report = kind === 'report';
+        const title = el('h2', null, report ? t.reportTitle : t.replyTitle);
+        title.id = 'legal-dialog-title';
+        legalBody.append(title, el('p', 'auth-sub', b.name + ' · ' + (report ? t.reportSub : t.replySub)));
+        const form = el('form');
+        const user = window.poodiesAuth.user, prof = window.poodiesAuth.profile;
+        const name = textInput('text', 80), email = textInput('email', 200);
+        if (prof && prof.name) name.value = prof.name;
+        if (user && user.email) email.value = user.email;
+        let target, reason, details, owner, role, phone, body, ok;
+        if (report) {
+          target = el('select');
+          Object.entries(t.reportTargets).forEach(([k, v]) => { const o = el('option', null, v); o.value = k; target.appendChild(o); });
+          reason = el('select');
+          Object.entries(t.reportReasons).forEach(([k, v]) => { const o = el('option', null, v); o.value = k; reason.appendChild(o); });
+          details = textInput('textarea', 2000, t.reportDetailsPh);
+          owner = checkBox(t.reportIsOwner);
+          ok = checkBox(t.reportGoodFaith);
+          form.append(field(t.reportWhat, target), field(t.reportWhy, reason), field(t.reportDetails, details),
+            field(t.yourName, name), field(t.yourEmail, email), owner, ok);
+        } else {
+          body = textInput('textarea', 1000, t.replyTextPh);
+          role = textInput('text', 60, t.replyRolePh);
+          phone = textInput('tel', 30);
+          ok = checkBox(t.replyAuth);
+          form.append(field(t.replyText, body), field(t.yourName, name), field(t.replyRole, role),
+            field(t.yourEmail, email), field(t.replyPhone, phone), ok);
+        }
+        const send = el('button', 'primary', report ? t.reportSend : t.replySend);
+        send.type = 'submit';
+        const msg = el('p', 'auth-msg');
+        msg.setAttribute('role', 'status');
+        const small = el('p', 'legal-small');
+        small.append(t.legalSmall[0], link(t.legalSmall[1], legalHref('privacy')), t.legalSmall[2]);
+        form.append(send, msg, small);
+        form.addEventListener('submit', async e => {
+          e.preventDefault();
+          const v = x => x.value.trim();
+          const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v(email));
+          const filled = report ? v(details).length >= 10 : v(body).length >= 10 && v(role).length >= 2;
+          if (!filled || v(name).length < 2 || !emailOk || !ok.box.checked) { msg.className = 'auth-msg err'; msg.textContent = t.formMissing; return; }
+          send.disabled = true;
+          msg.className = 'auth-msg';
+          msg.textContent = t.sending;
+          const { error } = report
+            ? await sb.rpc('report_content', { p_bathroom_id: b.id, p_target: target.value, p_reason: reason.value, p_details: v(details),
+                p_name: v(name), p_email: v(email), p_is_establishment: owner.box.checked })
+            : await sb.rpc('submit_establishment_reply', { p_bathroom_id: b.id, p_body: v(body), p_name: v(name), p_role: v(role),
+                p_email: v(email), p_phone: v(phone) });
+          if (error) {
+            console.error('Sending the form failed', error);
+            msg.className = 'auth-msg err';
+            msg.textContent = error.code === 'PT429' || error.status === 429 ? t.formTooFast : t.formErr;
+            send.disabled = false;
+            return;
+          }
+          legalBody.innerHTML = '';
+          legalBody.append(title, el('p', 'auth-sub', report ? t.reportThanks : t.replyThanks));
+        });
+        legalBody.appendChild(form);
+        if (!legalDlg.open) legalDlg.showModal();
+        legalDlg.scrollTop = 0;
+      }
+
       // One view per bathroom and browser session (Supabase keeps one per device and day): feeds the raters' levels.
       const viewed = new Set();
       function countView(b) {
@@ -2188,6 +2474,7 @@
           // 23505 = this person already rated this bathroom.
           if (error && error.code === 'P0001') { msg.className = 'rate-msg err'; msg.textContent = t.whyMissing; sendBtn.disabled = false; return; }
           if (error && error.code === '22023') { msg.className = 'rate-msg err'; msg.textContent = t.guestNameMissing; sendBtn.disabled = false; return; }
+          if (error && (error.code === 'PD001' || error.code === 'PD002')) { msg.className = 'rate-msg err'; msg.textContent = error.code === 'PD001' ? t.visitErr : t.declareMissing; sendBtn.disabled = false; return; }
           if (error && (error.code === 'PT429' || error.status === 429)) { msg.className = 'rate-msg err'; msg.textContent = t.tooFast; sendBtn.disabled = false; return; }
           if (error && error.code !== '23505') throw error;
           markRated(b.id);
@@ -2245,6 +2532,7 @@
           if (addr) info.appendChild(el('div', 'meta', addr));
           info.appendChild(el('div', 'meta', myDate(r)));
           info.appendChild(el('span', 'my-status ' + r.status, t.myStatus[r.status] || r.status));
+          if (r.status === 'rejected' && r.reject_reason) info.appendChild(el('div', 'my-reject', t.myRejected(r.reject_reason)));
           li.appendChild(info);
           const edit = el('button', 'my-edit', t.edit);
           edit.type = 'button';
@@ -2727,6 +3015,8 @@
               if (error.code === '23505') { msg.textContent = t.addExists; return; }
               if (error.code === 'P0001') { msg.textContent = t.whyMissing; return; }
               if (error.code === '22023') { msg.textContent = t.guestNameMissing; return; }
+              if (error.code === 'PD001') { msg.textContent = t.visitErr; return; }
+              if (error.code === 'PD002') { msg.textContent = t.declareMissing; return; }
               if (error.code === 'PT429' || error.status === 429) { msg.textContent = t.tooFast; return; }
               throw error;
             }
