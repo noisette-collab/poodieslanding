@@ -30,7 +30,7 @@ const SWAPS = [
   ['data-auth-i18n="logout">Salir<', 'data-auth-i18n="logout">Log out<', 2], // header + Hola menu
   ['data-auth-i18n="myProfile">Mi perfil<', 'data-auth-i18n="myProfile">My profile<', 1],
   // Sign-in window and "Mis valoraciones" window
-  ['aria-label="Cerrar"', 'aria-label="Close"', 2],
+  ['aria-label="Cerrar"', 'aria-label="Close"', 3],
   ['>Entra en Poodies<', '>Log in to Poodies<', 1],
   ['>Con tu correo electrónico y tu contraseña.<', '>With your email and password.<', 1],
   ['data-auth-i18n="google">Continuar con Google<', 'data-auth-i18n="google">Continue with Google<', 1],
