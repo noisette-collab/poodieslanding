@@ -713,6 +713,14 @@
     .weight-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
     /* Legal: visit date and declaration in the form, transparency note, reply of the establishment, report / reply links */
     .rate-visit { margin: 12px 0 4px; }
+    .rate-spot { background: #fffbea; border: 1px solid #f6e05e; border-radius: 10px; padding: 12px; margin: 10px 0 16px; }
+    .rate-spot label { display: block; margin-bottom: 6px; }
+    .rate-spot input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 1rem; background: #fff; }
+    .spot-list { background: #f7fafa; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.92rem; }
+    .spot-list button { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 8px; font: inherit; cursor: pointer; }
+    .spot-another { display: block; margin: 0 16px 16px; }
+    .rate-card-head + .spot-another:last-child { margin-top: 16px; }
+    .detail-spot { display: inline-block; margin-top: 4px; padding: 4px 10px; background: #fffbea; border: 1px solid #f6e05e; border-radius: 8px; font-weight: 700; }
     .rate-visit input[type="date"] { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 1rem; background: #fff; }
     .rate-visit-note, .rate-legal { color: var(--muted); font-size: 0.8rem; margin-top: 4px; line-height: 1.4; }
     .rate-legal a, .review-info a, .detail-legal a { color: var(--teal-hover); }
@@ -1711,13 +1719,19 @@
           addSend: 'Añadir y enviar valoración',
           addThanks: '¡Gracias! Revisaremos el local y tu valoración antes de publicarlos en el mapa.',
           addThanksAdmin: '¡Añadido y publicado en el mapa!',
+          spotLabel: '¿Qué baño es exactamente?',
+          spotPlaceholder: 'Ej.: T1, planta 2, puerta B12',
+          spotNote: 'Obligatorio: aquí hay muchos baños y cada uno tiene su propia nota. Pon la terminal, la planta y la puerta, el andén o la tienda más cercana.',
+          spotMissing: 'Falta decir qué baño es', spotExists: 'Ese baño ya está en Poodies o lo estamos revisando.',
+          spotOthers: 'Baños de este sitio que ya están en Poodies. Si es uno de estos, tócalo y puntúalo:',
+          spotAnother: '＋ Puntuar otro baño de aquí', spotUnknown: 'Aquí hay muchos baños: di cuál es para poder puntuarlo.',
           addExists: 'Este local ya está en Poodies o alguien lo ha propuesto y lo estamos revisando.',
           addLimit: 'Tienes muchos locales pendientes de revisión. Espera a que los revisemos.',
           addLogin: 'Entra para añadir un local',
           pending: 'Pendiente de revisión: lo verás en el mapa cuando lo aprobemos.',
           poiHint: 'Acerca el mapa para ver bares y restaurantes y puntuarlos',
           tapHint: 'Toca un local en el mapa para puntuarlo o escribe su nombre en el buscador',
-          cats: { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' }
+          cats: { restaurant: 'Restaurante', bar: 'Bar', cafe: 'Cafetería', pub: 'Pub', fast_food: 'Comida rápida', ice_cream: 'Heladería', fuel: 'Gasolinera', biergarten: 'Bar', food_court: 'Zona de restauración', hotel: 'Hotel', marketplace: 'Mercado', hospital: 'Hospital', mall: 'Centro comercial', supermarket: 'Supermercado', aerodrome: 'Aeropuerto', terminal: 'Terminal', station: 'Estación', halt: 'Estación', train_station: 'Estación', bus_station: 'Estación de autobuses', ferry_terminal: 'Terminal de ferry', library: 'Biblioteca', cinema: 'Cine', theatre: 'Teatro' }
         },
         en: {
           mapTitle: 'Bathrooms near you',
@@ -1890,13 +1904,19 @@
           addSend: 'Add and send rating',
           addThanks: "Thanks! We'll review the place and your rating before showing them on the map.",
           addThanksAdmin: 'Added and published on the map!',
+          spotLabel: 'Which toilet is it exactly?',
+          spotPlaceholder: 'E.g. T1, floor 2, gate B12',
+          spotNote: 'Required: there are many toilets here and each one has its own score. Give the terminal, the floor and the nearest gate, platform or shop.',
+          spotMissing: 'Say which toilet it is', spotExists: "That toilet is already on Poodies, or we're reviewing it.",
+          spotOthers: "Toilets here that are already on Poodies. If it's one of these, tap it and rate it:",
+          spotAnother: '＋ Rate another toilet here', spotUnknown: 'There are many toilets here: say which one it is to rate it.',
           addExists: "This place is already on Poodies, or someone proposed it and we're reviewing it.",
           addLimit: 'You have many places waiting for review. Please wait until we review them.',
           addLogin: 'Log in to add a place',
           pending: "Waiting for review: you'll see it on the map once we approve it.",
           poiHint: 'Zoom in to see bars and restaurants and rate them',
           tapHint: 'Tap a place on the map to rate it, or type its name in the search bar',
-          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream shop', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
+          cats: { restaurant: 'Restaurant', bar: 'Bar', cafe: 'Café', pub: 'Pub', fast_food: 'Fast food', ice_cream: 'Ice cream shop', fuel: 'Petrol station', biergarten: 'Beer garden', food_court: 'Food court', hotel: 'Hotel', marketplace: 'Market', hospital: 'Hospital', mall: 'Shopping centre', supermarket: 'Supermarket', aerodrome: 'Airport', terminal: 'Terminal', station: 'Station', halt: 'Station', train_station: 'Station', bus_station: 'Bus station', ferry_terminal: 'Ferry terminal', library: 'Library', cinema: 'Cinema', theatre: 'Theatre' }
         }
       };
       const T = () => MAP_TEXT[currentLang] || MAP_TEXT.es;
@@ -1984,8 +2004,36 @@
       function scoreText(b) { if (b.pending) return '⏳'; return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
       // Bathrooms in the "near you" list: their map pins are drawn above the rest.
       const nearListed = new Set();
+      // Airports and stations have many toilets, each with its own score: the person must say which one it is.
+      // Same rules as needs_toilet_spot() in Supabase: by category or, without one (typed by hand), by name.
+      const SPOT_CATS = ['aerodrome', 'terminal', 'station', 'halt', 'train_station', 'bus_station', 'ferry_terminal'];
+      const SPOT_NAME = /(^| )(aeropuerto|aeroport|airport|aerodromo|aerodrom)( |$)|^(estacion|estacio|gare)( |$)|(^| )(train|railway|bus|metro|subway|tube) station( |$)/;
+      const SPOT_NOT = /(^| )(servicio|servei|serveis|gasolinera|gasolina|benzinera|esqui|ski|bar|cafe|cafeteria|restaurant|restaurante|hotel|hostal|parking)( |$)/;
+      const SPOT_MIN = 3, SPOT_MAX = 60;
+      function needsSpot(pl) {
+        if (pl.category) return SPOT_CATS.includes(pl.category);
+        const n = normName(pl.name);
+        return SPOT_NAME.test(n) && !SPOT_NOT.test(n);
+      }
+      // Supabase saves these as "Place · toilet"; this is the place on its own.
+      function baseName(b) {
+        const end = b.toilet_spot ? ' · ' + b.toilet_spot : '';
+        return end && b.name.endsWith(end) ? b.name.slice(0, -end.length) : b.name;
+      }
+      // Toilets of the same airport or station already on Poodies.
+      function sameStation(pl) {
+        return bathrooms.filter(b => b.toilet_spot && (
+          (b.osm_id && String(b.osm_id) === String(pl.osm_id) && b.osm_type === pl.osm_type) ||
+          distanceKm(b, pl) < (b.category === 'aerodrome' || pl.category === 'aerodrome' ? 2.5 : 0.4)));
+      }
+      // Toilets of one airport share the same point of the map: put their pins side by side.
+      function pinShift(b) {
+        if (!b.toilet_spot) return 0;
+        const same = bathrooms.concat(myPending).filter(x => x.toilet_spot && Math.abs(x.lat - b.lat) < 1e-4 && Math.abs(x.lng - b.lng) < 1e-4);
+        return Math.round((same.findIndex(x => x.id === b.id) - (same.length - 1) / 2) * 40);
+      }
       function pinIcon(b) {
-        return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
+        return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19 - pinShift(b), 19], popupAnchor: [0, -18],
           html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) + '</div>' });
       }
       function el(tag, cls, text) {
@@ -2102,8 +2150,9 @@
       }
 
       // The rating form: only choices, never free text (1-5 criteria plus optional info and yes/no extras).
+      // askSpot: also ask which toilet it is (new toilets of airports and stations).
       // initial: an earlier rating to fill the form with (when editing it from "Mis valoraciones").
-      function buildRateForm(sendLabel, onSend, initial) {
+      function buildRateForm(sendLabel, onSend, initial, askSpot) {
         const t = T();
         const form = el('div', 'rate-form');
         form.appendChild(el('div', 'rate-label', t.rateLabel));
@@ -2148,7 +2197,24 @@
           declareBox.addEventListener('change', () => { answers.honest_declaration = declareBox.checked || undefined; refresh(); });
           declare.append(declareBox, el('span', null, t.declare));
         }
+        const spot = el('div', 'rate-spot');
+        if (askSpot) {
+          const spotLabel = el('label', 'rate-row-label', t.spotLabel);
+          const spotInput = el('input');
+          spotInput.type = 'text';
+          spotInput.id = 'rate-spot-' + whyCounter;
+          spotLabel.htmlFor = spotInput.id;
+          spotInput.maxLength = SPOT_MAX;
+          spotInput.placeholder = t.spotPlaceholder;
+          ['input', 'keyup', 'change', 'compositionend', 'blur'].forEach(ev => spotInput.addEventListener(ev, () => {
+            answers.toilet_spot = spotInput.value.replace(/\s+/g, ' ').trim();
+            refresh();
+          }));
+          spot.append(spotLabel, spotInput, el('div', 'rate-visit-note', t.spotNote));
+          form.appendChild(spot);
+        }
         const refresh = () => {
+          const noSpot = !!askSpot && normName(answers.toilet_spot).length < SPOT_MIN;
           // Every question is required.
           const left = CRITERIA.filter(k => !answers[k]).length
             + ['room_size', 'toilet_count', 'gender_diff'].concat(Object.keys(MUST_HAVE), EXTRAS).filter(k => answers[k] === undefined).length
@@ -2162,9 +2228,9 @@
           // The button is never disabled: some phone keyboards don't report every keystroke, so it is
           // only greyed out and checks everything again when tapped.
           const noDeclare = isNew && !answers.honest_declaration;
-          sendBtn.classList.toggle('is-off', left > 0 || whyShort || noDeclare);
-          sendBtn.textContent = left ? t.missing(left) : whyShort ? t.whyMissing : noDeclare ? t.declareMissing : sendLabel;
-          return !(left > 0 || whyShort || noDeclare);
+          sendBtn.classList.toggle('is-off', noSpot || left > 0 || whyShort || noDeclare);
+          sendBtn.textContent = noSpot ? t.spotMissing : left ? t.missing(left) : whyShort ? t.whyMissing : noDeclare ? t.declareMissing : sendLabel;
+          return !(noSpot || left > 0 || whyShort || noDeclare);
         };
         ['input', 'keyup', 'change', 'compositionend', 'blur'].forEach(ev => whyText.addEventListener(ev, refresh));
         CRITERIA.forEach(k => {
@@ -2244,7 +2310,7 @@
         sendBtn.addEventListener('click', () => {
           if (refresh()) { onSend(answers, form, sendBtn); return; }
           // Show what is missing: the first unanswered question, the visit date, the reason box or the declaration.
-          const firstMissing = [...form.querySelectorAll('.rate-row, .extra-row')]
+          const firstMissing = askSpot && normName(answers.toilet_spot).length < SPOT_MIN ? spot : [...form.querySelectorAll('.rate-row, .extra-row')]
             .find(row => row.querySelector('button') && !row.querySelector('button.on'))
             || (isNew && !answers.visited_on ? visit : null);
           const target = firstMissing || ((answers.comment || '').length < COMMENT_MIN ? why : declare);
@@ -2252,6 +2318,7 @@
           setTimeout(() => target.classList.remove('missing'), 1500);
           target.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (target === why) whyText.focus();
+          if (target === spot) spot.querySelector('input').focus({ preventScroll: true });
         });
         form.appendChild(sendBtn);
         form.appendChild(legalLine(t.rateLegal));
@@ -2310,6 +2377,19 @@
         head.append(title, sub);
         card.append(head, box);
         const setHead = (a, c) => { title.textContent = a; sub.textContent = c; };
+        // An airport or station: offer its other toilets. One that doesn't say which toilet it is can't be rated.
+        const another = needsSpot(b) && window.poodiesAddReady !== false ? el('button', 'my-edit spot-another', t.spotAnother) : null;
+        if (another) {
+          another.type = 'button';
+          another.addEventListener('click', () => openAdd({ name: baseName(b), address: b.address, city: b.city, lat: b.lat, lng: b.lng,
+            osm_type: b.osm_type || null, osm_id: b.osm_id || null, category: b.category || null }));
+          box.after(another);
+          if (!b.toilet_spot) {
+            setHead(t.rateAsk, t.spotUnknown);
+            card.start = () => another.click();
+            return card;
+          }
+        }
         if (rated(b.id)) {
           setHead(t.rateYours, t.rateYoursSub(b.name));
           msg.textContent = t.already;
@@ -2381,7 +2461,8 @@
         if (!selected) return;
         const b = selected;
         const place = el('div', 'detail-place');
-        place.appendChild(el('div', 'detail-name', b.name));
+        place.appendChild(el('div', 'detail-name', baseName(b)));
+        if (b.toilet_spot) place.appendChild(el('div', 'detail-spot', '🚻 ' + b.toilet_spot));
         const meta = [[b.address, b.city].filter(Boolean).join(', ')].filter(Boolean);
         if (me) meta.push(t.away(distanceKm(me, b)));
         if (meta.length) place.appendChild(el('div', 'detail-meta', meta.join(' · ')));
@@ -2698,7 +2779,7 @@
           // 23505 = this person already rated this bathroom.
           if (error && error.code === 'P0001') { msg.className = 'rate-msg err'; msg.textContent = t.whyMissing; sendBtn.disabled = false; return; }
           if (error && error.code === '22023') { msg.className = 'rate-msg err'; msg.textContent = t.guestNameMissing; sendBtn.disabled = false; return; }
-          if (error && (error.code === 'PD001' || error.code === 'PD002')) { msg.className = 'rate-msg err'; msg.textContent = error.code === 'PD001' ? t.visitErr : t.declareMissing; sendBtn.disabled = false; return; }
+          if (error && ['PD001', 'PD002', 'PD003'].includes(error.code)) { msg.className = 'rate-msg err'; msg.textContent = { PD001: t.visitErr, PD002: t.declareMissing, PD003: t.spotUnknown }[error.code]; sendBtn.disabled = false; return; }
           if (error && (error.code === 'PT429' || error.status === 429)) { msg.className = 'rate-msg err'; msg.textContent = t.tooFast; sendBtn.disabled = false; return; }
           if (error && error.code !== '23505') throw error;
           markRated(b.id);
@@ -2979,8 +3060,8 @@
           if (!rateMode && !need) li.appendChild(el('span', 'list-rank', String(i + 1)));
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
           const info = el('div', 'info');
-          info.appendChild(el('div', 'name', b.name));
-          const meta = [];
+          info.appendChild(el('div', 'name', baseName(b)));
+          const meta = b.toilet_spot ? ['🚻 ' + b.toilet_spot] : [];
           if (me) meta.push(t.away(distanceKm(me, b)));
           if (b.city) meta.push(b.city);
           meta.push(b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings);
@@ -3126,12 +3207,14 @@
         renderAdd();
       }
       // An existing (or own pending) bathroom that is probably the same place.
+      // Never for airports and stations, where another toilet can always be added.
       function existingMatch(pl) {
+        if (needsSpot(pl)) return null;
         const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
         const n = norm(pl.name);
         return bathrooms.concat(myPending).find(b =>
           (b.osm_id && String(b.osm_id) === String(pl.osm_id) && b.osm_type === pl.osm_type) ||
-          (distanceKm(b, pl) < 0.06 && n && (norm(b.name).includes(n) || n.includes(norm(b.name))))
+          (distanceKm(b, pl) < 0.06 && n && (norm(baseName(b)).includes(n) || n.includes(norm(baseName(b)))))
         ) || null;
       }
       function placeButton(pl, onPick) {
@@ -3204,11 +3287,23 @@
             }
             addEl.appendChild(box);
           }
+          const askSpot = needsSpot(pl);
+          const others = askSpot ? sameStation(pl) : [];
+          if (others.length) {
+            const box = el('div', 'spot-list', t.spotOthers);
+            others.forEach(b => {
+              const open = el('button', null, '🚻 ' + b.toilet_spot + ' · ' + scoreText(b));
+              open.type = 'button';
+              open.addEventListener('click', () => { closeAdd(); map.setView([b.lat, b.lng], 17); select(b); });
+              box.appendChild(open);
+            });
+            addEl.appendChild(box);
+          }
           if (!dup || !dup.pending) {
             const msg = el('div', 'rate-msg');
             const guest = isGuest() ? guestBox() : null;
             if (guest) addEl.appendChild(guest);
-            addEl.appendChild(buildRateForm(t.addSend, (answers, form, sendBtn) => sendNewPlace(pl, answers, form, sendBtn, msg, guest)));
+            addEl.appendChild(buildRateForm(t.addSend, (answers, form, sendBtn) => sendNewPlace(pl, answers, form, sendBtn, msg, guest), null, askSpot));
             addEl.appendChild(msg);
           }
         } else {
@@ -3290,17 +3385,19 @@
         msg.className = 'rate-msg';
         msg.textContent = t.sending;
         addDoneAdmin = false;
+        const spot = needsSpot(pl) ? { toilet_spot: answers.toilet_spot } : {};
         try {
           if (guest) {
             // Without an account: the place and its rating go in together, both pending review.
             const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
-              osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category };
+              osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category, ...spot };
             const { data: newId, error } = await sb.rpc('guest_add_place', { p_place: place, p_answers: guestAnswers(answers),
               p_name: name, p_device: window.poodiesDevice() });
             if (error) {
               msg.className = 'rate-msg err';
               sendBtn.disabled = false;
-              if (error.code === '23505') { msg.textContent = t.addExists; return; }
+              if (error.code === '23505') { msg.textContent = spot.toilet_spot ? t.spotExists : t.addExists; return; }
+              if (error.code === 'PD003') { msg.textContent = t.spotMissing; return; }
               if (error.code === 'P0001') { msg.textContent = t.whyMissing; return; }
               if (error.code === '22023') { msg.textContent = t.guestNameMissing; return; }
               if (error.code === 'PD001') { msg.textContent = t.visitErr; return; }
@@ -3309,7 +3406,8 @@
               throw error;
             }
             markRated(newId);
-            myPending.push(Object.assign({ pending: true, ratings_count: 0, id: newId }, place));
+            myPending.push(Object.assign({ pending: true, ratings_count: 0, id: newId }, place,
+              spot.toilet_spot ? { name: place.name + ' · ' + spot.toilet_spot } : {}));
             renderMarkers();
             addState = 'done';
             renderAdd();
@@ -3318,11 +3416,12 @@
           }
           const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
             osm_type: pl.osm_type, osm_id: pl.osm_id, category: pl.category, status: 'pending',
-            created_by: window.poodiesAuth.user.id };
-          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id').single();
+            created_by: window.poodiesAuth.user.id, ...spot };
+          const { data, error } = await sb.from('bathrooms').insert(place).select('id, name, address, city, lat, lng, osm_type, osm_id, category, toilet_spot').single();
           if (error) {
             msg.className = 'rate-msg err';
-            if (error.code === '23505') { msg.textContent = t.addExists; return; }
+            if (error.code === '23505') { msg.textContent = spot.toilet_spot ? t.spotExists : t.addExists; return; }
+              if (error.code === 'PD003') { msg.textContent = t.spotMissing; return; }
             if (error.code === 'P0001') { msg.textContent = t.addLimit; return; }
             throw error;
           }
@@ -3526,8 +3625,8 @@
             btn.type = 'button';
             btn.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
             const info = el('span');
-            info.appendChild(el('span', 'r-name', b.name));
-            info.appendChild(el('span', 'r-meta', [b.address, b.city].filter(Boolean).join(', ')));
+            info.appendChild(el('span', 'r-name', baseName(b)));
+            info.appendChild(el('span', 'r-meta', [b.toilet_spot && '🚻 ' + b.toilet_spot, b.address, b.city].filter(Boolean).join(', ')));
             btn.appendChild(info);
             btn.addEventListener('click', () => {
               hideDrop(); searchInput.value = b.name; updateClear(); searchHint.classList.add('hidden'); searchInput.blur();
@@ -3694,7 +3793,7 @@
       async function loadMyPending(user) {
         myPending = [];
         if (!user) return;
-        const { data, error } = await sb.from('bathrooms').select('id, name, address, city, lat, lng, osm_type, osm_id')
+        const { data, error } = await sb.from('bathrooms').select('id, name, address, city, lat, lng, osm_type, osm_id, category, toilet_spot')
           .eq('created_by', user.id).eq('status', 'pending');
         if (error) { console.error('Loading my pending places failed', error); return; }
         myPending = data.map(b => Object.assign({ pending: true, ratings_count: 0 }, b));

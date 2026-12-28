@@ -35,7 +35,9 @@ const json = (body: unknown, status = 200) =>
 const CATEGORY: [RegExp, string][] = [
   [/^fast_food_restaurant$/, 'fast_food'], [/restaurant$/, 'restaurant'], [/^(bar|wine_bar|cocktail_bar|night_club)$/, 'bar'],
   [/^pub$/, 'pub'], [/^(cafe|coffee_shop|bakery)$/, 'cafe'], [/^ice_cream_shop$/, 'ice_cream'], [/^gas_station$/, 'fuel'],
-  [/^(hotel|lodging|hostel)$/, 'hotel'], [/^shopping_mall$/, 'mall'], [/^supermarket$/, 'supermarket'], [/^airport$/, 'aerodrome'],
+  [/^(hotel|lodging|hostel)$/, 'hotel'], [/^shopping_mall$/, 'mall'], [/^supermarket$/, 'supermarket'], [/^(airport|international_airport)$/, 'aerodrome'],
+  // Many toilets: the page asks which one it is (needsSpot in index.html).
+  [/^(train_station|subway_station|light_rail_station|transit_station)$/, 'station'], [/^bus_station$/, 'bus_station'], [/^ferry_terminal$/, 'ferry_terminal'],
   [/^library$/, 'library'], [/^movie_theater$/, 'cinema'], [/^performing_arts_theater$/, 'theatre'], [/^hospital$/, 'hospital'],
 ];
 const category = (types: string[] = []) => {

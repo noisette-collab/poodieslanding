@@ -68,6 +68,13 @@ from the map data, and then rate it. The new row in `bathrooms` has `status = 'p
 public map, `published` follows `status`), and its rating is pending too. An admin approves both; after that
 everyone can rate it. The person who added it sees it on the map as a grey ⏳ pin until then.
 
+## Airports and stations: which toilet
+Airports and train, bus, metro or ferry stations have many toilets, so each toilet is its own row in `bathrooms`, with its own score.
+The form asks which one it is (terminal, floor, nearest gate or platform; `toilet_spot`) and lists the toilets of that place already on
+Poodies, so people rate the existing one instead of describing it again. Supabase refuses the place or the rating without it (error PD003)
+and the same toilet written twice (23505). What counts as an airport or station is in `needs_toilet_spot()` in Supabase and `needsSpot()` in
+`public/index.html`: keep them the same. When approving on `/admin`, check that the new toilet isn't an existing one in other words.
+
 ## Baby changer and wheelchair shortcuts
 The two buttons under "Añade tu opinión" ask for the location and leave on the map and the list only the bathrooms with a
 baby changing table or wheelchair access, closest first. A bathroom counts when at least half of the people who answered that
