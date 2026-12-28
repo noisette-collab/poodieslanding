@@ -77,6 +77,10 @@
       --muted: #718096;
       --teal: #59adb0;
       --teal-hover: #4a9a9d;
+      /* Scores: high, middle and low. "-ink" is the same colour, dark enough for text on white. */
+      --score-good: #3a8184; --score-good-ink: #2c7a7d;
+      --score-mid: #e6c78f; --score-mid-ink: #8a6420; --score-mid-on: #1a2332;
+      --score-bad: #a9574d;
       --lavender: #c4b5fd;
       --lavender-soft: #ede9fe;
       --border: #e9d5ff;
@@ -408,9 +412,9 @@
       width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
       color: #fff; font-weight: 800; font-size: 0.85rem; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
-    .score-good { background: var(--teal); }
-    .score-mid { background: #d69e2e; }
-    .score-bad { background: #c53030; }
+    .score-good { background: var(--score-good); }
+    .score-mid { background: var(--score-mid); color: var(--score-mid-on); }
+    .score-bad { background: var(--score-bad); }
     .score-none { background: #a0aec0; }
     .me-pin { width: 18px; height: 18px; border-radius: 50%; background: #3b82f6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(59,130,246,0.25); }
     .bath-popup h4 { font-size: 1rem; margin-bottom: 2px; color: #1a202c; }
@@ -441,6 +445,7 @@
     /* Big score, stars and number of ratings: the first thing people read. */
     .score-hero { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
     .big-score { flex: none; width: 104px; height: 104px; border-radius: 22px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .big-score.score-mid { color: var(--score-mid-on); }
     .big-score .num { font-size: 2.9rem; font-weight: 800; line-height: 1; }
     .big-score .of { font-size: 0.9rem; font-weight: 700; opacity: 0.9; margin-top: 4px; }
     .score-side { min-width: 0; display: grid; gap: 4px; }
@@ -508,13 +513,13 @@
     .crit-name { font-size: 0.85rem; font-weight: 600; color: #4a5568; line-height: 1.2; }
     .crit-bar { width: 100%; height: 6px; margin-top: auto; background: var(--lavender-soft); border-radius: 3px; overflow: hidden; }
     .crit-bar span { display: block; height: 100%; border-radius: 3px; }
-    .tone-good { color: #2c7a7b; } .tone-mid { color: #b7791f; } .tone-bad { color: #c53030; }
-    .crit-bar .tone-good { background: var(--teal); } .crit-bar .tone-mid { background: #d69e2e; } .crit-bar .tone-bad { background: #c53030; }
+    .tone-good { color: var(--score-good-ink); } .tone-mid { color: var(--score-mid-ink); } .tone-bad { color: var(--score-bad); }
+    .crit-bar .tone-good { background: var(--score-good); } .crit-bar .tone-mid { background: var(--score-mid); } .crit-bar .tone-bad { background: var(--score-bad); }
     /* Short summary: what stands out and what could be better. */
     .detail-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .sum-pill { font-size: 0.88rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
     .sum-pill.up { background: #e6f6f6; color: #2c6e70; }
-    .sum-pill.down { background: #fff5f5; color: #c53030; }
+    .sum-pill.down { background: #fbf3f1; color: var(--score-bad); }
     /* Two columns: what the bathroom has and what it doesn't. */
     .has-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; align-items: start; }
     .has-col { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
@@ -603,10 +608,10 @@
     }
     .my-list .my-score {
       width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center;
-      font-weight: 800; color: #fff; background: var(--teal);
+      font-weight: 800; color: #fff; background: var(--score-good);
     }
-    .my-list .my-score.low { background: #e53e3e; }
-    .my-list .my-score.mid { background: #dd8b1f; }
+    .my-list .my-score.low { background: var(--score-bad); }
+    .my-list .my-score.mid { background: var(--score-mid); color: var(--score-mid-on); }
     .my-list .info { flex: 1; min-width: 0; }
     .my-list .name { font-weight: 700; color: #1a202c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .my-list .meta { color: var(--muted); font-size: 0.82rem; }
