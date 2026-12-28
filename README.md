@@ -79,7 +79,7 @@ and the same toilet written twice (23505). What counts as one of these places is
 ## Baby changer and wheelchair shortcuts
 The two buttons under "Añade tu opinión" ask for the location and leave on the map and the list only the bathrooms with a
 baby changing table or wheelchair access, closest first. A bathroom counts when at least half of the people who answered that
-question said yes (the same rule as the ✓ on its card).
+question said yes and, from 5 answers on, only while at most 10% say no (`saysYes` in `public/index.html`, the same rule that puts it under the 😊 or the 😞 on its card).
 
 ## Legal (ratings, privacy, reports)
 Applied in `supabase/migrations/20261214100000_review_legal_compliance.sql`. Not formal legal advice: have a lawyer review the texts.

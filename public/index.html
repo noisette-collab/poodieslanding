@@ -1964,6 +1964,11 @@
       const COMMENT_MIN = 3, COMMENT_MAX = 300; // same limits as in Supabase
       let whyCounter = 0;
       const EXTRAS = ['has_brush', 'has_hygiene_products', 'has_air_freshener', 'has_hand_dryer', 'has_lock', 'has_baby_changer', 'is_accessible'];
+      // An item counts as "yes" when at least half of the answers do. People depend on these two, so from
+      // 5 answers on they need more: at most 10% of the answers can say no.
+      const STRICT = ['has_baby_changer', 'is_accessible'];
+      const STRICT_FROM = 5;
+      const saysYes = (k, yes, n) => STRICT.includes(k) && n >= STRICT_FROM ? (n - yes) * 10 <= n : yes * 2 >= n;
       const EXTRA_COLS = { has_paper: 'paper', has_soap: 'soap', has_brush: 'brush', has_hygiene_products: 'hygiene', has_air_freshener: 'freshener', has_hand_dryer: 'dryer', has_lock: 'lock', has_baby_changer: 'changer', is_accessible: 'accessible' };
 
       // Two-finger twist rotates the map (shift + drag on a computer), so people
@@ -2564,7 +2569,7 @@
           }
         }
 
-        // Two columns, a smiling and a sad face: what at least half of the people found, and what they didn't.
+        // Two columns, a smiling and a sad face: what people found, and what they didn't (see saysYes).
         // "Bonito" goes under the smile, only when its average is good. Size, number of toilets and women's vs men's
         // are asked in the form but not shown here.
         // Items nobody has answered go in neither column, only in the note below.
@@ -2590,7 +2595,7 @@
             };
             if (has && nice) addItem(CRIT_ICONS.nice, t.critShort.nice, t.niceScore(t.num(String(Math.round(b.avg_nice * 10) / 10))), t.criteria.nice);
             // Each column counts the people who agree with it.
-            seen.filter(x => (x.yes * 2 >= x.n) === has)
+            seen.filter(x => saysYes(x.k, x.yes, x.n) === has)
               .forEach(({ k, yes, n }) => addItem(EXTRA_ICONS[k], t.extrasShort[k], t.votes(has ? yes : n - yes, n), t.extras[k]));
             if (!list.children.length) list.appendChild(el('li', 'has-none', t.hasNothing));
             col.appendChild(list);
@@ -2941,10 +2946,10 @@
       document.getElementById('myrates-btn').addEventListener('click', () => openMyRatings());
       document.getElementById('myrates-close').addEventListener('click', () => myDlg.close());
 
-      // At least half of the people who answered said yes: the same rule as the ✓ on the bathroom's card.
+      // Same rule as the faces on the bathroom's card (saysYes).
       function hasNeed(b) {
         const col = EXTRA_COLS[need];
-        return b[col + '_answers'] > 0 && b[col + '_yes'] * 2 >= b[col + '_answers'];
+        return b[col + '_answers'] > 0 && saysYes(need, b[col + '_yes'], b[col + '_answers']);
       }
       // Bathrooms that have what the visitor needs: closest first, or by name until they share their location.
       function needList() {
