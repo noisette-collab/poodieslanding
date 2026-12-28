@@ -1665,7 +1665,7 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
           num: x => String(x).replace('.', ','),
           you: 'Estás aquí',
-          bestNear: m => 'Los mejores baños a menos de ' + m + ' metros',
+          bestNear: (n, m) => (n === 1 ? 'El único baño' : n === 2 ? 'Los 2 baños' : 'Los ' + n + ' mejores baños') + ' a menos de ' + m + ' metros',
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
           needNear: { has_baby_changer: '👶 Los baños con cambiador más cercanos', is_accessible: '♿ Los baños accesibles en silla de ruedas más cercanos' },
           needAll: { has_baby_changer: '👶 Baños con cambiador', is_accessible: '♿ Baños accesibles en silla de ruedas' },
@@ -1842,7 +1842,7 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
           num: x => String(x),
           you: 'You are here',
-          bestNear: m => 'The best bathrooms within ' + m + ' metres',
+          bestNear: (n, m) => (n === 1 ? 'The only bathroom' : n === 2 ? 'The 2 bathrooms' : 'The ' + n + ' best bathrooms') + ' within ' + m + ' metres',
           closest: 'No bathrooms within 500 metres. These are the closest:',
           needNear: { has_baby_changer: '👶 The closest bathrooms with a baby changing table', is_accessible: '♿ The closest wheelchair-accessible bathrooms' },
           needAll: { has_baby_changer: '👶 Bathrooms with a baby changing table', is_accessible: '♿ Wheelchair-accessible bathrooms' },
@@ -2863,16 +2863,18 @@
       }
 
       const NEAR_KM = 0.5; // walking distance when you need a bathroom now
-      // Bathrooms for the list under the map: the best ones within walking distance, or else the closest.
+      const NEAR_MAX = 3;  // a few options, so the visitor picks one without losing time
+      // Bathrooms for the list under the map: the 3 best within walking distance, or else the 3 closest.
+      // The map still shows every bathroom.
       function nearList() {
         if (need) return { items: needList().slice(0, 10), near: false };
         const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
         let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
         if (items.length) {
           items.sort((a, b) => ((b.ratings_count ? b.avg_score : -1) - (a.ratings_count ? a.avg_score : -1)) || (distanceKm(me, a) - distanceKm(me, b)));
-          return { items: items.slice(0, 10), near: true };
+          return { items: items.slice(0, NEAR_MAX), near: true };
         }
-        return { items: byDistance.slice(0, 5), near: false };
+        return { items: byDistance.slice(0, NEAR_MAX), near: false };
       }
       // "Añade baños nuevos": the places right around you (from OpenStreetMap) that are not on Poodies yet.
       function renderAddList(titleEl) {
@@ -2954,8 +2956,8 @@
           titleEl.appendChild(all);
         } else {
           ({ items, near } = nearList());
-          titleEl.textContent = near ? t.bestNear(Math.round(NEAR_KM * 1000)) : t.closest;
-          if (near) titleEl.appendChild(el('span', 'list-explain', t.rankExplain));
+          titleEl.textContent = near ? t.bestNear(items.length, Math.round(NEAR_KM * 1000)) : t.closest;
+          if (near && items.length > 1) titleEl.appendChild(el('span', 'list-explain', t.rankExplain));
         }
         titleEl.classList.remove('hidden');
         items.forEach((b, i) => {
