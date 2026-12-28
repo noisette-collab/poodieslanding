@@ -508,14 +508,12 @@
     .sum-pill { font-size: 0.88rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
     .sum-pill.up { background: #e6f6f6; color: #2c6e70; }
     .sum-pill.down { background: #fff5f5; color: #c53030; }
-    /* Quick facts, and two columns: what the bathroom has and what it doesn't. */
-    .fact-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .fact { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; color: #1a202c; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
+    /* Two columns: what the bathroom has and what it doesn't. */
     .has-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; align-items: start; }
     .has-col { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .has-col h3 { font-size: 1rem; font-weight: 800; padding: 10px 12px; }
-    .has-col.yes h3 { background: #e6f6f6; color: #2c6e70; }
-    .has-col.no h3 { background: #fff5f5; color: #c53030; }
+    .has-col h3 { font-size: 2.2rem; line-height: 1; text-align: center; padding: 10px 12px; }
+    .has-col.yes h3 { background: #e6f6f6; }
+    .has-col.no h3 { background: #fff5f5; }
     .has-col ul { list-style: none; padding: 4px 12px; }
     .has-col li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 8px 0; }
     .has-col li + li { border-top: 1px solid var(--lavender-soft); }
@@ -524,7 +522,7 @@
     .has-votes { font-size: 0.78rem; color: var(--muted); }
     .has-col .has-none { display: block; color: var(--muted); font-size: 0.88rem; }
     .has-note { color: var(--muted); font-size: 0.82rem; margin-top: 8px; line-height: 1.4; }
-    @media (max-width: 380px) { .has-col h3 { padding: 10px 8px; } .has-col ul { padding: 4px 8px; } .has-col li { gap: 0 6px; } .has-name { font-size: 0.86rem; } }
+    @media (max-width: 380px) { .has-col ul { padding: 4px 8px; } .has-col li { gap: 0 6px; } .has-name { font-size: 0.86rem; } }
     .list-explain { display: block; margin-top: 4px; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
     .bath-list li.list-note { color: var(--muted); cursor: default; }
     .bath-list li.list-action { border: none; background: none; padding: 0; }
@@ -1551,17 +1549,14 @@
           whyPrivate: '🌍 Se publicará con tu nombre de pila cuando el equipo apruebe la valoración. No pongas datos personales, insultos ni acusaciones.',
           whyMissing: 'Explica por qué le das esta nota',
           general: 'Aspecto general',
-          hasYes: '✓ Sí tiene', hasNo: '✗ No tiene', hasNothing: 'Nada por ahora',
+          hasYes: 'Sí tiene', hasNo: 'No tiene', hasNothing: 'Nada por ahora',
           hasNote: 'Según lo que ha respondido la gente.', noData: names => 'Aún sin respuestas: ' + names + '.',
-          niceIs: v => 'Bonito: ' + v + ' de 5',
+          niceScore: v => v + ' de 5',
           rateAsk: '¿Quieres puntuarlo?', rateAskSub: 'La nota de arriba es la de los demás. Falta la tuya.', rateFirstSub: 'Nadie lo ha puntuado todavía. Sé la primera persona.',
           rateOpen: '⭐ Poner mi nota', rateJump: '⭐ Puntuar', rateYours: 'Tu nota', rateYoursSub: name => 'Para el baño de ' + name,
           scoreWords: ['Muy malo', 'Malo', 'Normal', 'Bueno', 'Muy bueno', 'Excelente'],
           critShort: { smell: 'Olor', toilet: 'Limpieza WC', floor: 'Limpieza suelo', nice: 'Bonito' },
           extrasShort: { has_paper: 'Papel', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' },
-          sizeShort: ['Pequeño', 'Mediano', 'Grande'],
-          countShort: v => ['1 inodoro', '2 inodoros', '3 o más inodoros'][v - 1],
-          genderShort: ['Mejor el de mujeres', 'Mujeres y hombres igual', 'Mejor el de hombres'],
           best: 'Lo mejor', worst: 'A mejorar',
           votes: (y, n) => y + ' de ' + n,
           sending: 'Enviando…',
@@ -1726,17 +1721,14 @@
           whyPrivate: "🌍 It will be published with your first name once the team approves the rating. Don't include personal data, insults or accusations.",
           whyMissing: 'Explain why you give this score',
           general: 'General look',
-          hasYes: '✓ Has', hasNo: '✗ Doesn’t have', hasNothing: 'Nothing so far',
+          hasYes: 'Has', hasNo: 'Doesn’t have', hasNothing: 'Nothing so far',
           hasNote: 'Based on what people answered.', noData: names => 'No answers yet: ' + names + '.',
-          niceIs: v => 'Nice: ' + v + ' out of 5',
+          niceScore: v => v + ' out of 5',
           rateAsk: 'Want to rate it?', rateAskSub: 'The score above is from other people. Yours is missing.', rateFirstSub: 'Nobody has rated it yet. Be the first.',
           rateOpen: '⭐ Give my score', rateJump: '⭐ Rate', rateYours: 'Your score', rateYoursSub: name => 'For the bathroom at ' + name,
           scoreWords: ['Very bad', 'Bad', 'OK', 'Good', 'Very good', 'Excellent'],
           critShort: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor cleanliness', nice: 'Nice' },
           extrasShort: { has_paper: 'Paper', has_soap: 'Soap', has_brush: 'Brush', has_hygiene_products: 'Pads', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer', has_lock: 'Lock', has_baby_changer: 'Baby changer', is_accessible: 'Accessible' },
-          sizeShort: ['Small', 'Medium', 'Large'],
-          countShort: v => ['1 toilet', '2 toilets', '3+ toilets'][v - 1],
-          genderShort: ["Women's is better", "Women's and men's alike", "Men's is better"],
           best: 'Best', worst: 'Could be better',
           votes: (y, n) => y + ' of ' + n,
           sending: 'Sending…',
@@ -2358,13 +2350,8 @@
         detailEl.appendChild(actions);
 
         const scored = GENERAL.filter(k => b['avg_' + k] != null);
-        const facts = el('div', 'fact-row');
-        if (b.avg_nice != null) facts.appendChild(el('span', 'fact', CRIT_ICONS.nice + ' ' + t.niceIs(t.num(String(Math.round(b.avg_nice * 10) / 10)))));
-        if (b.room_size) facts.appendChild(el('span', 'fact', '📐 ' + t.sizeShort[b.room_size - 1]));
-        if (b.toilet_count) facts.appendChild(el('span', 'fact', '🚽 ' + t.countShort(b.toilet_count)));
-        if (b.gender_diff) facts.appendChild(el('span', 'fact', '🚻 ' + t.genderShort[b.gender_diff - 1]));
-        if (scored.length || facts.children.length) detailEl.appendChild(el('div', 'detail-sub', t.general));
         if (scored.length) {
+          detailEl.appendChild(el('div', 'detail-sub', t.general));
           const grid = el('div', 'crit-grid');
           scored.forEach(k => {
             const v = Number(b['avg_' + k]);
@@ -2393,27 +2380,34 @@
           }
         }
 
-        if (facts.children.length) detailEl.appendChild(facts);
-
-        // Two columns: what at least half of the people found, and what they didn't.
+        // Two columns, a smiling and a sad face: what at least half of the people found, and what they didn't.
+        // "Bonito" goes under the smile, only when its average is good. Size, number of toilets and women's vs men's
+        // are asked in the form but not shown here.
         // Items nobody has answered go in neither column, only in the note below.
         const items = Object.keys(MUST_HAVE).concat(EXTRAS).map(k => ({ k, yes: b[EXTRA_COLS[k] + '_yes'], n: b[EXTRA_COLS[k] + '_answers'] || 0 }));
         const seen = items.filter(x => x.n > 0);
-        if (seen.length) {
+        const nice = b.avg_nice >= 3.5;
+        if (seen.length || nice) {
           const cols = el('div', 'has-cols');
           [true, false].forEach(has => {
             const col = el('section', 'has-col ' + (has ? 'yes' : 'no'));
-            col.appendChild(el('h3', null, has ? t.hasYes : t.hasNo));
+            const face = el('h3', null, has ? '😊' : '😞');
+            face.setAttribute('aria-label', has ? t.hasYes : t.hasNo);
+            face.title = has ? t.hasYes : t.hasNo;
+            col.appendChild(face);
             const list = el('ul');
-            seen.filter(x => (x.yes * 2 >= x.n) === has).forEach(({ k, yes, n }) => {
+            const addItem = (icon, name, note, title) => {
               const li = el('li');
-              li.title = t.extras[k];
-              const icon = el('span', 'has-icon', EXTRA_ICONS[k]);
-              icon.setAttribute('aria-hidden', 'true');
-              // Each column counts the people who agree with it.
-              li.append(icon, el('span', 'has-name', t.extrasShort[k]), el('span', 'has-votes', t.votes(has ? yes : n - yes, n)));
+              li.title = title;
+              const pic = el('span', 'has-icon', icon);
+              pic.setAttribute('aria-hidden', 'true');
+              li.append(pic, el('span', 'has-name', name), el('span', 'has-votes', note));
               list.appendChild(li);
-            });
+            };
+            if (has && nice) addItem(CRIT_ICONS.nice, t.critShort.nice, t.niceScore(t.num(String(Math.round(b.avg_nice * 10) / 10))), t.criteria.nice);
+            // Each column counts the people who agree with it.
+            seen.filter(x => (x.yes * 2 >= x.n) === has)
+              .forEach(({ k, yes, n }) => addItem(EXTRA_ICONS[k], t.extrasShort[k], t.votes(has ? yes : n - yes, n), t.extras[k]));
             if (!list.children.length) list.appendChild(el('li', 'has-none', t.hasNothing));
             col.appendChild(list);
             cols.appendChild(col);
