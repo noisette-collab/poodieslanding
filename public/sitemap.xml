@@ -26,4 +26,8 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://poodies.app/valoraciones" />
     <xhtml:link rel="alternate" hreflang="en" href="https://poodies.app/en/reviews" />
   </url>
+  <url>
+    <loc>https://poodies.app/locales</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
 </urlset>

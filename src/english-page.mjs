@@ -28,6 +28,7 @@ const SWAPS = [
   ['data-auth-i18n="login">Entrar<', 'data-auth-i18n="login">Log in<', 1],
   ['>Mis valoraciones<', '>My ratings<', 2],
   ['data-auth-i18n="logout">Salir<', 'data-auth-i18n="logout">Log out<', 2], // header + Hola menu
+  ['data-auth-i18n="myVenue">Mi local<', 'data-auth-i18n="myVenue">My place<', 2], // Hola menu + header
   ['data-auth-i18n="myProfile">Mi perfil<', 'data-auth-i18n="myProfile">My profile<', 1],
   // Sign-in window and "Mis valoraciones" window
   ['aria-label="Cerrar"', 'aria-label="Close"', 3],

@@ -536,6 +536,7 @@
     .user-dropdown button::before { display: inline-block; width: 1.6em; }
     .user-dropdown #myrates-btn::before { content: '⭐'; }
     .user-dropdown #profile-btn::before { content: '👤'; }
+    .user-dropdown #venue-btn::before { content: '🏪'; }
     .user-dropdown .menu-logout::before { content: '🚪'; }
     .user-dropdown .menu-logout { border-top: 1px solid #e2e8f0; border-radius: 0 0 6px 6px; margin-top: 2px; color: #718096; }
     .admin-link {
@@ -661,6 +662,7 @@
     .rate-declare.missing { outline: 2px solid #c53030; outline-offset: 4px; border-radius: 6px; }
     .review-info { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
     .owner-reply { background: #f0fbfa; border-left: 4px solid var(--teal); border-radius: 8px; padding: 10px 12px; margin-top: 14px; font-size: 0.9rem; }
+    .raters .owner-reply { margin: 2px 0 8px 14px; }
     .owner-reply .owner-reply-title { font-weight: 800; color: var(--teal-hover); margin-bottom: 4px; }
     .owner-reply .owner-reply-text { white-space: pre-line; }
     .owner-reply .owner-reply-when { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
@@ -717,10 +719,12 @@
           <div class="user-dropdown hidden" id="user-dropdown">
             <button type="button" class="myrates-btn hidden" id="myrates-btn" data-auth-i18n="myRatings">Mis valoraciones</button>
             <button type="button" id="profile-btn" data-auth-i18n="myProfile">Mi perfil</button>
+            <button type="button" class="hidden" id="venue-btn" data-auth-i18n="myVenue">Mi local</button>
             <button type="button" class="menu-logout" id="menu-logout-btn" data-auth-i18n="logout">Salir</button>
           </div>
         </div>
         <a href="/admin" class="admin-link hidden" id="admin-link">Admin<span class="admin-badge hidden" id="admin-badge"></span></a>
+        <a href="/locales" class="admin-link hidden" id="venue-link" data-auth-i18n="myVenue">Mi local</a>
         <button type="button" class="logout-btn hidden" id="logout-btn" data-auth-i18n="logout">Salir</button>
       </div>
     </div>
@@ -926,6 +930,7 @@
           <p>Proyecto creado por cuatro amigos</p>
           <p>Àlex, Àlvaro, Mar y Marta</p>
           <p>Barcelona, 2026</p>
+          <p class="footer-contact">¿Tienes un bar o un restaurante? <a href="/locales">Entra y responde a tus valoraciones</a></p>
           <p class="footer-contact">¿Sugerencias o dudas? Escríbenos a <a href="mailto:info@poodies.app">info@poodies.app</a></p>
           <p class="footer-legal"><a href="/valoraciones">Cómo funcionan las valoraciones</a> · <a href="/legal#aviso-legal">Aviso legal</a> · <a href="/legal#condiciones">Condiciones de uso</a> · <a href="/legal#privacidad">Privacidad y cookies</a> · <a href="/legal#cookies" data-cookie-settings>Configurar cookies</a></p>
         </div>
@@ -933,6 +938,7 @@
           <p>A project created by four friends</p>
           <p>Àlex, Àlvaro, Mar and Marta</p>
           <p>Barcelona, 2026</p>
+          <p class="footer-contact">Do you have a bar or a restaurant? <a href="/locales?lang=en">Log in and reply to your ratings</a></p>
           <p class="footer-contact">Suggestions or questions? Write to us at <a href="mailto:info@poodies.app">info@poodies.app</a></p>
           <p class="footer-legal"><a href="/en/reviews">How ratings work</a> · <a href="/en/legal#legal-notice">Legal notice</a> · <a href="/en/legal#terms">Terms of use</a> · <a href="/en/legal#privacy">Privacy and cookies</a> · <a href="/en/legal#cookies" data-cookie-settings>Cookie settings</a></p>
         </div>
@@ -1034,7 +1040,7 @@
     window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
     });
-    window.poodiesAuth = { user: null, profile: null, open: null, level: null };
+    window.poodiesAuth = { user: null, profile: null, open: null, level: null, hasVenue: false };
 
     // An id for this browser, kept in localStorage. Guests (no account) send it with their rating so
     // Supabase can limit them to one rating per bathroom and a few per hour.
@@ -1060,7 +1066,7 @@
     (function () {
       const AUTH_TEXT = {
         es: {
-          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones', myProfile: 'Mi perfil',
+          login: 'Entrar', logout: 'Salir', hello: name => 'Hola, ' + name, myRatings: 'Mis valoraciones', myProfile: 'Mi perfil', myVenue: 'Mi local',
           google: 'Continuar con Google', orEmail: 'o con tu correo', googleErr: 'No se ha podido abrir Google. Inténtalo de nuevo o entra con tu correo.',
           emailTitle: 'Entra en Poodies', emailSub: 'Con tu correo electrónico y tu contraseña.',
           signupTitle: 'Crea tu cuenta', signupSub: 'Solo un correo electrónico y una contraseña (mínimo 6 caracteres). Luego te pediremos tu nombre, edad y ciudad.',
@@ -1088,7 +1094,7 @@
           pendingAdmin: n => n + (n === 1 ? ' pendiente' : ' pendientes') + ' de aprobar'
         },
         en: {
-          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings', myProfile: 'My profile',
+          login: 'Log in', logout: 'Log out', hello: name => 'Hi, ' + name, myRatings: 'My ratings', myProfile: 'My profile', myVenue: 'My place',
           google: 'Continue with Google', orEmail: 'or with your email', googleErr: "Couldn't open Google. Try again or log in with your email.",
           emailTitle: 'Log in to Poodies', emailSub: 'With your email and password.',
           signupTitle: 'Create your account', signupSub: "Just an email and a password (at least 6 characters). Then we'll ask for your name, age and city.",
@@ -1160,6 +1166,10 @@
         logoutBtn.classList.toggle('hidden', !user || !!profile); // with a profile, "Salir" lives in the Hola menu
         helloBtn.classList.toggle('hidden', !profile);
         $('myrates-btn').classList.toggle('hidden', !profile);
+        // People who manage a place (/locales): in the Hola menu, or in the header if they have no profile.
+        const venue = !!user && window.poodiesAuth.hasVenue;
+        $('venue-btn').classList.toggle('hidden', !venue);
+        $('venue-link').classList.toggle('hidden', !venue || !!profile);
         const lv = window.poodiesAuth.level;
         if (profile) $('hello-avatar').textContent = (profile.name || '?').trim().charAt(0);
         if (profile) {
@@ -1177,16 +1187,19 @@
       }
 
       // Red badge on "Admin": new places waiting for approval + pending ratings of places already on the map
-      // (a new place and its rating count as one, like in the "Baños nuevos" tab). Only admins can read these rows.
+      // (a new place and its rating count as one, like in the "Baños nuevos" tab), plus requests and replies from places. Only admins can read these rows.
       async function loadPending() {
         if (!window.poodiesAuth.isAdmin) return;
-        const [b, r] = await Promise.all([
+        const [b, r, c, e] = await Promise.all([
           sb.from('bathrooms').select('id').eq('status', 'pending'),
-          sb.from('ratings').select('bathroom_id').eq('status', 'pending')
+          sb.from('ratings').select('bathroom_id').eq('status', 'pending'),
+          sb.from('establishment_claims').select('id').eq('status', 'pending'),
+          sb.from('establishment_replies').select('id').eq('status', 'pending')
         ]);
         if (b.error || r.error) { console.error('Loading pending count failed', b.error || r.error); return; }
         const newIds = new Set(b.data.map(x => x.id));
-        window.poodiesAuth.pending = b.data.length + r.data.filter(x => !newIds.has(x.bathroom_id)).length;
+        window.poodiesAuth.pending = b.data.length + r.data.filter(x => !newIds.has(x.bathroom_id)).length
+          + (c.data || []).length + (e.data || []).length;
         renderHeader();
       }
       setInterval(loadPending, 60000);
@@ -1201,13 +1214,14 @@
         if (error) { console.error('Loading profile failed', error); return; }
         window.poodiesAuth.profile = data;
         // Admins (public.admins, checked by Supabase) get a shortcut to the moderation page.
-        const [adm, lv] = await Promise.all([sb.rpc('is_admin'), sb.rpc('my_level')]);
+        const [adm, lv, est] = await Promise.all([sb.rpc('is_admin'), sb.rpc('my_level'), sb.rpc('my_establishments')]);
         window.poodiesAuth.isAdmin = !adm.error && adm.data === true;
         window.poodiesAuth.level = !lv.error && lv.data && lv.data[0] ? lv.data[0] : null;
+        window.poodiesAuth.hasVenue = !est.error && !!(est.data && est.data.length);
         notify();
         loadPending();
-        // First visit after the magic link: ask for name, age and city.
-        if (!data) openDialog('profile');
+        // First visit after the magic link: ask for name, age and city. Accounts of places don't need them.
+        if (!data && !window.poodiesAuth.hasVenue) openDialog('profile');
       }
 
       let lastUserId = null;
@@ -1219,12 +1233,19 @@
           window.poodiesAuth.profile = null;
           window.poodiesAuth.isAdmin = false;
           window.poodiesAuth.level = null;
+          window.poodiesAuth.hasVenue = false;
           window.poodiesAuth.pending = 0;
           notify();
           return;
         }
         if (user.id === lastUserId) return;
         lastUserId = user.id;
+        // Google login started on /locales may land here: go back there.
+        try {
+          const back = sessionStorage.getItem('poodies-after-login');
+          sessionStorage.removeItem('poodies-after-login');
+          if (back && /^\/locales(\?local=\d+)?$/.test(back)) { location.replace(back); return; }
+        } catch (e) {}
         if (dialog.open && steps.profile.classList.contains('hidden')) dialog.close();
         // Run outside the auth callback, as Supabase recommends.
         setTimeout(() => loadProfile(user), 0);
@@ -1282,6 +1303,7 @@
       document.addEventListener('click', closeUserMenu);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUserMenu(); });
       $('profile-btn').addEventListener('click', () => { closeUserMenu(); setMsg(profileForm, ''); openDialog('profile'); });
+      $('venue-btn').addEventListener('click', () => { location.href = '/locales'; });
       logoutBtn.addEventListener('click', () => sb.auth.signOut());
       $('menu-logout-btn').addEventListener('click', () => { closeUserMenu(); sb.auth.signOut(); });
       $('auth-close').addEventListener('click', () => dialog.close());
@@ -1554,6 +1576,7 @@
           replyRole: 'Tu cargo', replyRolePh: 'Por ejemplo: propietaria, encargado',
           replyPhone: 'Teléfono del local (opcional)',
           replyAuth: 'Declaro que soy el propietario o tengo autorización del local para responder en su nombre.',
+          replyAccount: ['¿Quieres contestar a cada valoración? ', 'Entra con la cuenta de tu local', '.'],
           replySend: 'Enviar respuesta',
           replyThanks: '¡Gracias! Revisaremos tu respuesta y la publicaremos en la ficha del local.',
           formMissing: 'Rellena todos los campos y marca la casilla.',
@@ -1718,6 +1741,7 @@
           replyRole: 'Your role', replyRolePh: 'For example: owner, manager',
           replyPhone: "Place's phone (optional)",
           replyAuth: "I declare that I am the owner or have the place's permission to reply on its behalf.",
+          replyAccount: ['Want to answer each rating? ', "Log in with your place's account", '.'],
           replySend: 'Send reply',
           replyThanks: "Thanks! We'll review your reply and publish it on the place's card.",
           formMissing: 'Fill in every field and tick the box.',
@@ -2332,6 +2356,7 @@
           row.appendChild(el('span', 'when', ' · ' + ago(r.rated_at)));
           if (r.visited_on) row.appendChild(el('span', 'when', ' · ' + t.visitedOn(shortDate(r.visited_on))));
           if (r.comment) row.appendChild(el('div', 'rater-comment', r.comment));
+          if (r.reply) row.appendChild(ownerReply(r.reply, r.reply_role, r.replied_at));
           box.appendChild(row);
         });
         if (list.some(r => r.verified)) box.appendChild(el('div', 'weight-note', t.weightNote));
@@ -2352,12 +2377,15 @@
         }
         box.innerHTML = '';
         if (!r) return;
-        const t = T();
-        const card = el('div', 'owner-reply');
+        box.appendChild(ownerReply(r.body, r.author_role, r.replied_at));
+      }
+      // One reply of the establishment: the general one, or the one under a rating.
+      function ownerReply(body, role, when) {
+        const t = T(), card = el('div', 'owner-reply');
         card.appendChild(el('div', 'owner-reply-title', '🏪 ' + t.ownerReply));
-        card.appendChild(el('div', 'owner-reply-text', r.body));
-        card.appendChild(el('div', 'owner-reply-when', t.ownerReplyBy(r.author_role, shortDate(r.replied_at))));
-        box.appendChild(card);
+        card.appendChild(el('div', 'owner-reply-text', body));
+        card.appendChild(el('div', 'owner-reply-when', t.ownerReplyBy(role, shortDate(when))));
+        return card;
       }
 
       // Report content (DSA art. 16) and establishment replies (Ley 10/2025), in one dialog.
@@ -2379,6 +2407,12 @@
         const title = el('h2', null, report ? t.reportTitle : t.replyTitle);
         title.id = 'legal-dialog-title';
         legalBody.append(title, el('p', 'auth-sub', b.name + ' · ' + (report ? t.reportSub : t.replySub)));
+        if (!report) {
+          const p = el('p', 'auth-sub'), a = el('a', null, t.replyAccount[1]);
+          a.href = '/locales?local=' + b.id + '&lang=' + (currentLang === 'en' ? 'en' : 'es');
+          p.append(t.replyAccount[0], a, t.replyAccount[2]);
+          legalBody.appendChild(p);
+        }
         const form = el('form');
         const user = window.poodiesAuth.user, prof = window.poodiesAuth.profile;
         const name = textInput('text', 80), email = textInput('email', 200);
