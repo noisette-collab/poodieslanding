@@ -276,7 +276,8 @@
     .first-screen .map-toolbar { margin-bottom: 10px; }
     @media (min-width: 860px) {
       .first-screen { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 36px; align-items: start; padding-top: 36px; }
-      .first-screen > .lang { grid-column: 1; grid-row: 1; align-self: center; }
+      /* Pinned to the top: centred, the logo slid down when the list of bathrooms appeared under the map */
+      .first-screen > .lang { grid-column: 1; grid-row: 1; align-self: start; }
       .first-screen > .map-section { grid-column: 2; grid-row: 1; }
       .first-screen .hero { text-align: left; }
       .first-screen .big-logo-img { margin: 0 0 18px; width: min(100%, 340px); }
