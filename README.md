@@ -52,7 +52,7 @@ the Site URL must be `https://poodies.app` and the redirect list must include th
   Signed-in people are limited to 5 ratings in 10 minutes and 30 a day.
 - **After rating** (`afterRate` in `public/index.html`): guests see "Regístrate y sube de nivel…" with a button that opens the
   sign-up window, and everyone sees a share button. It shares a link to that bathroom's card (`https://poodies.app/#bano-12`),
-  or the home page after adding a new place, which is not public yet. The person's own scores are never in the shared text.
+  the same as the "Compartir" button at the top of every card, or the home page after adding a new place, which is not public yet. The person's own scores are never in the shared text.
 - **Weight:** in `bathrooms_map.avg_score` a signed-in rating counts double a guest one. The card shows who rated
   lately (first name, ✓ for accounts, level) and the date of the latest rating.
 - **Google login** ("Continuar con Google") shows only when Google is enabled in Supabase → Authentication → Providers.
