@@ -483,9 +483,6 @@
     .has-tile.no .has-name { color: var(--muted); text-decoration: line-through; }
     .has-tile.no .has-mark { background: #a0aec0; }
     @media (min-width: 560px) { .has-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .crit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .score-pin { position: relative; }
-    .pin-rank { position: absolute; top: -12px; left: -12px; min-width: 14px; height: 16px; padding: 0 3px; border-radius: 9px;
-      background: #1a2332; color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 700; border: 2px solid #fff; box-sizing: content-box; }
     .list-explain { display: block; margin-top: 4px; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
     .bath-list li.list-note { color: var(--muted); cursor: default; }
     .bath-list li.list-action { border: none; background: none; padding: 0; }
@@ -1882,13 +1879,11 @@
         return b.avg_score >= 3.5 ? 'score-good' : b.avg_score >= 2.5 ? 'score-mid' : 'score-bad';
       }
       function scoreText(b) { if (b.pending) return '⏳'; return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
-      // Position of each bathroom in the "near you" list, shown as a small number on its map pin
-      // so the list and the map always match.
-      const listRank = new Map();
+      // Bathrooms in the "near you" list: their map pins are drawn above the rest.
+      const nearListed = new Set();
       function pinIcon(b) {
         return L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -18],
-          html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) +
-            (listRank.has(b.id) && !rateMode && !addListMode ? '<span class="pin-rank">' + listRank.get(b.id) + '</span>' : '') + '</div>' });
+          html: '<div class="score-pin ' + scoreClass(b) + (selected && selected.id === b.id ? ' is-selected' : '') + '">' + scoreText(b) + '</div>' });
       }
       function el(tag, cls, text) {
         const e = document.createElement(tag);
@@ -2752,7 +2747,7 @@
         Object.values(markers).forEach(m => m.remove());
         markers = {};
         bathrooms.concat(myPending).forEach(b => {
-          markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name, zIndexOffset: listRank.has(b.id) && !rateMode && !addListMode ? 500 : 0 })
+          markers[b.id] = L.marker([b.lat, b.lng], { icon: pinIcon(b), title: b.name, zIndexOffset: nearListed.has(b.id) && !rateMode && !addListMode ? 500 : 0 })
             .on('click', () => select(b))
             .addTo(map);
         });
@@ -2791,13 +2786,13 @@
             icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-pin"></div>' }),
             zIndexOffset: 1000, title: T().you
           }).bindPopup(() => T().you).addTo(map);
-          // Show you and every bathroom in the list, numbered like the list, so both always match.
-          // (When rating, the list holds every bathroom by distance: show the first few, unnumbered.)
+          // Show you and every bathroom in the list.
+          // (When rating, the list holds every bathroom by distance: show the first few.)
           const listed = !bathrooms.length ? [] : (rateMode
             ? bathrooms.slice().sort((x, y) => distanceKm(me, x) - distanceKm(me, y)).slice(0, 3)
             : nearList().items).filter(b => distanceKm(me, b) < 15);
-          listRank.clear();
-          if (!rateMode) listed.forEach((b, i) => listRank.set(b.id, i + 1));
+          nearListed.clear();
+          if (!rateMode) listed.forEach(b => nearListed.add(b.id));
           renderMarkers();
           const pts = [[me.lat, me.lng]].concat(listed.map(b => [b.lat, b.lng]));
           if (addListMode) map.setView([me.lat, me.lng], 17);
