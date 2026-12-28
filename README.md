@@ -69,7 +69,7 @@ everyone can rate it. The person who added it sees it on the map as a grey ⏳ p
 Applied in `supabase/migrations/20261214100000_review_legal_compliance.sql`. Not formal legal advice: have a lawyer review the texts.
 - **Pages:** `/legal` (aviso legal, condiciones, privacidad, cookies) and `/valoraciones` ("Cómo funcionan las valoraciones"),
   with English versions at `/en/legal` and `/en/reviews` (`public/en/`). Linked from the footer, the profile form and the rating form.
-  The owner's name, NIF and address in `/legal` are marked **[PENDIENTE]** until filled in.
+  Responsible person: Alvar Nocete (non-profit personal project, so no NIF or address).
 - **Visit in the last 30 days** (Ley 10/2025): new ratings carry `visited_on` and `honest_declaration` (a checkbox); Supabase
   rejects new ratings without them (error PD001 / PD002). Edits keep the original date.
 - **"✓ Con cuenta"** (not "Verificado"): an account does not mean the visit was checked (art. 27.7 LCD). The card links to `/valoraciones`,
