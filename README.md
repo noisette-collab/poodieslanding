@@ -24,6 +24,7 @@ Put every file the site serves in `public/`. The share image is served from
   the sitemap with `hreflang` links, and the page sets its canonical URL, title and description per language.
 - Crawlers (user agent containing "bot", "crawl", "spider"...) always get Spanish at `/`, since they browse in English.
 - Structured data (schema.org Organization, WebSite and WebApplication) is in a JSON-LD block in `<head>`.
+- The slogan visitors see (the two `.tagline` lines in `public/index.html`, ES and EN) is separate from the page title and description, which keep the words people search for.
 - When you change the page, update `<lastmod>` in the sitemap.
 
 ## Language

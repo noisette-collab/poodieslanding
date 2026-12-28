@@ -103,7 +103,8 @@ export function toEnglish(html) {
   // Show the English blocks and hide the Spanish ones; the English tagline becomes the page's h1.
   html = html.replace(/class="lang lang-es"/g, 'class="lang lang-es hidden"');
   html = html.replace(/class="lang lang-en hidden"/g, 'class="lang lang-en"');
+  // The Spanish tagline comes first in the page, so once both are h1 the first one goes back to h2.
+  html = replaceTag(html, /<h2 class="tagline">([^<]*)<\/h2>/, '<h1 class="tagline">$1</h1>', missing);
   html = replaceTag(html, /<h1 class="tagline">([^<]*)<\/h1>/, '<h2 class="tagline">$1</h2>', missing);
-  html = replaceTag(html, /<h2 class="tagline">(Clean bathrooms[^<]*)<\/h2>/, '<h1 class="tagline">$1</h1>', missing);
   return { html, missing };
 }
