@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://poodies.app/en/legal" />
   <link rel="icon" href="/assets/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/assets/legal.css" />
+  <script src="/assets/analytics.js" defer></script>
 </head>
 <body>
   <header>
@@ -18,7 +19,7 @@
   </header>
   <main>
     <h1>Legal notice, terms of use and privacy</h1>
-    <p class="updated">Last updated: 14 December 2026. This is a translation; if the versions differ, the <a href="/legal">Spanish version</a> prevails.</p>
+    <p class="updated">Last updated: 28 December 2026. This is a translation; if the versions differ, the <a href="/legal">Spanish version</a> prevails.</p>
     <nav class="toc" aria-label="Contents">
       <ul>
         <li><a href="#legal-notice">1. Legal notice</a></li>
@@ -78,6 +79,7 @@
         <tr><td>Random browser id and encrypted fingerprint (hash) of the IP address</td><td>Prevent spam and repeated ratings, count views of cards for the levels</td><td>Legitimate interest in keeping ratings reliable (art. 6.1.f)</td></tr>
         <tr><td>Reports and establishment replies: name, email, role, phone, text</td><td>Handle the report or reply, check it comes from the place and answer you</td><td>Legal obligation (DSA and Spanish Law 10/2025, art. 6.1.c) and legitimate interest (art. 6.1.f)</td></tr>
         <tr><td>Map searches and your location (only if you share it)</td><td>Show you nearby bathrooms and places. Your location is not stored</td><td>Performance of a contract (art. 6.1.b)</td></tr>
+        <tr><td>Usage statistics with Google Analytics, only if you accept them: pages viewed, referring website, type of device and browser, approximate area and cookie id</td><td>Learn how many people visit the website and which pages they see, to improve it</td><td>Consent (art. 6.1.a)</td></tr>
       </tbody>
     </table>
     <p>We don't sell your data, don't use it for advertising and don't make automated decisions with legal effects on you. Written comments sent before 14 December 2026, when they were announced as private, stay private unless their author edits the rating.</p>
@@ -89,6 +91,7 @@
       <li>Browser id and IP hash for spam control: 12 months.</li>
       <li>Views of cards (browser id, no IP): while they count towards the levels of the people who rated.</li>
       <li>Reports and replies: up to 3 years after closing them, to handle any claims.</li>
+      <li>Google Analytics statistics: up to 14 months. After that, only aggregated data remains.</li>
       <li>After that, only blocked for the legal limitation periods.</li>
     </ul>
     <h3>3.5. Who we share it with</h3>
@@ -97,6 +100,7 @@
       <li>Supabase (database and accounts, servers in the European Union, Ireland).</li>
       <li>Cloudflare and GitHub (website hosting).</li>
       <li>Google (only if you sign in with Google, and to search places through our server, without your data).</li>
+      <li>Google Analytics (Google Ireland Limited), only if you accept analytics cookies.</li>
       <li>OpenStreetMap, Photon (Komoot) and Overpass (map and place search; they receive your browser's IP address when the map loads).</li>
     </ul>
     <p>Some of these providers may process data outside the European Economic Area (for example in the United States) with GDPR safeguards: the EU-US Data Privacy Framework or standard contractual clauses. We'll also share data with authorities when the law requires it.</p>
@@ -104,7 +108,9 @@
     <p>You can ask for access, rectification, erasure, objection, restriction and portability of your data, and withdraw your consent, by writing to <a href="mailto:info@poodies.app">info@poodies.app</a>. You can change your profile and your ratings on the website itself. If you think we haven't handled your request properly, you can complain to the Spanish Data Protection Agency (<a href="https://www.aepd.es">www.aepd.es</a>).</p>
 
     <h2 id="cookies">4. Cookies and local storage</h2>
-    <p>Poodies doesn't use advertising or analytics cookies. We only store in your browser (local storage) what the service needs to work, which needs no consent under article 22.2 LSSI:</p>
+    <p>Poodies doesn't use advertising cookies. We use two kinds of storage in your browser:</p>
+    <h3>4.1. Necessary</h3>
+    <p>What the service needs to work (local storage), which needs no consent under article 22.2 LSSI:</p>
     <table>
       <thead><tr><th>Name</th><th>What for</th><th>How long</th></tr></thead>
       <tbody>
@@ -113,10 +119,21 @@
         <tr><td>poodies-lang</td><td>Remember the language you chose</td><td>Permanent, until you delete it</td></tr>
         <tr><td>poodies-device</td><td>Random id to prevent spam and repeated ratings</td><td>Permanent, until you delete it</td></tr>
         <tr><td>poodies-guest-name, poodies-guest-rated</td><td>Remember your first name and the bathrooms you rated without an account</td><td>Permanent, until you delete it</td></tr>
+        <tr><td>poodies-consent</td><td>Remember whether you accepted or rejected analytics cookies</td><td>We ask you again after 1 year</td></tr>
       </tbody>
     </table>
+    <h3>4.2. Analytics (only if you accept)</h3>
+    <p>If you press "Accept" in the notice, we load Google Analytics, which stores these cookies. If you press "Reject", nothing from Google Analytics is loaded and you can use Poodies all the same. Advertising uses are turned off.</p>
+    <table>
+      <thead><tr><th>Name</th><th>What for</th><th>How long</th></tr></thead>
+      <tbody>
+        <tr><td>_ga</td><td>Tell one visitor from another with a random id (Google)</td><td>13 months from the last visit</td></tr>
+        <tr><td>_ga_…</td><td>Group the pages of one visit (Google)</td><td>13 months from the last visit</td></tr>
+      </tbody>
+    </table>
+    <p>You can change your mind at any time: <a href="#cookies" data-cookie-settings>Cookie settings</a>. If you reject, we delete those cookies. More information in <a href="https://policies.google.com/privacy?hl=en" rel="noopener">Google's privacy policy</a>.</p>
     <p>When the map loads, your browser asks OpenStreetMap's servers for the images, so they receive your IP address. You can clear local storage in your browser settings.</p>
   </main>
-  <footer><a href="/en">← Back to Poodies</a> · <a href="/en/reviews">How ratings work</a> · <a href="mailto:info@poodies.app">info@poodies.app</a></footer>
+  <footer><a href="/en">← Back to Poodies</a> · <a href="/en/reviews">How ratings work</a> · <a href="/en/legal#cookies" data-cookie-settings>Cookie settings</a> · <a href="mailto:info@poodies.app">info@poodies.app</a></footer>
 </body>
 </html>
