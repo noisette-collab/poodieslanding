@@ -276,3 +276,21 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.bathroom_raters(bigint) from public;
 grant execute on function public.bathroom_raters(bigint) to anon, authenticated;
+
+-- ---- Keep data only as long as the privacy policy says ------------------------------------
+-- Spam-control rows (browser id + IP hash) after 12 months; closed reports and reviewed replies after 3 years.
+-- Runs after each new guest action, so no scheduler is needed.
+create or replace function public.purge_old_private_data()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.guest_actions where created_at < now() - interval '12 months';
+  delete from public.content_reports where status <> 'open' and resolved_at < now() - interval '3 years';
+  delete from public.establishment_replies where status = 'rejected' and reviewed_at < now() - interval '3 years';
+  update public.establishment_replies set contact_email = 'borrado@poodies.app', contact_phone = null, ip_hash = null
+    where status = 'approved' and reviewed_at < now() - interval '3 years' and contact_email <> 'borrado@poodies.app';
+  return null;
+end $$;
+revoke execute on function public.purge_old_private_data() from public, anon, authenticated;
+drop trigger if exists guest_actions_purge on public.guest_actions;
+create trigger guest_actions_purge after insert on public.guest_actions
+  for each statement execute function public.purge_old_private_data();
