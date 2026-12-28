@@ -2678,6 +2678,10 @@
           rateOpenId = null;
           msg.textContent = error ? t.already : window.poodiesAuth.isAdmin ? t.thanksAdmin : t.thanks;
           if (!error && window.poodiesAuth.isAdmin) loadBathrooms();
+          // The heading may still ask for the first score.
+          const card = msg.closest('.rate-card');
+          card.querySelector('.rate-card-title').textContent = t.rateYours;
+          card.querySelector('.rate-card-sub').textContent = t.rateYoursSub(b.name);
           const after = afterRate(b);
           msg.after(after);
           showAfterRate(after);
