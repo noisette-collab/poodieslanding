@@ -561,6 +561,11 @@
     /* Preview when hovering one of the bathrooms in the "near you" list, on the map or in the list. */
     .leaflet-tooltip.place-tip { padding: 10px 14px; border: none; border-radius: 12px; box-shadow: 0 6px 20px rgba(26,35,50,0.25); font: inherit; font-size: 0.85rem; line-height: 1.45; color: var(--text); white-space: normal; width: max-content; max-width: 230px; }
     .place-tip .tip-name { font-weight: 800; font-size: 0.95rem; color: #1a202c; }
+    .open-slot:empty { display: none; }
+    .open-slot .open-now { font-weight: 700; color: var(--score-good-ink); }
+    .open-slot .closed-now { font-weight: 700; color: var(--score-bad); }
+    .open-slot .open-src { color: var(--muted); font-size: 0.75rem; }
+    .open-slot { font-size: 0.88rem; margin-top: 2px; }
     .score-pin.is-selected { transform: scale(1.3); box-shadow: 0 0 0 5px rgba(26,35,50,0.35); }
     .bath-list-title { margin-top: 16px; font-size: 1.05rem; color: #1a202c; }
     .bath-list { list-style: none; margin-top: 8px; display: grid; gap: 8px; }
@@ -1695,6 +1700,7 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0).replace('.', ',') + ' km',
           num: x => String(x).replace('.', ','),
           you: 'Estás aquí',
+          openNow: 'Abierto ahora', closedNow: 'Cerrado ahora', hoursSource: '(según OpenStreetMap)',
           bestNear: (n, m) => (n === 1 ? 'El único baño' : n === 2 ? 'Los 2 baños' : 'Los ' + n + ' mejores baños') + ' a menos de ' + m + ' metros',
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
           needNear: { has_baby_changer: '👶 Los baños con cambiador más cercanos', is_accessible: '♿ Los baños accesibles en silla de ruedas más cercanos' },
@@ -1878,6 +1884,7 @@
           away: km => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(km < 10 ? 1 : 0) + ' km',
           num: x => String(x),
           you: 'You are here',
+          openNow: 'Open now', closedNow: 'Closed now', hoursSource: '(from OpenStreetMap)',
           bestNear: (n, m) => (n === 1 ? 'The only bathroom' : n === 2 ? 'The 2 bathrooms' : 'The ' + n + ' best bathrooms') + ' within ' + m + ' metres',
           closest: 'No bathrooms within 500 metres. These are the closest:',
           needNear: { has_baby_changer: '👶 The closest bathrooms with a baby changing table', is_accessible: '♿ The closest wheelchair-accessible bathrooms' },
@@ -2496,6 +2503,8 @@
         const meta = [catLabel(b.category), [b.address, b.city].filter(Boolean).join(', ')].filter(Boolean);
         if (me) meta.push(t.away(distanceKm(me, b)));
         if (meta.length) place.appendChild(el('div', 'detail-meta', meta.join(' · ')));
+        place.appendChild(openSlot(b));
+        if (!b.pending) loadHours([b]);
         const close = el('button', 'detail-x', '✕');
         close.type = 'button';
         close.title = t.close;
@@ -3108,6 +3117,7 @@
           if (b.city) meta.push(b.city);
           meta.push(b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings);
           info.appendChild(el('div', 'meta', meta.join(' · ')));
+          info.appendChild(openSlot(b));
           li.appendChild(info);
           // Pointing at a row shows the preview on its pin (only the highlighted pins have one).
           li.addEventListener('mouseenter', () => { if (markers[b.id]) markers[b.id].openTooltip(); });
@@ -3126,7 +3136,117 @@
         if (b.toilet_spot) tip.append(el('div', null, '🚻 ' + b.toilet_spot));
         tip.append(el('div', null, [catLabel(b.category), b.ratings_count ? t.ratings(b.ratings_count) : t.noRatings].filter(Boolean).join(' · ')));
         tip.append(el('div', null, (b.ratings_count ? '⭐ ' + scoreText(b) + ' · ' : '') + t.away(distanceKm(me, b))));
+        tip.append(openSlot(b));
         return tip;
+      }
+
+      // ---- Open or closed now ----
+      // Free opening hours from OpenStreetMap, asked once per place and visit and never stored. Many places
+      // have none there: then nothing is said, never a guess.
+      const placeHours = new Map();   // bathroom id -> null (asked, not known) | { hours, tz }
+      const GENERIC = new Set(('bar cafe cafeteria restaurant restaurante restaurants taverna taberna pizzeria the el la els les los las l d de del dels ' +
+        'en i y a al barcelona sitges').split(' '));
+      function nameWords(x) { return new Set(normName(x).split(' ').filter(w => w && !GENERIC.has(w))); }
+      // The OpenStreetMap place that is this bathroom: the same id, or a matching name within 60 m.
+      function osmMatch(b, elements) {
+        const mine = nameWords(baseName(b));
+        let best = null;
+        elements.forEach(e => {
+          const pl = placeFromOsm(e);
+          if (b.osm_id && String(b.osm_id) === String(pl.osm_id) && b.osm_type === pl.osm_type) { best = { e, score: Infinity }; return; }
+          if (!pl.name || pl.lat == null || distanceKm(b, pl) > 0.06) return;
+          const theirs = nameWords(pl.name);
+          const shared = [...mine].filter(w => theirs.has(w)).length;
+          if (!shared || shared < Math.min(mine.size, theirs.size)) return;
+          const score = shared - distanceKm(b, pl);   // more words in common first, then the closest
+          if (!best || score > best.score) best = { e, score };
+        });
+        return best && best.e;
+      }
+      async function loadHours(list) {
+        // Not for airports, stations, malls and hospitals: their hours say nothing about the toilet.
+        const ask = list.filter(b => !placeHours.has(b.id) && !spotKind(b));
+        if (!ask.length) return;
+        ask.forEach(b => placeHours.set(b.id, null));
+        const q = '[out:json][timeout:10];(' + ask.map(b =>
+          (b.osm_id && b.osm_type ? { N: 'node', W: 'way', R: 'relation' }[b.osm_type] + '(' + Number(b.osm_id) + ');' : '') +
+          'nwr(around:60,' + b.lat.toFixed(5) + ',' + b.lng.toFixed(5) + ')["name"][~"^(amenity|shop|tourism)$"~"."];').join('') + ');out center tags 300;';
+        try {
+          const elements = (await overpass(q)).elements || [];
+          const found = ask.map(b => [b, osmMatch(b, elements)]).filter(([, e]) => e && e.tags && e.tags.opening_hours);
+          if (!found.length) return;
+          await loadTz();
+          found.forEach(([b, e]) => placeHours.set(b.id, { hours: e.tags.opening_hours, tz: window.tzlookup(b.lat, b.lng) }));
+        } catch (err) {
+          console.error('Loading opening hours failed', err);
+          ask.forEach(b => placeHours.delete(b.id));   // try again the next time it is shown
+          return;
+        }
+        // Fill in what is on the screen without redrawing it (someone may be writing a rating).
+        document.querySelectorAll('.open-slot').forEach(x => { if (x.fill) x.fill(); });
+      }
+      let tzJob = null;
+      function loadTz() {
+        return tzJob = tzJob || new Promise((ok, fail) => {
+          const sc = document.createElement('script');
+          sc.src = '/vendor/tz-lookup-6.1.25/tz.js';
+          sc.onload = ok;
+          sc.onerror = () => { tzJob = null; fail(new Error('tz-lookup')); };
+          document.head.appendChild(sc);
+        });
+      }
+      // true = open, false = closed, null = not known.
+      function openNow(b) {
+        const info = placeHours.get(b.id);
+        if (!info || !info.tz) return null;
+        const p = {};
+        new Intl.DateTimeFormat('en-GB', { timeZone: info.tz, hourCycle: 'h23', weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+          .formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+        if (isHoliday(+p.year, +p.month, +p.day)) return null;
+        return isOpenAt(info.hours, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday), +p.hour * 60 + +p.minute);
+      }
+      // Bank holidays in Spain and Catalonia: usual hours can't be trusted, so nothing is said on those days.
+      function isHoliday(y, m, d) {
+        if (['1-1', '1-6', '5-1', '6-24', '8-15', '9-11', '10-12', '11-1', '12-6', '12-8', '12-25', '12-26'].includes(m + '-' + d)) return true;
+        const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+        const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, k = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+        const days = (Date.UTC(y, m - 1, d) - Date.UTC(y, Math.floor(k / 31) - 1, k % 31 + 1)) / 864e5;   // from Easter Sunday
+        return days === -2 || days === 0 || days === 1;
+      }
+      // Reads the usual forms of OpenStreetMap's opening_hours ("Mo-Fr 08:00-20:00; Sa 10:00-14:00,18:00-02:00; Su off").
+      // Anything else (months, "sunset", comments...) gives null. day: 0 = Monday; min: minutes since midnight.
+      function isOpenAt(text, day, min) {
+        const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+        const week = DAYS.map(() => null);   // each day: [[from, to]...], [] = closed, null = not said
+        const rules = text.split(';').map(x => x.trim()).filter(Boolean);
+        for (const rule of rules) {
+          if (rule === '24/7') { week.fill([[0, 1440]]); continue; }
+          const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:\s*,\s*|(?=[\s:]|$)))+)?:?\s*(off|closed|\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d(?:\s*,\s*\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d)*)$/.exec(rule);
+          if (!m) return null;
+          const spans = /^(off|closed)$/.test(m[2]) ? [] : m[2].split(',').map(x => {
+            const [f, t] = x.split('-').map(v => { const [hh, mm] = v.trim().split(':'); return hh * 60 + +mm; });
+            return [f, t <= f ? t + 1440 : t];
+          });
+          if (!m[1]) { week.fill(spans); continue; }
+          m[1].split(',').map(x => x.trim()).filter(x => x && x !== 'PH').forEach(x => {
+            const [f, t = f] = x.split('-').map(v => DAYS.indexOf(v));
+            for (let i = f; ; i = (i + 1) % 7) { week[i] = spans; if (i === t) break; }
+          });
+        }
+        if (!week.some(Boolean)) return null;
+        const inside = (spans, at) => (spans || []).some(([f, t]) => at >= f && at < t);
+        return inside(week[day], min) || inside(week[(day + 6) % 7], min + 1440);   // or still open from last night
+      }
+      // "Abierto ahora". Empty while it is not known.
+      function openSlot(b) {
+        const box = el('div', 'open-slot');
+        box.fill = () => {
+          const o = openNow(b);
+          box.textContent = '';
+          if (o !== null) box.append(el('span', o ? 'open-now' : 'closed-now', o ? T().openNow : T().closedNow), ' ', el('span', 'open-src', T().hoursSource));
+        };
+        box.fill();
+        return box;
       }
       function renderMarkers() {
         Object.values(markers).forEach(m => m.remove());
@@ -3146,6 +3266,7 @@
         // With a filter on, leave only the bathrooms that have it (and the one that is open).
         if (need) bathrooms.concat(myPending).forEach(b => { if (!hasNeed(b) && !(selected && selected.id === b.id)) markers[b.id].remove(); });
         if (window.poodiesPoiReady) renderPois();   // hide places that are now on Poodies
+        loadHours(bathrooms.filter(b => topIds.includes(b.id)));
       }
 
       async function loadBathrooms() {
