@@ -83,5 +83,9 @@ Applied in `supabase/migrations/20261214100000_review_legal_compliance.sql`. Not
   as "Retirado" or "Se mantiene" and email the person (button "✉️ Escribir").
 - **Establishment replies:** "🏪 ¿Es tu local? Responde" → table `establishment_replies`, tab "Respuestas de locales" on `/admin`.
   Check the person is from the place before approving; the latest approved reply shows on the card.
+- **Accounts for places** (`/locales`, ES/EN in one page, migration `20261228170000_establishment_accounts.sql`): a bar logs in with a normal
+  account (no profile needed) and asks to manage its place → table `establishment_claims`, tab "Locales por confirmar" on `/admin`. Call the
+  place's public phone before confirming: emails aren't verified. Once confirmed it sees its published ratings and replies to each one
+  (`establishment_replies.rating_id`) or in general; replies still need approval in "Respuestas de locales" and show under the rating.
 - **Rejection reason** (DSA art. 17): when rejecting a rating, admins can write a reason; the author sees it in "Mis valoraciones".
 - **Minimum age 14** (LOPDGDD art. 7) for new and edited profiles.

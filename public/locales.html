@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poodies para bares y restaurantes</title>
+  <meta name="description" content="¿Tienes un bar o un restaurante? Entra en Poodies, mira las valoraciones del baño de tu local y respóndelas. Es gratis." />
+  <meta name="theme-color" content="#1a2332" />
+  <link rel="canonical" href="https://poodies.app/locales" />
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <style>
+    :root {
+      --header-bg: #1a2332; --card: #f5f3ff; --text: #2d3748; --muted: #718096; --teal: #59adb0; --teal-hover: #4a9a9d;
+      --teal-dark: #2c7a7d; --lavender-soft: #ede9fe; --border: #e9d5ff; --red: #c53030;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); line-height: 1.5; background: #fff; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--teal-dark); }
+    .hidden { display: none !important; }
+    .container { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    .top-header { background: var(--header-bg); padding: 12px 0; }
+    .top-header .container { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .top-header img { height: 30px; display: block; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-actions button { background: transparent; border: 1px solid transparent; color: #cbd5e0; border-radius: 8px; min-width: 38px; min-height: 38px; padding: 6px 8px; font-size: 0.85rem; font-weight: 600; }
+    .top-actions .lang[aria-pressed="true"] { color: #fff; border-color: var(--teal); }
+    .top-actions #logout { border-color: #4a5568; padding: 6px 12px; color: #fff; }
+    main.container { padding-top: 28px; padding-bottom: 50px; }
+    h1 { font-size: 1.7rem; line-height: 1.2; color: #1a202c; margin-bottom: 8px; }
+    h2 { font-size: 1.2rem; color: #1a202c; margin-bottom: 6px; }
+    .sub { color: var(--muted); margin-bottom: 20px; overflow-wrap: anywhere; }
+    .how { list-style: none; counter-reset: step; display: grid; gap: 10px; margin-bottom: 24px; }
+    .how li { counter-increment: step; display: flex; gap: 12px; align-items: flex-start; }
+    .how li::before { content: counter(step); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--teal-dark); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 0.9rem; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .box > p { margin-bottom: 10px; }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; min-width: 0; }
+    label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
+    label.check input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--teal-dark); }
+    input:not([type="checkbox"]), textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 8px; background: #fff; font-size: 1rem; font-weight: 400; color: var(--text); }
+    textarea { resize: vertical; }
+    .btn { border: none; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-weight: 700; color: #fff; background: var(--teal-dark); }
+    .btn:hover { background: #256669; }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn.light { background: #fff; color: var(--text); border: 1px solid #cbd5e0; }
+    .btn.light:hover { background: var(--lavender-soft); }
+    .link-btn { background: none; border: none; color: var(--teal-dark); text-decoration: underline; font-weight: 600; padding: 6px 0; text-align: left; }
+    .rating .row { margin-top: 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .msg { font-size: 0.9rem; min-height: 1.2em; }
+    .msg.err { color: var(--red); }
+    .small { font-size: 0.82rem; color: var(--muted); }
+    .or { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 12px 0; }
+    .results { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
+    .results button { width: 100%; text-align: left; background: #fff; border: 1px solid #cbd5e0; border-radius: 10px; padding: 10px 12px; color: var(--text); }
+    .results button:hover { border-color: var(--teal-dark); }
+    .results strong { display: block; color: #1a202c; }
+    .place-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .place-score { font-size: 1.5rem; font-weight: 800; color: var(--teal-dark); text-align: right; line-height: 1.1; flex: none; }
+    .place-score small { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+    .status { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; background: #fff3cd; color: #7a5600; }
+    .status.approved { background: #d9f2e5; color: #1f6b45; }
+    .status.rejected { background: #fde8e8; color: #9b2c2c; }
+    .part { margin-top: 18px; }
+    .part h3 { font-size: 1rem; color: #1a202c; margin-bottom: 8px; }
+    .rating { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .rating-head { display: flex; justify-content: space-between; gap: 10px; }
+    .rating-head b { color: var(--teal-dark); white-space: nowrap; }
+    .comment { margin: 6px 0; white-space: pre-line; color: #1a202c; }
+    .reply { background: #f0fbfa; border-left: 4px solid var(--teal); border-radius: 8px; padding: 8px 12px; margin: 10px 0; white-space: pre-line; overflow-wrap: anywhere; }
+    .reply .status { margin-bottom: 4px; }
+    footer { border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; padding: 22px 16px 40px; }
+  </style>
+  <script src="/assets/analytics.js" defer></script>
+</head>
+<body>
+  <header class="top-header">
+    <div class="container">
+      <a href="/" id="home"><img src="/poodies-logo-white.svg" alt="Poodies" /></a>
+      <div class="top-actions">
+        <button type="button" class="lang" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" class="hidden" id="logout" data-t="logout">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Not signed in. The Spanish texts are also in TEXT.es below, where the English ones live. -->
+    <section id="login-view" class="hidden">
+      <h1 data-t="title">Responde a las valoraciones de tu local</h1>
+      <p class="sub" data-t="intro">Si tienes un bar, un restaurante u otro local, aquí puedes ver qué dice la gente de tu baño y contestar. Es gratis.</p>
+      <ol class="how">
+        <li><span data-t="step1">Entra o crea una cuenta con tu correo.</span></li>
+        <li><span data-t="step2">Busca tu local y dinos cómo contactar contigo. Comprobamos que eres del local.</span></li>
+        <li><span data-t="step3">Responde a cada valoración. Revisamos las respuestas antes de publicarlas.</span></li>
+      </ol>
+      <div class="box">
+        <h2 id="auth-title"></h2>
+        <button type="button" class="btn light hidden" id="google" data-t="google" style="width:100%">Continuar con Google</button>
+        <div class="or hidden" id="google-or" data-t="or">o con tu correo</div>
+        <form id="auth-form">
+          <label><span data-t="email">Correo electrónico</span><input type="email" name="email" autocomplete="username" required /></label>
+          <label><span data-t="password">Contraseña</span><input type="password" name="password" autocomplete="current-password" minlength="6" required /></label>
+          <button type="submit" class="btn" id="auth-send"></button>
+          <p class="msg" role="status" aria-live="polite" id="auth-msg"></p>
+        </form>
+        <button type="button" class="link-btn" id="auth-switch"></button>
+        <p class="small" id="auth-legal"></p>
+      </div>
+    </section>
+
+    <!-- Signed in (filled in by the script) -->
+    <section id="panel-view" class="hidden">
+      <h1 data-t="panelTitle">Mi local</h1>
+      <p class="sub" id="who"></p>
+      <p class="msg err" role="status" aria-live="polite" id="panel-msg"></p>
+      <div id="places"></div>
+      <div id="claim"></div>
+    </section>
+  </main>
+
+  <footer id="foot"></footer>
+
+  <script src="/vendor/supabase-js-2.45.4/supabase.js"></script>
+  <script>
+    // Page for bars and restaurants. They log in with a normal Poodies account, ask to manage their place
+    // (an admin confirms it in /admin) and reply to its ratings (an admin approves each reply).
+    // The publishable key is safe here: Supabase only gives each account the places it is confirmed for
+    // (functions in supabase/migrations/20261228170000_establishment_accounts.sql).
+    const SUPABASE_URL = 'https://mvxpbhtvnjamnortkbec.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6SsuTuk7nj53XFl_hZdP-A_RYQOr0oB';
+    // Same storage as the main page, so one session works on both.
+    const authStorage = (function () {
+      const safe = fn => { try { return fn(); } catch (e) { return null; } };
+      const remember = () => safe(() => localStorage.getItem('poodies-remember')) !== '0';
+      return {
+        getItem: k => safe(() => localStorage.getItem(k)) ?? safe(() => sessionStorage.getItem(k)),
+        setItem: (k, v) => {
+          if (remember()) { safe(() => localStorage.setItem(k, v)); safe(() => sessionStorage.removeItem(k)); }
+          else { safe(() => sessionStorage.setItem(k, v)); safe(() => localStorage.removeItem(k)); }
+        },
+        removeItem: k => { safe(() => localStorage.removeItem(k)); safe(() => sessionStorage.removeItem(k)); }
+      };
+    })();
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
+    });
+
+    const TEXT = {
+      es: {
+        pageTitle: 'Poodies para bares y restaurantes', logout: 'Salir', home: '/',
+        title: 'Responde a las valoraciones de tu local',
+        intro: 'Si tienes un bar, un restaurante u otro local, aquí puedes ver qué dice la gente de tu baño y contestar. Es gratis.',
+        step1: 'Entra o crea una cuenta con tu correo.',
+        step2: 'Busca tu local y dinos cómo contactar contigo. Comprobamos que eres del local.',
+        step3: 'Responde a cada valoración. Revisamos las respuestas antes de publicarlas.',
+        google: 'Continuar con Google', or: 'o con tu correo', email: 'Correo electrónico', password: 'Contraseña',
+        loginTitle: 'Entra', loginBtn: 'Entrar', toSignup: '¿Primera vez? Crea tu cuenta',
+        signupTitle: 'Crea tu cuenta', signupBtn: 'Crear cuenta', toLogin: '¿Ya tienes cuenta? Entra',
+        authLegal: ['Al entrar aceptas las ', 'condiciones de uso', ' y la ', 'política de privacidad', '.'],
+        badLogin: 'Correo o contraseña incorrectos. Si es tu primera vez, crea tu cuenta.',
+        exists: 'Ese correo ya tiene cuenta. Entra con tu contraseña.', weak: 'La contraseña necesita al menos 6 caracteres.',
+        tooMany: 'Demasiados intentos seguidos. Espera un poco y vuelve a probar.', err: 'Algo ha fallado. Inténtalo de nuevo en un momento.',
+        wait: 'Un momento…', panelTitle: 'Mi local', who: e => 'Has entrado como ' + e, loadErr: 'No se han podido cargar tus datos. Recarga la página.',
+        claimTitle: 'Busca tu local', claimMore: 'Añadir otro local', claimSearch: 'Nombre o dirección de tu local',
+        noPlace: ['¿No lo encuentras? Puede que aún no esté en Poodies. Escríbenos a ', ' y lo añadimos.'],
+        claimFor: n => '¿Eres de ' + n + '?', claimSub: 'Te llamaremos al teléfono público del local o te escribiremos para comprobarlo. Estos datos no se publican, salvo tu cargo, que sale junto a tus respuestas.',
+        name: 'Tu nombre', role: 'Tu cargo', rolePh: 'Por ejemplo: propietaria, encargado', phone: 'Teléfono del local',
+        note: 'Algo que nos ayude a comprobarlo (opcional)', notePh: 'Por ejemplo: la web del local o a qué hora llamar.',
+        declare: 'Declaro que soy el propietario o tengo autorización del local para responder en su nombre.',
+        claimSend: 'Enviar solicitud', cancel: 'Cancelar', claimMissing: 'Rellena tu nombre, cargo y teléfono, y marca la declaración.',
+        formLegal: ['Más información en la ', 'política de privacidad', '.'],
+        st: { pending: 'Comprobando', approved: 'Confirmado', rejected: 'No confirmado' },
+        pendingText: 'Hemos recibido tu solicitud. Cuando comprobemos que eres del local, podrás responder desde aquí.',
+        rejectedText: 'No hemos podido comprobar que eres de este local.', reason: r => 'Motivo: ' + r, retry: 'Volver a pedirlo',
+        count: n => n === 1 ? '1 valoración' : n + ' valoraciones', general: 'Respuesta general', generalSub: 'Sale en la ficha del local, para todo el mundo.',
+        ratings: 'Valoraciones', none: 'Tu local todavía no tiene valoraciones publicadas.', anon: 'Anónimo', account: '✓ Con cuenta',
+        visited: d => 'visita del ' + d, noComment: 'Sin comentario escrito.', oldRating: 'Valoración antigua sin nombre: no sale en la lista de la ficha y no se puede responder.',
+        crit: { smell: 'Olor', toilet: 'Limpieza del WC', floor: 'Suelo', nice: 'Bonito' }, noPaper: 'Sin papel', noSoap: 'Sin jabón',
+        reply: 'Responder', edit: 'Cambiar', remove: 'Quitar', replyPh: 'Escribe tu respuesta (10 a 1000 caracteres). Sé amable y no incluyas datos personales de nadie.',
+        send: 'Enviar respuesta', short: 'La respuesta necesita al menos 10 caracteres.',
+        rs: { pending: 'En revisión', approved: 'Publicada', rejected: 'No publicada' }, stillPublished: 'Mientras tanto se sigue viendo la anterior: ',
+        confirmRemove: '¿Seguro? Pulsa otra vez para quitarla', report: 'Si crees que una valoración es falsa, denúnciala desde la ficha del local.',
+        foot: [['/', '← Volver a Poodies'], ['/valoraciones', 'Cómo funcionan las valoraciones'], ['/legal', 'Aviso legal y privacidad'], ['mailto:info@poodies.app', 'info@poodies.app']],
+        terms: '/legal#condiciones', privacy: '/legal#privacidad'
+      },
+      en: {
+        pageTitle: 'Poodies for bars and restaurants', logout: 'Log out', home: '/en',
+        title: "Reply to your place's ratings",
+        intro: 'If you have a bar, a restaurant or another venue, here you can see what people say about your bathroom and reply. It is free.',
+        step1: 'Log in or create an account with your email.',
+        step2: "Find your place and tell us how to contact you. We check that you're from the place.",
+        step3: 'Reply to each rating. We review replies before publishing them.',
+        google: 'Continue with Google', or: 'or with your email', email: 'Email', password: 'Password',
+        loginTitle: 'Log in', loginBtn: 'Log in', toSignup: 'First time? Create your account',
+        signupTitle: 'Create your account', signupBtn: 'Create account', toLogin: 'Already have an account? Log in',
+        authLegal: ['By logging in you accept the ', 'terms of use', ' and the ', 'privacy policy', '.'],
+        badLogin: "Wrong email or password. If it's your first time, create your account.",
+        exists: 'That email already has an account. Log in with your password.', weak: 'The password needs at least 6 characters.',
+        tooMany: 'Too many attempts in a row. Wait a little and try again.', err: 'Something went wrong. Please try again in a moment.',
+        wait: 'One moment…', panelTitle: 'My place', who: e => 'Logged in as ' + e, loadErr: "We couldn't load your data. Reload the page.",
+        claimTitle: 'Find your place', claimMore: 'Add another place', claimSearch: "Your place's name or address",
+        noPlace: ["Can't find it? It may not be on Poodies yet. Write to us at ", " and we'll add it."],
+        claimFor: n => 'Are you from ' + n + '?', claimSub: "We'll call the place's public phone number or write to you to check. These details are not published, except your role, which shows next to your replies.",
+        name: 'Your name', role: 'Your role', rolePh: 'For example: owner, manager', phone: "Place's phone",
+        note: 'Anything that helps us check (optional)', notePh: "For example: the place's website or when to call.",
+        declare: "I declare that I am the owner or have the place's permission to reply on its behalf.",
+        claimSend: 'Send request', cancel: 'Cancel', claimMissing: 'Fill in your name, role and phone, and tick the declaration.',
+        formLegal: ['More information in the ', 'privacy policy', '.'],
+        st: { pending: 'Checking', approved: 'Confirmed', rejected: 'Not confirmed' },
+        pendingText: "We've received your request. Once we've checked that you're from the place, you'll be able to reply from here.",
+        rejectedText: "We couldn't check that you're from this place.", reason: r => 'Reason: ' + r, retry: 'Ask again',
+        count: n => n === 1 ? '1 rating' : n + ' ratings', general: 'General reply', generalSub: "Shown on the place's card, for everyone.",
+        ratings: 'Ratings', none: 'Your place has no published ratings yet.', anon: 'Anonymous', account: '✓ Has an account',
+        visited: d => 'visited on ' + d, noComment: 'No written comment.', oldRating: "Old rating without a name: it isn't listed on the card and can't be replied to.",
+        crit: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor', nice: 'Nice' }, noPaper: 'No paper', noSoap: 'No soap',
+        reply: 'Reply', edit: 'Change', remove: 'Remove', replyPh: "Write your reply (10 to 1000 characters). Be kind and don't include anyone's personal data.",
+        send: 'Send reply', short: 'The reply needs at least 10 characters.',
+        rs: { pending: 'Under review', approved: 'Published', rejected: 'Not published' }, stillPublished: 'Meanwhile the previous one still shows: ',
+        confirmRemove: 'Sure? Press again to remove it', report: "If you think a rating is fake, report it from the place's card.",
+        foot: [['/en', '← Back to Poodies'], ['/en/reviews', 'How ratings work'], ['/en/legal', 'Legal notice and privacy'], ['mailto:info@poodies.app', 'info@poodies.app']],
+        terms: '/en/legal#terms', privacy: '/en/legal#privacy'
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    let lang = (function () {
+      const asked = params.get('lang');
+      if (asked === 'es' || asked === 'en') return asked;
+      try { const saved = localStorage.getItem('poodies-lang'); if (saved === 'es' || saved === 'en') return saved; } catch (e) {}
+      return /^(es|ca|gl|eu)/i.test(navigator.language || 'es') ? 'es' : 'en';
+    })();
+    const T = () => TEXT[lang];
+    let user = null, mode = 'login', authError = '';
+    let places = [], ratings = {}, catalog = null, claiming = null, searching = false, loadError = false;
+    // /locales?local=12 (from a place's card) goes straight to that place.
+    let wanted = Number(params.get('local')) || null;
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined && text !== null) e.textContent = text;
+      return e;
+    }
+    function button(cls, text, onClick) { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', onClick); return b; }
+    function link(text, href) { const a = el('a', null, text); a.href = href; return a; }
+    function field(text, input) { const l = el('label'); l.append(el('span', null, text), input); return l; }
+    function input(type, max, ph, value) {
+      const i = el(type === 'textarea' ? 'textarea' : 'input');
+      if (type === 'textarea') i.rows = 3; else i.type = type;
+      i.maxLength = max;
+      if (ph) i.placeholder = ph;
+      if (value) i.value = value;
+      return i;
+    }
+    function message() { const m = el('p', 'msg'); m.setAttribute('role', 'status'); return m; }
+    function say(m, text, isErr) { m.className = 'msg' + (isErr ? ' err' : ''); m.textContent = text; }
+    const errorText = e => e.code === 'PT429' || e.status === 429 ? T().tooMany : T().err;
+    const day = d => new Date(String(d).length === 10 ? d + 'T12:00:00' : d)
+      .toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    const num = n => lang === 'en' ? Number(n).toFixed(1) : Number(n).toFixed(1).replace('.', ',');
+    const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    // ---- Texts, header and login ----
+    function render() {
+      const t = T();
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+      document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+      document.querySelectorAll('.lang').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      $('home').href = t.home;
+      $('foot').replaceChildren(...t.foot.flatMap(([href, text], i) => i ? [' · ', link(text, href)] : [link(text, href)]));
+      $('logout').classList.toggle('hidden', !user);
+      $('login-view').classList.toggle('hidden', !!user);
+      $('panel-view').classList.toggle('hidden', !user);
+      if (user) { renderPanel(); return; }
+      const signup = mode === 'signup';
+      $('auth-title').textContent = signup ? t.signupTitle : t.loginTitle;
+      $('auth-send').textContent = signup ? t.signupBtn : t.loginBtn;
+      $('auth-switch').textContent = signup ? t.toLogin : t.toSignup;
+      $('auth-form').password.autocomplete = signup ? 'new-password' : 'current-password';
+      say($('auth-msg'), authError ? t[authError] : '', true);
+      const l = t.authLegal;
+      $('auth-legal').replaceChildren(l[0], link(l[1], t.terms), l[2], link(l[3], t.privacy), l[4]);
+    }
+    document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => {
+      lang = b.dataset.lang;
+      try { localStorage.setItem('poodies-lang', lang); } catch (e) {}
+      render();
+    }));
+    $('auth-switch').addEventListener('click', () => { mode = mode === 'signup' ? 'login' : 'signup'; authError = ''; render(); });
+    $('logout').addEventListener('click', () => sb.auth.signOut());
+
+    $('auth-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target, send = $('auth-send');
+      const email = form.email.value.trim(), password = form.password.value;
+      authError = '';
+      send.disabled = true;
+      say($('auth-msg'), T().wait);
+      let error;
+      if (mode === 'signup') {
+        const up = await sb.auth.signUp({ email, password });
+        error = up.error;
+        // signUp for an existing email returns no session.
+        if (!error && !up.data.session) error = { code: 'user_already_exists' };
+      } else {
+        error = (await sb.auth.signInWithPassword({ email, password })).error;
+      }
+      send.disabled = false;
+      if (error) {
+        console.error('Login failed', error);
+        authError = error.code === 'user_already_exists' ? 'exists' : error.code === 'weak_password' ? 'weak'
+          : error.status === 429 ? 'tooMany' : error.status === 400 ? 'badLogin' : 'err';
+        render();
+        return;
+      }
+      form.reset();
+    });
+
+    // "Continuar con Google" shows only when it is switched on in Supabase. If Supabase sends the person back to
+    // the main page instead of here, that page reads this note and brings them back.
+    fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } })
+      .then(r => r.ok ? r.json() : null)
+      .then(st => {
+        const on = !!(st && st.external && st.external.google);
+        $('google').classList.toggle('hidden', !on);
+        $('google-or').classList.toggle('hidden', !on);
+      })
+      .catch(() => {});
+    $('google').addEventListener('click', async () => {
+      const back = '/locales' + (wanted ? '?local=' + wanted : '');
+      try { sessionStorage.setItem('poodies-after-login', back); } catch (e) {}
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + back } });
+      if (error) { console.error('Google login failed', error); authError = 'err'; render(); }
+    });
+
+    sb.auth.onAuthStateChange((event, session) => {
+      const next = session ? session.user : null;
+      if (next && user && next.id === user.id) return;
+      user = next;
+      places = []; ratings = {}; claiming = null; searching = false; loadError = false;
+      $('places').replaceChildren(); $('claim').replaceChildren();
+      if (user) {
+        try { sessionStorage.removeItem('poodies-after-login'); } catch (e) {}
+        setTimeout(load, 0); // outside the auth callback, as Supabase recommends
+      } else render();
+    });
+
+    // ---- Panel ----
+    async function load() {
+      const who = user && user.id;
+      const { data, error } = await sb.rpc('my_establishments');
+      if (!user || user.id !== who) return;
+      loadError = !!error;
+      if (error) console.error('Loading my places failed', error);
+      places = data || [];
+      await Promise.all(places.filter(p => p.status === 'approved').map(async p => {
+        const r = await sb.rpc('establishment_ratings', { p_bathroom_id: p.bathroom_id });
+        if (r.error) { console.error('Loading ratings failed', r.error); loadError = true; return; }
+        ratings[p.bathroom_id] = r.data;
+      }));
+      if (!catalog) {
+        const c = await sb.from('bathrooms_map').select('id,name,address,city');
+        if (c.error) { console.error('Loading the list of places failed', c.error); loadError = true; }
+        else catalog = c.data.sort((a, b) => a.name.localeCompare(b.name));
+      }
+      if (!user || user.id !== who) return;
+      if (wanted) {
+        if (catalog && !places.some(p => p.bathroom_id === wanted)) claiming = catalog.find(b => b.id === wanted) || null;
+        wanted = null;
+      }
+      render();
+    }
+
+    function renderPanel() {
+      const t = T();
+      $('who').textContent = t.who(user.email);
+      $('panel-msg').textContent = loadError ? t.loadErr : '';
+      $('places').replaceChildren(...places.map(placeBox));
+      renderClaim();
+    }
+
+    function address(b) { return [b.address, b.city].filter(Boolean).join(' · '); }
+
+    function placeBox(p) {
+      const t = T(), box = el('section', 'box');
+      const head = el('div', 'place-head'), left = el('div');
+      left.append(el('h2', null, p.name), el('div', 'small', address(p)), el('span', 'status ' + p.status, t.st[p.status]));
+      head.append(left);
+      if (p.status === 'approved' && p.ratings_count) {
+        const s = el('div', 'place-score', num(p.avg_score));
+        s.append(el('small', null, t.count(p.ratings_count)));
+        head.append(s);
+      }
+      box.append(head);
+      if (p.status !== 'approved') {
+        const part = el('div', 'part');
+        part.append(el('p', null, p.status === 'pending' ? t.pendingText : t.rejectedText));
+        if (p.status === 'rejected') {
+          if (p.reject_reason) part.append(el('p', null, t.reason(p.reject_reason)));
+          part.append(button('btn light', t.retry, () => { claiming = { id: p.bathroom_id, name: p.name, address: p.address, city: p.city }; renderClaim(); $('claim').scrollIntoView({ behavior: 'smooth' }); }));
+        }
+        box.append(part);
+        return box;
+      }
+      const list = el('div', 'part');
+      list.append(el('h3', null, t.ratings));
+      const rows = ratings[p.bathroom_id] || [];
+      if (!rows.length && !loadError) list.append(el('p', 'small', t.none));
+      rows.forEach(r => list.append(ratingBox(p, r)));
+      if (rows.length) list.append(el('p', 'small', t.report));
+      const general = el('div', 'part');
+      general.append(el('h3', null, t.general), el('p', 'small', t.generalSub), replyBlock(p.bathroom_id, null, p));
+      box.append(list, general);
+      return box;
+    }
+
+    function ratingBox(p, r) {
+      const t = T(), c = el('article', 'rating'), head = el('div', 'rating-head');
+      head.append(el('strong', null, (r.name || t.anon) + (r.verified ? ' ' + t.account : '')), el('b', null, num(r.score) + ' / 5'));
+      c.append(head, el('div', 'small', day(r.rated_at) + (r.visited_on ? ' · ' + t.visited(day(r.visited_on)) : '')));
+      c.append(r.comment ? el('p', 'comment', r.comment) : el('p', 'small', t.noComment));
+      const facts = Object.keys(t.crit).filter(k => r[k] != null).map(k => t.crit[k] + ' ' + r[k] + '/5');
+      if (r.has_paper === false) facts.push(t.noPaper);
+      if (r.has_soap === false) facts.push(t.noSoap);
+      if (facts.length) c.append(el('div', 'small', facts.join(' · ')));
+      c.append(r.can_reply ? replyBlock(p.bathroom_id, r.id, r) : el('p', 'small', t.oldRating));
+      return c;
+    }
+
+    // My reply to one rating (ratingId) or to everyone (null): what I sent, its state, and the form to write or change it.
+    function replyBlock(bathroomId, ratingId, x) {
+      const t = T(), wrap = el('div'), args = { p_bathroom_id: bathroomId, p_rating_id: ratingId };
+      const row = el('div', 'row'), msg = message();
+      if (x.reply_body) {
+        const q = el('div', 'reply');
+        q.append(el('span', 'status ' + x.reply_status, t.rs[x.reply_status]), el('div', null, x.reply_body));
+        if (x.reply_status !== 'approved' && x.published_reply) q.append(el('div', 'small', t.stillPublished + '«' + x.published_reply + '»'));
+        wrap.append(q);
+      }
+      const open = button('btn light', x.reply_body ? t.edit : t.reply, () => {
+        const form = el('form'), body = input('textarea', 1000, t.replyPh, x.reply_body);
+        body.setAttribute('aria-label', ratingId ? t.reply : t.general);
+        const send = el('button', 'btn', t.send), actions = el('div', 'row');
+        actions.append(send, button('btn light', t.cancel, () => { form.remove(); row.classList.remove('hidden'); say(msg, ''); }));
+        form.append(body, actions);
+        form.addEventListener('submit', async e => {
+          e.preventDefault();
+          if (body.value.trim().length < 10) { say(msg, t.short, true); return; }
+          send.disabled = true;
+          say(msg, t.wait);
+          const { error } = await sb.rpc('reply_as_establishment', { ...args, p_body: body.value.trim() });
+          if (error) { console.error('Sending the reply failed', error); say(msg, errorText(error), true); send.disabled = false; return; }
+          // Update only this block, so replies being written in other ratings aren't lost.
+          x.reply_body = body.value.trim();
+          x.reply_status = 'pending';
+          wrap.replaceWith(replyBlock(bathroomId, ratingId, x));
+        });
+        row.classList.add('hidden');
+        wrap.insertBefore(form, msg);
+        body.focus();
+      });
+      row.append(open);
+      if (x.reply_status === 'pending' || x.published_reply) {
+        const del = button('link-btn', t.remove, async () => {
+          // A second press confirms (the first one only asks).
+          if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = t.confirmRemove; return; }
+          del.disabled = true;
+          const { error } = await sb.rpc('delete_establishment_reply', args);
+          if (error) { console.error('Removing the reply failed', error); say(msg, errorText(error), true); del.disabled = false; return; }
+          x.reply_body = x.reply_status = x.published_reply = null;
+          wrap.replaceWith(replyBlock(bathroomId, ratingId, x));
+        });
+        row.append(del);
+      }
+      wrap.append(row, msg);
+      return wrap;
+    }
+
+    // ---- Asking to manage a place: search it, then fill in the contact details ----
+    function renderClaim() {
+      const t = T(), box = el('section', 'box');
+      if (claiming) { box.append(...claimForm(claiming)); $('claim').replaceChildren(box); return; }
+      if (places.length && !searching) {
+        $('claim').replaceChildren(button('link-btn', t.claimMore, () => { searching = true; renderClaim(); $('claim').querySelector('input').focus(); }));
+        return;
+      }
+      const search = input('search', 80), list = el('ul', 'results');
+      search.addEventListener('input', () => {
+        const words = norm(search.value).split(/\s+/).filter(Boolean);
+        const found = words.length ? (catalog || []).filter(b => !places.some(p => p.bathroom_id === b.id)
+          && words.every(w => norm(b.name + ' ' + address(b)).includes(w))).slice(0, 8) : [];
+        list.replaceChildren(...found.map(b => {
+          const li = el('li'), btn = button('', null, () => { claiming = b; renderClaim(); });
+          btn.append(el('strong', null, b.name), el('span', 'small', address(b)));
+          li.append(btn);
+          return li;
+        }));
+      });
+      const help = el('p', 'small');
+      help.style.marginTop = '10px';
+      help.append(t.noPlace[0], link('info@poodies.app', 'mailto:info@poodies.app'), t.noPlace[1]);
+      box.append(el('h2', null, t.claimTitle), field(t.claimSearch, search), list, help);
+      $('claim').replaceChildren(box);
+    }
+
+    function claimForm(b) {
+      const t = T(), form = el('form'), msg = message();
+      const name = input('text', 80), role = input('text', 60, t.rolePh), phone = input('tel', 30), note = input('textarea', 500, t.notePh);
+      name.autocomplete = 'name'; phone.autocomplete = 'tel';
+      const check = el('label', 'check'), ok = el('input');
+      ok.type = 'checkbox';
+      check.append(ok, el('span', null, t.declare));
+      const send = el('button', 'btn', t.claimSend), actions = el('div', 'row');
+      actions.append(send, button('btn light', t.cancel, () => { claiming = null; renderClaim(); }));
+      const legal = el('p', 'small');
+      legal.append(t.formLegal[0], link(t.formLegal[1], t.privacy), t.formLegal[2]);
+      form.append(field(t.name, name), field(t.role, role), field(t.phone, phone), field(t.note, note), check, actions, msg, legal);
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const v = i => i.value.trim();
+        if (v(name).length < 2 || v(role).length < 2 || v(phone).length < 6 || !ok.checked) { say(msg, t.claimMissing, true); return; }
+        send.disabled = true;
+        say(msg, t.wait);
+        const { error } = await sb.rpc('claim_establishment', { p_bathroom_id: b.id, p_name: v(name), p_role: v(role), p_phone: v(phone), p_note: v(note) });
+        // 23505: already asked (for example in another tab); loading again shows it.
+        if (error && error.code !== '23505') { console.error('Sending the request failed', error); say(msg, errorText(error), true); send.disabled = false; return; }
+        claiming = null; searching = false;
+        await load();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      return [el('h2', null, t.claimFor(b.name)), el('p', 'small', address(b)), el('p', null, t.claimSub), form];
+    }
+
+    render();
+  </script>
+</body>
+</html>
