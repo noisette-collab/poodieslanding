@@ -429,7 +429,14 @@
     /* Selected bathroom, shown under the map */
     .bath-detail { margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .detail-head { display: flex; gap: 16px; align-items: center; }
-    .detail-place { margin-bottom: 14px; }
+    .detail-place { position: relative; margin-bottom: 14px; padding-right: 44px; }
+    .detail-x { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; background: none; border: none; border-radius: 50%; color: var(--muted); font-size: 1.25rem; line-height: 1; cursor: pointer; }
+    .detail-x:hover { background: var(--lavender-soft); color: var(--text); }
+    .detail-share { background: #fff; border: 2px solid var(--teal); color: var(--teal-hover); padding: 9px 14px; border-radius: 8px; font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .detail-share:hover { background: #f0fbfa; }
+    .detail-actions .share-msg { flex-basis: 100%; font-size: 0.85rem; color: var(--teal-hover); overflow-wrap: anywhere; }
+    .detail-actions .share-msg:empty { display: none; }
+    @media (max-width: 600px) { .detail-actions > :not(.share-msg) { flex: 1 1 auto; text-align: center; } }
     .detail-place .detail-name { font-size: 1.75rem; line-height: 1.15; overflow-wrap: anywhere; }
     /* Big score, stars and number of ratings: the first thing people read. */
     .score-hero { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
@@ -2029,18 +2036,11 @@
         };
         return box;
       }
-      // Right after rating: guests are invited to create an account (only accounts have levels), and everyone to share.
-      // With a bathroom, the link opens its card (#bano-12); a new place is not public yet, so it shares the home page.
-      function afterRate(b) {
+      // Share button plus the line that says the link was copied. With a bathroom, the link opens its card (#bano-12);
+      // without one, it is the home page.
+      function shareButton(b, cls, label) {
         const t = T();
-        const box = el('div', 'after-rate');
-        if (!window.poodiesAuth.user) {
-          const join = el('button', 'rate-login', t.joinBtn);
-          join.type = 'button';
-          join.addEventListener('click', () => window.poodiesAuth.signUp());
-          box.append(el('p', null, t.joinText), join);
-        }
-        const share = el('button', 'rate-login share-btn', t.shareBtn);
+        const share = el('button', cls, label);
         share.type = 'button';
         const note = el('div', 'share-msg');
         note.setAttribute('role', 'status');
@@ -2053,7 +2053,20 @@
           try { await navigator.clipboard.writeText(url); note.textContent = t.shareCopied; }
           catch (e) { note.textContent = url; }
         });
-        box.append(el('p', null, t.shareText), share, note);
+        return [share, note];
+      }
+      // Right after rating: guests are invited to create an account (only accounts have levels), and everyone to share.
+      // A new place is not public yet, so it shares the home page.
+      function afterRate(b) {
+        const t = T();
+        const box = el('div', 'after-rate');
+        if (!window.poodiesAuth.user) {
+          const join = el('button', 'rate-login', t.joinBtn);
+          join.type = 'button';
+          join.addEventListener('click', () => window.poodiesAuth.signUp());
+          box.append(el('p', null, t.joinText), join);
+        }
+        box.append(el('p', null, t.shareText), ...shareButton(b, 'rate-login share-btn', t.shareBtn));
         return box;
       }
       // The form is gone and the page is shorter: bring the thank-you message and the box into view.
@@ -2363,6 +2376,12 @@
         const meta = [[b.address, b.city].filter(Boolean).join(', ')].filter(Boolean);
         if (me) meta.push(t.away(distanceKm(me, b)));
         if (meta.length) place.appendChild(el('div', 'detail-meta', meta.join(' · ')));
+        const close = el('button', 'detail-x', '✕');
+        close.type = 'button';
+        close.title = t.close;
+        close.setAttribute('aria-label', t.close);
+        close.addEventListener('click', () => select(null));
+        place.appendChild(close);
         detailEl.appendChild(place);
 
         const hero = el('div', 'score-hero');
@@ -2390,18 +2409,16 @@
         go.target = '_blank';
         go.rel = 'noopener';
         actions.appendChild(go);
-        const close = el('button', 'detail-close', '✕ ' + t.close);
-        close.type = 'button';
-        close.addEventListener('click', () => select(null));
-        actions.appendChild(close);
         // Straight to your own rating, which is further down.
         const rate = b.pending ? null : ratingBlock(b);
         if (rate && !rated(b.id)) {
           const jump = el('button', 'rate-jump', t.rateJump);
           jump.type = 'button';
           jump.addEventListener('click', rate.start);
-          actions.insertBefore(jump, close);
+          actions.appendChild(jump);
         }
+        // Places waiting for approval are not public yet, so there is no card to share.
+        if (!b.pending) actions.append(...shareButton(b, 'detail-share', '💜 ' + t.shareBtn));
         detailEl.appendChild(actions);
 
         const scored = GENERAL.filter(k => b['avg_' + k] != null);
