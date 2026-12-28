@@ -1880,6 +1880,9 @@
       const WEIGHTS = { smell: 3, toilet: 3, floor: 2, nice: 1 };
       // Bathroom size (room_size 1-3): small takes a little off, medium nothing, large adds a little.
       const SIZE_ADJUST = { 1: -0.2, 2: 0, 3: 0.2 };
+      // Number of toilets (toilet_count 1-3): the more, the better. Women's vs men's (gender_diff): off when one is better.
+      const COUNT_ADJUST = { 1: 0, 2: 0.1, 3: 0.2 };
+      const GENDER_ADJUST = { 1: -0.2, 2: 0, 3: -0.2 };
       // Required yes/no items and what a "No" takes off the score.
       const MUST_HAVE = { has_paper: 0.5, has_soap: 0.3 };
       const EXTRAS_BONUS = 0.1; // per extra answered "Sí" (and taken off for a "No" on these two:)
@@ -2206,13 +2209,14 @@
         return row;
       }
       // Same formula as public.rating_value in Supabase: weighted average of the items, minus 0.5 without paper and 0.3 without soap,
-      // minus 0.2 for a small bathroom, plus 0.2 for a large one,
+      // minus 0.2 for a small bathroom, plus 0.2 for a large one, plus 0.1 for two toilets or 0.2 for three or more,
+      // minus 0.2 when the women's or the men's is better than the other,
       // plus 0.1 for each extra answered "Sí", minus 0.1 for a "No" on brush or wheelchair access, kept within 1-5.
       function overallScore(answers) {
         const total = CRITERIA.reduce((sum, k) => sum + WEIGHTS[k], 0);
         const avg = CRITERIA.reduce((sum, k) => sum + WEIGHTS[k] * answers[k], 0) / total
           - Object.keys(MUST_HAVE).reduce((sum, k) => sum + (answers[k] === false ? MUST_HAVE[k] : 0), 0)
-          + (SIZE_ADJUST[answers.room_size] || 0);
+          + (SIZE_ADJUST[answers.room_size] || 0) + (COUNT_ADJUST[answers.toilet_count] || 0) + (GENDER_ADJUST[answers.gender_diff] || 0);
         const bonus = EXTRAS_BONUS * (EXTRAS.filter(k => answers[k] === true).length
           - EXTRAS_MUST.filter(k => answers[k] === false).length);
         return Math.round(Math.max(1, Math.min(5, avg + bonus)) + 1e-9);
