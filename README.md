@@ -50,6 +50,9 @@ the Site URL must be `https://poodies.app` and the redirect list must include th
   plus a hash of the IP (table `guest_actions`, not readable through the API): one rating per bathroom and device
   every 30 days (3 per IP), at most 3 actions in 10 minutes / 15 a day per device and 10 / 40 per IP, 3 new places a day.
   Signed-in people are limited to 5 ratings in 10 minutes and 30 a day.
+- **After rating** (`afterRate` in `public/index.html`): guests see "Regístrate y sube de nivel…" with a button that opens the
+  sign-up window, and everyone sees a share button. It shares a link to that bathroom's card (`https://poodies.app/#bano-12`),
+  or the home page after adding a new place, which is not public yet. The person's own scores are never in the shared text.
 - **Weight:** in `bathrooms_map.avg_score` a signed-in rating counts double a guest one. The card shows who rated
   lately (first name, ✓ for accounts, level) and the date of the latest rating.
 - **Google login** ("Continuar con Google") shows only when Google is enabled in Supabase → Authentication → Providers.

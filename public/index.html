@@ -665,6 +665,15 @@
       font-weight: 600; cursor: pointer; font-size: 0.88rem; margin-bottom: 4px;
     }
     .rate-login:hover { background: var(--teal-hover); }
+    /* Shown right after rating: guests are invited to create an account, everyone to share */
+    .after-rate { margin-top: 12px; padding: 14px; background: var(--lavender-soft); border: 1px solid var(--border); border-radius: 12px; }
+    .after-rate p { color: var(--text); font-size: 0.98rem; font-weight: 700; line-height: 1.45; margin-bottom: 10px; }
+    .after-rate .rate-login { padding: 11px 12px; font-size: 1rem; margin-bottom: 0; }
+    .after-rate .rate-login + p { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .after-rate .share-btn { background: #fff; color: var(--teal-hover); border: 2px solid var(--teal); }
+    .after-rate .share-btn:hover { background: #f0fbfa; }
+    .after-rate .share-msg { margin-top: 8px; font-size: 0.85rem; color: var(--teal-hover); overflow-wrap: anywhere; }
+    .after-rate .share-msg:empty { display: none; }
     /* Google one-tap button and the "or with email" divider */
     .google-btn {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px;
@@ -1203,7 +1212,8 @@
         }
         if (!dialog.open) dialog.showModal();
       }
-      window.poodiesAuth.open = () => openDialog(window.poodiesAuth.user ? 'profile' : 'email');
+      window.poodiesAuth.open = () => { setMode('login'); openDialog(window.poodiesAuth.user ? 'profile' : 'email'); };
+      window.poodiesAuth.signUp = () => { setMode('signup'); openDialog('email'); };
 
       function renderHeader() {
         const { user, profile, isAdmin } = window.poodiesAuth;
@@ -1562,6 +1572,12 @@
           sending: 'Enviando…',
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
           thanksAdmin: '¡Publicada! Como eres del equipo, ya cuenta en el mapa.',
+          joinText: '🏆 Regístrate y sube de nivel con cada baño que puntúes, hasta convertirte en un referente para la comunidad.',
+          joinBtn: 'Registrarme',
+          shareText: '💜 Comparte para que otros puedan beneficiarse de esta información tan valiosa.',
+          shareBtn: 'Compartir', shareCopied: 'Enlace copiado. ¡Pégalo donde quieras!',
+          shareBath: name => 'Mira cómo es el baño de ' + name + ' en Poodies:',
+          shareSite: 'Mira qué baños están limpios cerca de ti en Poodies:',
           guestName: 'Tu nombre de pila',
           guestPlaceholder: 'Por ejemplo: Marta',
           guestTitle: '✍️ Sin registrarte: solo tu nombre',
@@ -1734,6 +1750,12 @@
           sending: 'Sending…',
           thanks: "Thanks! We'll review your rating before publishing it.",
           thanksAdmin: "Published! As a team member, it already counts on the map.",
+          joinText: '🏆 Sign up and level up with every bathroom you rate, until you become a go-to expert for the community.',
+          joinBtn: 'Sign up',
+          shareText: '💜 Share it so others can benefit from this valuable information.',
+          shareBtn: 'Share', shareCopied: 'Link copied. Paste it wherever you like!',
+          shareBath: name => 'See what the bathroom at ' + name + ' is like on Poodies:',
+          shareSite: 'See which bathrooms near you are clean on Poodies:',
           guestName: 'Your first name',
           guestPlaceholder: 'For example: Martha',
           guestTitle: '✍️ No account needed: just your first name',
@@ -2004,6 +2026,35 @@
         };
         return box;
       }
+      // Right after rating: guests are invited to create an account (only accounts have levels), and everyone to share.
+      // With a bathroom, the link opens its card (#bano-12); a new place is not public yet, so it shares the home page.
+      function afterRate(b) {
+        const t = T();
+        const box = el('div', 'after-rate');
+        if (!window.poodiesAuth.user) {
+          const join = el('button', 'rate-login', t.joinBtn);
+          join.type = 'button';
+          join.addEventListener('click', () => window.poodiesAuth.signUp());
+          box.append(el('p', null, t.joinText), join);
+        }
+        const share = el('button', 'rate-login share-btn', t.shareBtn);
+        share.type = 'button';
+        const note = el('div', 'share-msg');
+        note.setAttribute('role', 'status');
+        share.addEventListener('click', async () => {
+          const url = location.origin + (currentLang === 'en' ? '/en' : '/') + (b ? '#bano-' + b.id : '');
+          if (navigator.share) {
+            try { await navigator.share({ title: 'Poodies', text: b ? t.shareBath(b.name) : t.shareSite, url }); return; }
+            catch (e) { if (e.name === 'AbortError') return; }
+          }
+          try { await navigator.clipboard.writeText(url); note.textContent = t.shareCopied; }
+          catch (e) { note.textContent = url; }
+        });
+        box.append(el('p', null, t.shareText), share, note);
+        return box;
+      }
+      // The form is gone and the page is shorter: bring the thank-you message and the box into view.
+      function showAfterRate(box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       function guestAnswers(answers) {
         const a = Object.assign({}, answers);
         a.score = overallScore(answers);
@@ -2627,6 +2678,13 @@
           rateOpenId = null;
           msg.textContent = error ? t.already : window.poodiesAuth.isAdmin ? t.thanksAdmin : t.thanks;
           if (!error && window.poodiesAuth.isAdmin) loadBathrooms();
+          // The heading may still ask for the first score.
+          const card = msg.closest('.rate-card');
+          card.querySelector('.rate-card-title').textContent = t.rateYours;
+          card.querySelector('.rate-card-sub').textContent = t.rateYoursSub(b.name);
+          const after = afterRate(b);
+          msg.after(after);
+          showAfterRate(after);
         } catch (err) {
           console.error('Rating failed', err);
           msg.className = 'rate-msg err';
@@ -3079,7 +3137,7 @@
           btn.addEventListener('click', () => window.poodiesAuth.open());
           addEl.appendChild(btn);
         } else if (addState === 'done') {
-          addEl.appendChild(el('div', 'rate-msg', addDoneAdmin ? t.addThanksAdmin : t.addThanks));
+          addEl.append(el('div', 'rate-msg', addDoneAdmin ? t.addThanksAdmin : t.addThanks), afterRate(null));
         } else if (addState === 'rate' && addChosen) {
           const pl = addChosen;
           const chosen = el('div', 'add-chosen');
@@ -3214,6 +3272,7 @@
             renderMarkers();
             addState = 'done';
             renderAdd();
+            showAfterRate(addEl);
             return;
           }
           const place = { name: pl.name, address: pl.address, city: pl.city, lat: pl.lat, lng: pl.lng,
@@ -3235,6 +3294,7 @@
           renderMarkers();
           addState = 'done';
           renderAdd();
+          showAfterRate(addEl);
         } catch (err) {
           console.error('Adding a place failed', err);
           msg.className = 'rate-msg err';
@@ -3622,6 +3682,15 @@
           setStatus('pickToRate');
         }
       }
+      // Shared links to one bathroom: #bano-12 opens its card.
+      function openShared() {
+        const m = /^#bano-(\d+)$/.exec(location.hash);
+        const b = m && bathrooms.find(x => String(x.id) === m[1]);
+        if (!b) return;
+        map.setView([b.lat, b.lng], 16);
+        select(b);
+      }
+      window.addEventListener('hashchange', openShared);
       window.addEventListener('hashchange', followHash);
       // A click, not the hash: it has to work again when #valorar is already in the address.
       document.querySelectorAll('.opinion-cta').forEach(a => a.addEventListener('click', e => { e.preventDefault(); followHash('#valorar'); }));
@@ -3667,7 +3736,7 @@
       }
       checkAddReady();
       if (location.hash === '#anadir' || location.hash === '#valorar') history.replaceState(null, '', location.pathname + location.search);
-      loadBathrooms();
+      loadBathrooms().then(openShared);
     })();
   </script>
 </body>
