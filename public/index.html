@@ -1729,8 +1729,8 @@
           addThanks: '¡Gracias! Revisaremos el local y tu valoración antes de publicarlos en el mapa.',
           addThanksAdmin: '¡Añadido y publicado en el mapa!',
           spotLabel: '¿Qué baño es exactamente?',
-          spotPlaceholder: 'Ej.: T1, planta 2, puerta B12',
-          spotNote: 'Obligatorio: aquí hay muchos baños y cada uno tiene su propia nota. Pon la terminal, la planta y la puerta, el andén o la tienda más cercana.',
+          spotPlaceholder: { transit: 'Ej.: T1, planta 2, puerta B12', mall: 'Ej.: planta 1, al lado de Fnac', hospital: 'Ej.: planta 2, consultas' },
+          spotNote: 'Obligatorio: aquí hay muchos baños y cada uno tiene su propia nota. Pon la planta y lo que tenga más cerca: puerta, andén, tienda, consulta...',
           spotMissing: 'Falta decir qué baño es', spotExists: 'Ese baño ya está en Poodies o lo estamos revisando.',
           spotOthers: 'Baños de este sitio que ya están en Poodies. Si es uno de estos, tócalo y puntúalo:',
           spotAnother: '＋ Puntuar otro baño de aquí', spotUnknown: 'Aquí hay muchos baños: di cuál es para poder puntuarlo.',
@@ -1914,8 +1914,8 @@
           addThanks: "Thanks! We'll review the place and your rating before showing them on the map.",
           addThanksAdmin: 'Added and published on the map!',
           spotLabel: 'Which toilet is it exactly?',
-          spotPlaceholder: 'E.g. T1, floor 2, gate B12',
-          spotNote: 'Required: there are many toilets here and each one has its own score. Give the terminal, the floor and the nearest gate, platform or shop.',
+          spotPlaceholder: { transit: 'E.g. T1, floor 2, gate B12', mall: 'E.g. floor 1, next to Fnac', hospital: 'E.g. floor 2, outpatients' },
+          spotNote: 'Required: there are many toilets here and each one has its own score. Give the floor and what is closest: gate, platform, shop, ward...',
           spotMissing: 'Say which toilet it is', spotExists: "That toilet is already on Poodies, or we're reviewing it.",
           spotOthers: "Toilets here that are already on Poodies. If it's one of these, tap it and rate it:",
           spotAnother: '＋ Rate another toilet here', spotUnknown: 'There are many toilets here: say which one it is to rate it.',
@@ -2011,29 +2011,34 @@
         return b.avg_score >= 3.5 ? 'score-good' : b.avg_score >= 2.5 ? 'score-mid' : 'score-bad';
       }
       function scoreText(b) { if (b.pending) return '⏳'; return b.ratings_count ? T().num(String(Math.round(b.avg_score * 10) / 10)) : '–'; }
-      // Airports and stations have many toilets, each with its own score: the person must say which one it is.
-      // Same rules as needs_toilet_spot() in Supabase: by category or, without one (typed by hand), by name.
-      const SPOT_CATS = ['aerodrome', 'terminal', 'station', 'halt', 'train_station', 'bus_station', 'ferry_terminal'];
-      const SPOT_NAME = /(^| )(aeropuerto|aeroport|airport|aerodromo|aerodrom)( |$)|^(estacion|estacio|gare)( |$)|(^| )(train|railway|bus|metro|subway|tube) station( |$)/;
+      // Airports, stations, shopping centres and hospitals have many toilets, each with its own score: the person must
+      // say which one it is. Same rules as needs_toilet_spot() in Supabase: by category or, without one (typed by hand), by name.
+      const SPOT_KINDS = [
+        ['transit', ['aerodrome', 'terminal', 'station', 'halt', 'train_station', 'bus_station', 'ferry_terminal'],
+          /(^| )(aeropuerto|aeroport|airport|aerodromo|aerodrom)( |$)|^(estacion|estacio|gare)( |$)|(^| )(train|railway|bus|metro|subway|tube) station( |$)/],
+        ['mall', ['mall'], /(^| )(centro|centre) comercial( |$)|(^| )shopping (centre|center|mall)( |$)/],
+        ['hospital', ['hospital'], /(^| )hospital( |$)/]
+      ];
       const SPOT_NOT = /(^| )(servicio|servei|serveis|gasolinera|gasolina|benzinera|esqui|ski|bar|cafe|cafeteria|restaurant|restaurante|hotel|hostal|parking)( |$)/;
       const SPOT_MIN = 3, SPOT_MAX = 60;
-      function needsSpot(pl) {
-        if (pl.category) return SPOT_CATS.includes(pl.category);
+      function spotKind(pl) {
         const n = normName(pl.name);
-        return SPOT_NAME.test(n) && !SPOT_NOT.test(n);
+        const kind = SPOT_KINDS.find(([, cats, re]) => pl.category ? cats.includes(pl.category) : re.test(n) && !SPOT_NOT.test(n));
+        return kind ? kind[0] : null;
       }
+      function needsSpot(pl) { return !!spotKind(pl); }
       // Supabase saves these as "Place · toilet"; this is the place on its own.
       function baseName(b) {
         const end = b.toilet_spot ? ' · ' + b.toilet_spot : '';
         return end && b.name.endsWith(end) ? b.name.slice(0, -end.length) : b.name;
       }
-      // Toilets of the same airport or station already on Poodies.
+      // Toilets of the same place already on Poodies.
       function sameStation(pl) {
-        return bathrooms.filter(b => b.toilet_spot && (
+        return bathrooms.filter(b => b.toilet_spot && spotKind(b) === spotKind(pl) && (
           (b.osm_id && String(b.osm_id) === String(pl.osm_id) && b.osm_type === pl.osm_type) ||
           distanceKm(b, pl) < (b.category === 'aerodrome' || pl.category === 'aerodrome' ? 2.5 : 0.4)));
       }
-      // Toilets of one airport share the same point of the map: put their pins side by side.
+      // Toilets of one place share the same point of the map: put their pins side by side.
       function pinShift(b) {
         if (!b.toilet_spot) return 0;
         const same = bathrooms.concat(myPending).filter(x => x.toilet_spot && Math.abs(x.lat - b.lat) < 1e-4 && Math.abs(x.lng - b.lng) < 1e-4);
@@ -2160,7 +2165,7 @@
       }
 
       // The rating form: only choices, never free text (1-5 criteria plus optional info and yes/no extras).
-      // askSpot: also ask which toilet it is (new toilets of airports and stations).
+      // askSpot (kind of place, see spotKind): also ask which toilet it is (new toilets of airports, stations, shopping centres and hospitals).
       // initial: an earlier rating to fill the form with (when editing it from "Mis valoraciones").
       function buildRateForm(sendLabel, onSend, initial, askSpot) {
         const t = T();
@@ -2215,7 +2220,7 @@
           spotInput.id = 'rate-spot-' + whyCounter;
           spotLabel.htmlFor = spotInput.id;
           spotInput.maxLength = SPOT_MAX;
-          spotInput.placeholder = t.spotPlaceholder;
+          spotInput.placeholder = t.spotPlaceholder[askSpot];
           ['input', 'keyup', 'change', 'compositionend', 'blur'].forEach(ev => spotInput.addEventListener(ev, () => {
             answers.toilet_spot = spotInput.value.replace(/\s+/g, ' ').trim();
             refresh();
@@ -2387,7 +2392,7 @@
         head.append(title, sub);
         card.append(head, box);
         const setHead = (a, c) => { title.textContent = a; sub.textContent = c; };
-        // An airport or station: offer its other toilets. One that doesn't say which toilet it is can't be rated.
+        // A place with many toilets: offer the others. One that doesn't say which toilet it is can't be rated.
         const another = needsSpot(b) && window.poodiesAddReady !== false ? el('button', 'my-edit spot-another', t.spotAnother) : null;
         if (another) {
           another.type = 'button';
@@ -3218,7 +3223,7 @@
         renderAdd();
       }
       // An existing (or own pending) bathroom that is probably the same place.
-      // Never for airports and stations, where another toilet can always be added.
+      // Never for places with many toilets, where another toilet can always be added.
       function existingMatch(pl) {
         if (needsSpot(pl)) return null;
         const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -3298,7 +3303,7 @@
             }
             addEl.appendChild(box);
           }
-          const askSpot = needsSpot(pl);
+          const askSpot = spotKind(pl);
           const others = askSpot ? sameStation(pl) : [];
           if (others.length) {
             const box = el('div', 'spot-list', t.spotOthers);
