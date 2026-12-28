@@ -70,6 +70,9 @@ Applied in `supabase/migrations/20261214100000_review_legal_compliance.sql`. Not
 - **Pages:** `/legal` (aviso legal, condiciones, privacidad, cookies) and `/valoraciones` ("Cómo funcionan las valoraciones"),
   with English versions at `/en/legal` and `/en/reviews` (`public/en/`). Linked from the footer, the profile form and the rating form.
   Responsible person: Alvar Nocete (non-profit personal project, so no NIF or address).
+- **Analytics:** `public/assets/analytics.js` shows the cookie notice and loads Google Analytics 4 only after "Aceptar", and only on
+  poodies.app (not on previews or `/admin`). The measurement ID is `GA_ID` in that file. If you add another tool or cookie, update
+  section 4 of `/legal` and `/en/legal`.
 - **Visit in the last 30 days** (Ley 10/2025): new ratings carry `visited_on` and `honest_declaration` (a checkbox); Supabase
   rejects new ratings without them (error PD001 / PD002). Edits keep the original date.
 - **"✓ Con cuenta"** (not "Verificado"): an account does not mean the visit was checked (art. 27.7 LCD). The card links to `/valoraciones`,

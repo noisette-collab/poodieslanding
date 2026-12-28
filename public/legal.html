@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://poodies.app/en/legal" />
   <link rel="icon" href="/assets/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/assets/legal.css" />
+  <script src="/assets/analytics.js" defer></script>
 </head>
 <body>
   <header>
@@ -18,7 +19,7 @@
   </header>
   <main>
     <h1>Aviso legal, condiciones de uso y privacidad</h1>
-    <p class="updated">Última actualización: 14 de diciembre de 2026</p>
+    <p class="updated">Última actualización: 28 de diciembre de 2026</p>
     <nav class="toc" aria-label="Índice">
       <ul>
         <li><a href="#aviso-legal">1. Aviso legal</a></li>
@@ -78,6 +79,7 @@
         <tr><td>Identificador aleatorio del navegador y huella cifrada (hash) de la dirección IP</td><td>Evitar el spam y las valoraciones repetidas, contar visitas a las fichas para los niveles</td><td>Interés legítimo en proteger la fiabilidad de las valoraciones (art. 6.1.f)</td></tr>
         <tr><td>Denuncias y respuestas de establecimientos: nombre, correo, cargo, teléfono, texto</td><td>Tramitar la denuncia o la respuesta, comprobar que viene del local y contestarte</td><td>Obligación legal (DSA y Ley 10/2025, art. 6.1.c) e interés legítimo (art. 6.1.f)</td></tr>
         <tr><td>Búsquedas en el mapa y tu ubicación (solo si la compartes)</td><td>Mostrarte los baños y locales cercanos. Tu ubicación no se guarda</td><td>Ejecución del contrato (art. 6.1.b)</td></tr>
+        <tr><td>Estadísticas de uso con Google Analytics, solo si las aceptas: páginas vistas, web de procedencia, tipo de dispositivo y navegador, zona aproximada e identificador de cookie</td><td>Saber cuánta gente visita la web y qué páginas mira, para mejorarla</td><td>Consentimiento (art. 6.1.a)</td></tr>
       </tbody>
     </table>
     <p>No vendemos tus datos, no los usamos para publicidad y no tomamos decisiones automatizadas con efectos jurídicos sobre ti. Los comentarios escritos antes del 14 de diciembre de 2026, cuando se anunciaban como privados, siguen siendo privados salvo que su autor edite la valoración.</p>
@@ -89,6 +91,7 @@
       <li>Identificador del navegador y hash de IP para el control de spam: 12 meses.</li>
       <li>Visitas a las fichas (identificador del navegador, sin IP): mientras sirvan para calcular los niveles de quienes valoraron.</li>
       <li>Denuncias y respuestas: hasta 3 años después de cerrarlas, para poder atender reclamaciones.</li>
+      <li>Estadísticas de Google Analytics: hasta 14 meses. Después solo quedan datos agregados.</li>
       <li>Después, solo bloqueados durante los plazos de prescripción legal.</li>
     </ul>
     <h3>3.5. Con quién los compartimos</h3>
@@ -97,6 +100,7 @@
       <li>Supabase (base de datos y cuentas, servidores en la Unión Europea, Irlanda).</li>
       <li>Cloudflare y GitHub (alojamiento de la web).</li>
       <li>Google (solo si inicias sesión con Google, y para buscar locales a través de nuestro servidor, sin datos tuyos).</li>
+      <li>Google Analytics (Google Ireland Limited), solo si aceptas las cookies de analítica.</li>
       <li>OpenStreetMap, Photon (Komoot) y Overpass (mapa y búsqueda de locales; reciben la dirección IP de tu navegador al cargar el mapa).</li>
     </ul>
     <p>Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo (por ejemplo, en Estados Unidos) con las garantías del RGPD: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo. También comunicaremos datos a las autoridades cuando la ley lo exija.</p>
@@ -104,7 +108,9 @@
     <p>Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación y la portabilidad de tus datos, y retirar tu consentimiento, escribiendo a <a href="mailto:info@poodies.app">info@poodies.app</a>. Puedes cambiar tus datos de perfil y tus valoraciones desde la propia web. Si crees que no hemos atendido bien tu solicitud, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es">www.aepd.es</a>).</p>
 
     <h2 id="cookies">4. Cookies y almacenamiento local</h2>
-    <p>Poodies no usa cookies de publicidad ni de analítica. Solo guardamos en tu navegador (almacenamiento local) lo necesario para que el servicio funcione, que no requiere consentimiento según el artículo 22.2 de la LSSI:</p>
+    <p>Poodies no usa cookies de publicidad. Usamos dos tipos de almacenamiento en tu navegador:</p>
+    <h3>4.1. Necesario</h3>
+    <p>Lo que hace falta para que el servicio funcione (almacenamiento local), que no requiere consentimiento según el artículo 22.2 de la LSSI:</p>
     <table>
       <thead><tr><th>Nombre</th><th>Para qué</th><th>Duración</th></tr></thead>
       <tbody>
@@ -113,10 +119,21 @@
         <tr><td>poodies-lang</td><td>Recordar el idioma elegido</td><td>Permanente, hasta que lo borres</td></tr>
         <tr><td>poodies-device</td><td>Identificador aleatorio para evitar spam y valoraciones repetidas</td><td>Permanente, hasta que lo borres</td></tr>
         <tr><td>poodies-guest-name, poodies-guest-rated</td><td>Recordar tu nombre de pila y los baños que ya has valorado sin cuenta</td><td>Permanente, hasta que lo borres</td></tr>
+        <tr><td>poodies-consent</td><td>Recordar si aceptaste o rechazaste las cookies de analítica</td><td>Te volvemos a preguntar al cabo de 1 año</td></tr>
       </tbody>
     </table>
+    <h3>4.2. Analítica (solo si la aceptas)</h3>
+    <p>Si pulsas «Aceptar» en el aviso, cargamos Google Analytics, que guarda estas cookies. Si pulsas «Rechazar», no se carga nada de Google Analytics y puedes usar Poodies igual. Tenemos desactivados los usos publicitarios.</p>
+    <table>
+      <thead><tr><th>Nombre</th><th>Para qué</th><th>Duración</th></tr></thead>
+      <tbody>
+        <tr><td>_ga</td><td>Distinguir a un visitante de otro con un identificador aleatorio (Google)</td><td>13 meses desde la última visita</td></tr>
+        <tr><td>_ga_…</td><td>Agrupar las páginas de una misma visita (Google)</td><td>13 meses desde la última visita</td></tr>
+      </tbody>
+    </table>
+    <p>Puedes cambiar de opinión cuando quieras: <a href="#cookies" data-cookie-settings>Configurar cookies</a>. Si rechazas, borramos esas cookies. Más información en la <a href="https://policies.google.com/privacy?hl=es" rel="noopener">política de privacidad de Google</a>.</p>
     <p>Al cargar el mapa, tu navegador pide las imágenes a los servidores de OpenStreetMap, que reciben tu dirección IP. Puedes borrar el almacenamiento local desde la configuración de tu navegador.</p>
   </main>
-  <footer><a href="/">← Volver a Poodies</a> · <a href="/valoraciones">Cómo funcionan las valoraciones</a> · <a href="mailto:info@poodies.app">info@poodies.app</a></footer>
+  <footer><a href="/">← Volver a Poodies</a> · <a href="/valoraciones">Cómo funcionan las valoraciones</a> · <a href="/legal#cookies" data-cookie-settings>Configurar cookies</a> · <a href="mailto:info@poodies.app">info@poodies.app</a></footer>
 </body>
 </html>
