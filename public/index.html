@@ -1676,9 +1676,11 @@
           northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
           zoomIn: 'Acercar', zoomOut: 'Alejar', leafletTitle: 'Una biblioteca de JavaScript para mapas interactivos',
-          pickToRate: 'Toca un baño del mapa o de la lista para valorarlo.',
-          rateListNear: 'Elige el baño que quieres valorar (los más cercanos primero)',
-          rateListAbc: 'Elige el baño que quieres valorar. Usa tu ubicación para ver primero los más cercanos.',
+          pickToRate: 'Toca un baño del mapa o de la lista, o añade uno nuevo.',
+          rateListTitle: 'Puntúa un baño nuevo o añade tu opinión a uno ya puntuado',
+          rateListNear: 'En la lista, los más cercanos primero.',
+          rateListAbc: 'Usa tu ubicación para ver primero los más cercanos.',
+          rateNew: '＋ Puntuar un baño nuevo',
           addPlace: '＋ Añadir un local',
           addTitle: 'Añade un lugar',
           addHelp: 'Busca el local por su nombre o toca el mapa donde está y elige el que es. Después puntúa su baño.',
@@ -1693,7 +1695,7 @@
           toAdd: 'Añadir a Poodies',
           addHint: 'Escribe el nombre en el buscador de arriba y elígelo, o toca el mapa donde está el local.',
           addSearching: 'Buscando…',
-          addNearAsk: 'Usa tu ubicación para ver los locales más cercanos que aún no están en Poodies.',
+          addNearAsk: 'Escribe el nombre del local en el buscador o usa tu ubicación para ver los más cercanos que aún no están en Poodies.',
           addNearBtn: '📍 Usar mi ubicación',
           rankExplain: 'El número en negrita es la posición de cada baño en el ranking.',
           addNearTitle: 'Locales cerca de ti aún sin puntuar',
@@ -1853,9 +1855,11 @@
           northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
           zoomIn: 'Zoom in', zoomOut: 'Zoom out', leafletTitle: 'A JavaScript library for interactive maps',
-          pickToRate: 'Tap a bathroom on the map or in the list to rate it.',
-          rateListNear: 'Pick the bathroom you want to rate (closest first)',
-          rateListAbc: 'Pick the bathroom you want to rate. Use your location to see the closest ones first.',
+          pickToRate: 'Tap a bathroom on the map or in the list, or add a new one.',
+          rateListTitle: 'Rate a new bathroom or add your say to one already rated',
+          rateListNear: 'In the list, closest first.',
+          rateListAbc: 'Use your location to see the closest ones first.',
+          rateNew: '＋ Rate a new bathroom',
           addPlace: '＋ Add a place',
           addTitle: 'Add a place',
           addHelp: 'Search for the place by name or tap the map where it is, and pick it. Then rate its bathroom.',
@@ -1870,7 +1874,7 @@
           toAdd: 'Add to Poodies',
           addHint: 'Type the name in the search bar above and pick it, or tap the map where the place is.',
           addSearching: 'Searching…',
-          addNearAsk: "Use your location to see the closest places that aren't on Poodies yet.",
+          addNearAsk: "Type the name of the place in the search bar or use your location to see the closest ones that aren't on Poodies yet.",
           addNearBtn: '📍 Use my location',
           rankExplain: 'The number in bold is where each bathroom ranks.',
           addNearTitle: 'Places near you not rated yet',
@@ -2945,7 +2949,16 @@
         if (rateMode) {
           items = me ? bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b))
                      : bathrooms.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-          titleEl.textContent = me ? t.rateListNear : t.rateListAbc;
+          titleEl.textContent = t.rateListTitle;
+          titleEl.appendChild(el('span', 'list-explain', me ? t.rateListNear : t.rateListAbc));
+          if (window.poodiesAddReady !== false) {
+            const li = el('li', 'list-action');
+            const btn = el('button', 'locate-inline', t.rateNew);
+            btn.type = 'button';
+            btn.addEventListener('click', () => followHash('#anadir'));
+            li.appendChild(btn);
+            listEl.appendChild(li);
+          }
         } else if (need) {
           items = me ? nearList().items : needList();
           titleEl.textContent = (me ? t.needNear : t.needAll)[need];
