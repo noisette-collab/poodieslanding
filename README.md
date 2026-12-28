@@ -65,6 +65,11 @@ from the map data, and then rate it. The new row in `bathrooms` has `status = 'p
 public map, `published` follows `status`), and its rating is pending too. An admin approves both; after that
 everyone can rate it. The person who added it sees it on the map as a grey ⏳ pin until then.
 
+## Baby changer and wheelchair shortcuts
+The two buttons under "Añade tu opinión" ask for the location and leave on the map and the list only the bathrooms with a
+baby changing table or wheelchair access, closest first. A bathroom counts when at least half of the people who answered that
+question said yes (the same rule as the ✓ on its card).
+
 ## Legal (ratings, privacy, reports)
 Applied in `supabase/migrations/20261214100000_review_legal_compliance.sql`. Not formal legal advice: have a lawyer review the texts.
 - **Pages:** `/legal` (aviso legal, condiciones, privacidad, cookies) and `/valoraciones` ("Cómo funcionan las valoraciones"),
