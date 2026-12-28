@@ -160,7 +160,27 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
-    .hero p.sub-cta { font-size: 1.05rem; font-weight: 700; color: var(--teal); margin: 8px auto 4px; max-width: 640px; }
+    /* "Add your say" banner and, right under it, the shortcuts that filter the map */
+    .opinion-cta {
+      display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 640px; margin: 16px auto 0; padding: 18px;
+      background: var(--header-bg); color: #fff; border-radius: 16px; text-align: center; text-decoration: none;
+      box-shadow: 0 6px 18px rgba(26,35,50,0.22);
+    }
+    .opinion-cta .opinion-text { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+    .opinion-cta .opinion-btn { background: #fbbc04; color: #1a2332; font-weight: 800; font-size: 1.05rem; padding: 10px 22px; border-radius: 999px; }
+    .opinion-cta:hover .opinion-btn { background: #ffce3a; }
+    .need-links { display: grid; gap: 10px; max-width: 640px; margin: 12px auto 0; }
+    .need-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; font: inherit; text-align: left; cursor: pointer;
+      background: var(--card); color: #1a202c; border: 2px solid var(--border); border-radius: 14px;
+    }
+    .need-btn:hover { border-color: var(--teal); }
+    .need-btn[aria-pressed="true"] { border-color: var(--teal); background: #e6f4f4; }
+    .need-btn .need-icon { flex: none; font-size: 1.6rem; line-height: 1; }
+    .need-btn strong { display: block; font-size: 0.98rem; line-height: 1.3; }
+    .need-btn .need-go { display: block; margin-top: 2px; font-size: 0.88rem; color: #2f7376; font-weight: 600; text-decoration: underline; }
+    .opinion-cta:focus-visible, .need-btn:focus-visible, .need-clear:focus-visible { outline: 3px solid #fbbc04; outline-offset: 2px; }
+    .need-clear { display: block; margin-top: 8px; background: #fff; color: #2f7376; border: 2px solid var(--teal); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .scale-hint { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #4a5568; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .scale-hint .stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: 2px; line-height: 1; }
     .hero .tagline {
@@ -282,6 +302,8 @@
       .first-screen .hero { text-align: left; }
       .first-screen .big-logo-img { margin: 0 0 18px; width: min(100%, 340px); }
       .first-screen .hero p.sub { margin: 0; }
+      .first-screen .opinion-cta { align-items: flex-start; text-align: left; margin: 18px 0 0; }
+      .first-screen .need-links { margin: 12px 0 0; }
       .first-screen .scale-hint { justify-content: flex-start; margin-top: 12px; }
       .first-screen .map-section h2, .first-screen .map-section .map-sub { text-align: left; margin-left: 0; }
       .first-screen .map-toolbar { justify-content: flex-start; }
@@ -829,8 +851,12 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios allá donde vayas</h1>
         <p class="sub">Consulta el estado de los baños cerca de ti, puntuados por la comunidad.</p>
-        <p class="sub-cta">Por fin alguien te pregunta por el baño. Añade tu opinión.</p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Notas del 1 al 5</p>
+        <a class="opinion-cta" href="#valorar"><span class="opinion-text">Por fin alguien te pregunta por el baño.</span><span class="opinion-btn">Añade tu opinión</span></a>
+        <div class="need-links">
+          <button type="button" class="need-btn" data-need="has_baby_changer" aria-pressed="false"><span class="need-icon" aria-hidden="true">👶</span><span><strong>¿Necesitas baño con cambiador de bebés?</strong><span class="need-go">Clica aquí para ver los más cercanos</span></span></button>
+          <button type="button" class="need-btn" data-need="is_accessible" aria-pressed="false"><span class="need-icon" aria-hidden="true">♿</span><span><strong>¿Necesitas baño con accesibilidad para silla de ruedas?</strong><span class="need-go">Clica aquí para ver los más cercanos</span></span></button>
+        </div>
       </section>
     </div>
     <div class="lang lang-en hidden">
@@ -838,8 +864,12 @@
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms wherever you go</h2>
         <p class="sub">Check the state of the bathrooms near you, rated by the community.</p>
-        <p class="sub-cta">Finally, someone asks you about the bathroom. Add your say.</p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Scores from 1 to 5</p>
+        <a class="opinion-cta" href="#valorar"><span class="opinion-text">Finally, someone asks you about the bathroom.</span><span class="opinion-btn">Add your say</span></a>
+        <div class="need-links">
+          <button type="button" class="need-btn" data-need="has_baby_changer" aria-pressed="false"><span class="need-icon" aria-hidden="true">👶</span><span><strong>Need a bathroom with a baby changing table?</strong><span class="need-go">Click here to see the closest ones</span></span></button>
+          <button type="button" class="need-btn" data-need="is_accessible" aria-pressed="false"><span class="need-icon" aria-hidden="true">♿</span><span><strong>Need a wheelchair-accessible bathroom?</strong><span class="need-go">Click here to see the closest ones</span></span></button>
+        </div>
       </section>
     </div>
 
@@ -1594,6 +1624,12 @@
           you: 'Estás aquí',
           bestNear: m => 'Los mejores baños a menos de ' + m + ' metros',
           closest: 'No hay baños a menos de 500 metros. Estos son los más cercanos:',
+          needNear: { has_baby_changer: '👶 Los baños con cambiador más cercanos', is_accessible: '♿ Los baños accesibles en silla de ruedas más cercanos' },
+          needAll: { has_baby_changer: '👶 Baños con cambiador', is_accessible: '♿ Baños accesibles en silla de ruedas' },
+          needSource: 'Según las valoraciones de la comunidad.',
+          needLocate: 'Activa tu ubicación para ver primero los más cercanos.',
+          needNone: 'Todavía no hay ninguno en el mapa.',
+          needClear: '✕ Ver todos los baños',
           northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
           zoomIn: 'Acercar', zoomOut: 'Alejar', leafletTitle: 'Una biblioteca de JavaScript para mapas interactivos',
@@ -1759,6 +1795,12 @@
           you: 'You are here',
           bestNear: m => 'The best bathrooms within ' + m + ' metres',
           closest: 'No bathrooms within 500 metres. These are the closest:',
+          needNear: { has_baby_changer: '👶 The closest bathrooms with a baby changing table', is_accessible: '♿ The closest wheelchair-accessible bathrooms' },
+          needAll: { has_baby_changer: '👶 Bathrooms with a baby changing table', is_accessible: '♿ Wheelchair-accessible bathrooms' },
+          needSource: 'According to the community ratings.',
+          needLocate: 'Turn on your location to see the closest ones first.',
+          needNone: 'There are none on the map yet.',
+          needClear: '✕ See all bathrooms',
           northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
           zoomIn: 'Zoom in', zoomOut: 'Zoom out', leafletTitle: 'A JavaScript library for interactive maps',
@@ -1815,6 +1857,7 @@
       let selected = null;
       let rateMode = false;
       let addListMode = false;   // after 'Añade baños nuevos': list nearby places not on Poodies yet
+      let need = null;   // 'has_baby_changer' or 'is_accessible': the map and the list show only bathrooms that have it
       let nearPlaces = { key: null, state: 'idle', items: [] };   // after 'Valora baños existentes': list every bathroom under the map
       // 1-5 items and how much each one weighs in the score (same as public.rating_value in Supabase).
       const CRITERIA = ['smell', 'toilet', 'floor', 'nice'];
@@ -2641,9 +2684,38 @@
       document.getElementById('myrates-btn').addEventListener('click', () => openMyRatings());
       document.getElementById('myrates-close').addEventListener('click', () => myDlg.close());
 
+      // At least half of the people who answered said yes: the same rule as the ✓ on the bathroom's card.
+      function hasNeed(b) {
+        const col = EXTRA_COLS[need];
+        return b[col + '_answers'] > 0 && b[col + '_yes'] * 2 >= b[col + '_answers'];
+      }
+      // Bathrooms that have what the visitor needs: closest first, or by name until they share their location.
+      function needList() {
+        return bathrooms.filter(hasNeed).sort((a, b) => me ? distanceKm(me, a) - distanceKm(me, b)
+          : a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      }
+      function setNeed(k) {
+        need = k;
+        document.querySelectorAll('.need-btn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.need === need)));
+      }
+      document.querySelectorAll('.need-btn').forEach(btn => btn.addEventListener('click', () => {
+        if (adding) closeAdd();
+        rateMode = false; addListMode = false;
+        setNeed(btn.dataset.need);
+        select(null);
+        document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        locateBtn.click();
+      }));
+      function clearNeed() {
+        setNeed(null);
+        select(null);
+        if (me) locateBtn.click();   // back to the best bathrooms nearby
+      }
+
       const NEAR_KM = 0.5; // walking distance when you need a bathroom now
       // Bathrooms for the list under the map: the best ones within walking distance, or else the closest.
       function nearList() {
+        if (need) return { items: needList().slice(0, 10), near: false };
         const byDistance = bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b));
         let items = byDistance.filter(b => distanceKm(me, b) <= NEAR_KM);
         if (items.length) {
@@ -2716,12 +2788,20 @@
         // After "Valora baños existentes" every bathroom is listed: closest first once the visitor
         // has shared their location, otherwise by name, so they can tap theirs without using the map.
         if (addListMode) { if (!selected && !adding) renderAddList(titleEl); return; }
-        if (selected || !bathrooms.length || (!me && !rateMode)) return;
+        if (selected || !bathrooms.length || (!me && !rateMode && !need)) return;
         let items, near = false;
         if (rateMode) {
           items = me ? bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b))
                      : bathrooms.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
           titleEl.textContent = me ? t.rateListNear : t.rateListAbc;
+        } else if (need) {
+          items = me ? nearList().items : needList();
+          titleEl.textContent = (me ? t.needNear : t.needAll)[need];
+          titleEl.appendChild(el('span', 'list-explain', !items.length ? t.needNone : me ? t.needSource : t.needSource + ' ' + t.needLocate));
+          const all = el('button', 'need-clear', t.needClear);
+          all.type = 'button';
+          all.addEventListener('click', clearNeed);
+          titleEl.appendChild(all);
         } else {
           ({ items, near } = nearList());
           titleEl.textContent = near ? t.bestNear(Math.round(NEAR_KM * 1000)) : t.closest;
@@ -2731,7 +2811,7 @@
         items.forEach((b, i) => {
           const li = el('li');
           li.tabIndex = 0;
-          if (!rateMode) li.appendChild(el('span', 'list-rank', String(i + 1)));
+          if (!rateMode && !need) li.appendChild(el('span', 'list-rank', String(i + 1)));
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
           const info = el('div', 'info');
           info.appendChild(el('div', 'name', b.name));
@@ -2756,6 +2836,8 @@
             .on('click', () => select(b))
             .addTo(map);
         });
+        // With a filter on, leave only the bathrooms that have it (and the one that is open).
+        if (need) bathrooms.concat(myPending).forEach(b => { if (!hasNeed(b) && !(selected && selected.id === b.id)) markers[b.id].remove(); });
         if (window.poodiesPoiReady) renderPois();   // hide places that are now on Poodies
       }
 
@@ -2803,6 +2885,11 @@
           if (addListMode) map.setView([me.lat, me.lng], 17);
           else if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
           else map.setView([me.lat, me.lng], 15);
+          // With a filter on, always show the closest ones, however far they are.
+          if (need && listed.length < 3) {
+            const closest = needList().slice(0, 3);
+            if (closest.length) map.fitBounds(L.latLngBounds([[me.lat, me.lng]].concat(closest.map(b => [b.lat, b.lng]))), { maxZoom: 17, paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
+          }
           setStatus(bathrooms.length ? 'located' : 'empty');
           renderList();
         }, () => {
@@ -3194,7 +3281,7 @@
       function renderPois() {
         poiLayer.clearLayers();
         poiHint.update();
-        if (map.getZoom() < POI_ZOOM || window.poodiesAddReady === false) return;
+        if (map.getZoom() < POI_ZOOM || need || window.poodiesAddReady === false) return;   // unrated places: nobody has said what they have
         const b = map.getBounds().pad(0.1);
         const seen = new Set();
         poiCells.forEach(list => {
@@ -3231,7 +3318,7 @@
           if (!this._div) return;
           const z = map.getZoom();
           this._div.textContent = z >= TAP_ZOOM ? T().tapHint : T().poiHint;
-          this._div.style.display = z >= 14 && !adding ? '' : 'none';
+          this._div.style.display = z >= 14 && !adding && !need ? '' : 'none';
         }
       });
       const poiHint = new PoiHint().addTo(map);
@@ -3449,6 +3536,7 @@
       // Links #valorar (rate existing) and #anadir (add new), e.g. from shared links.
       function followHash(hash) {
         if (typeof hash !== 'string') hash = location.hash;
+        if (hash === '#anadir' || hash === '#valorar') setNeed(null);
         if (hash === '#anadir') {
           // Adding is by name: go to the search bar, not the map.
           if (adding) closeAdd();
@@ -3469,6 +3557,8 @@
         }
       }
       window.addEventListener('hashchange', followHash);
+      // A click, not the hash: it has to work again when #valorar is already in the address.
+      document.querySelectorAll('.opinion-cta').forEach(a => a.addEventListener('click', e => { e.preventDefault(); followHash('#valorar'); }));
 
       window.onAuthChange = async function (auth) {
         map.closePopup();
