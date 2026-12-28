@@ -164,6 +164,10 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
+    /* The subtitle is a button: to the map, asking for the location */
+    .near-btn { background: none; border: none; padding: 4px 0; font: inherit; font-weight: 700; line-height: 1.5; color: #4a5568; text-align: inherit; cursor: pointer; }
+    .near-btn .near-text { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .near-btn:hover { color: #1a202c; }
     /* "Add your say" banner and, right under it, the shortcuts that filter the map */
     .opinion-cta {
       display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 640px; margin: 16px auto 0; padding: 18px;
@@ -183,7 +187,7 @@
     .need-btn .need-icon { flex: none; font-size: 1.6rem; line-height: 1; }
     .need-btn strong { display: block; font-size: 0.98rem; line-height: 1.3; }
     .need-btn .need-go { display: block; margin-top: 2px; font-size: 0.88rem; color: #2f7376; font-weight: 600; text-decoration: underline; }
-    .opinion-cta:focus-visible, .need-btn:focus-visible, .need-clear:focus-visible { outline: 3px solid #fbbc04; outline-offset: 2px; }
+    .near-btn:focus-visible, .opinion-cta:focus-visible, .need-btn:focus-visible, .need-clear:focus-visible { outline: 3px solid #fbbc04; outline-offset: 2px; }
     .need-clear { display: block; margin-top: 8px; background: #fff; color: #2f7376; border: 2px solid var(--teal); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .scale-hint { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #4a5568; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .scale-hint .stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: 2px; line-height: 1; }
@@ -350,6 +354,11 @@
     .add-place h3 { font-size: 1.2rem; color: #1a202c; margin-bottom: 4px; }
     .add-help { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
     /* Search bar over the map, like a maps app: places already on Poodies first, then new ones to add */
+    /* After "Añade tu opinión": what to do on the map, above the search bar */
+    .rate-intro { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 12px; padding: 14px; background: var(--card); border: 2px solid var(--teal); border-radius: 14px; text-align: center; }
+    .rate-intro.hidden { display: none; }
+    .rate-intro p { font-weight: 800; color: #1a202c; line-height: 1.3; }
+    .rate-intro .locate-inline { padding: 9px 16px; font-size: 0.95rem; }
     .map-search { position: relative; margin-bottom: 10px; z-index: 700; }
     .map-search input {
       width: 100%; padding: 12px 14px 12px 40px; border: 2px solid var(--teal); border-radius: 999px; font-size: 1rem;
@@ -903,7 +912,7 @@
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h1 class="tagline">Baños limpios allá donde vayas</h1>
-        <p class="sub">Consulta el estado de los baños cerca de ti, puntuados por la comunidad.</p>
+        <p class="sub"><button type="button" class="near-btn"><span aria-hidden="true">📍</span> <span class="near-text">Consulta el estado de los baños cerca de ti</span>, puntuados por la comunidad.</button></p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Notas del 1 al 5</p>
         <a class="opinion-cta" href="#valorar"><span class="opinion-text">Por fin alguien te pregunta por el baño.</span><span class="opinion-btn">Añade tu opinión</span></a>
         <div class="need-links">
@@ -916,7 +925,7 @@
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
         <h2 class="tagline">Clean bathrooms wherever you go</h2>
-        <p class="sub">Check the state of the bathrooms near you, rated by the community.</p>
+        <p class="sub"><button type="button" class="near-btn"><span aria-hidden="true">📍</span> <span class="near-text">Check the state of the bathrooms near you</span>, rated by the community.</button></p>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Scores from 1 to 5</p>
         <a class="opinion-cta" href="#valorar"><span class="opinion-text">Finally, someone asks you about the bathroom.</span><span class="opinion-btn">Add your say</span></a>
         <div class="need-links">
@@ -930,6 +939,7 @@
     <section class="map-section" id="mapa" aria-labelledby="map-title">
       <h2 id="map-title" data-i18n="mapTitle">Baños cerca de ti</h2>
       <p class="map-sub" data-i18n="mapSub">Mira la nota media de los baños que vamos publicando y valora los que conozcas.</p>
+      <div class="rate-intro hidden" id="rate-intro"></div>
       <div class="map-search" role="search">
         <input type="search" id="map-search" autocomplete="off" placeholder="Busca un lugar" aria-label="Busca un lugar" aria-controls="search-drop" />
         <button type="button" class="search-clear hidden" id="search-clear" aria-label="Borrar">✕</button>
@@ -1693,10 +1703,8 @@
           northUp: 'Poner el norte arriba (gira el mapa con dos dedos)',
           mapLabel: 'Mapa de baños',
           zoomIn: 'Acercar', zoomOut: 'Alejar', leafletTitle: 'Una biblioteca de JavaScript para mapas interactivos',
-          pickToRate: 'Toca un baño del mapa o de la lista, o añade uno nuevo.',
-          rateListTitle: 'Puntúa un baño nuevo o añade tu opinión a uno ya puntuado',
-          rateListNear: 'En la lista, los más cercanos primero.',
-          rateListAbc: 'Usa tu ubicación para ver primero los más cercanos.',
+          pickToRate: 'Toca un baño del mapa o búscalo por su nombre.',
+          rateTitle: 'Puntúa un baño nuevo o añade tu opinión a uno ya puntuado',
           rateNew: '＋ Puntuar un baño nuevo',
           addPlace: '＋ Añadir un local',
           addTitle: 'Añade un lugar',
@@ -1878,10 +1886,8 @@
           northUp: 'Put north up (rotate the map with two fingers)',
           mapLabel: 'Bathroom map',
           zoomIn: 'Zoom in', zoomOut: 'Zoom out', leafletTitle: 'A JavaScript library for interactive maps',
-          pickToRate: 'Tap a bathroom on the map or in the list, or add a new one.',
-          rateListTitle: 'Rate a new bathroom or add your say to one already rated',
-          rateListNear: 'In the list, closest first.',
-          rateListAbc: 'Use your location to see the closest ones first.',
+          pickToRate: 'Tap a bathroom on the map or search for it by name.',
+          rateTitle: 'Rate a new bathroom or add your say to one already rated',
           rateNew: '＋ Rate a new bathroom',
           addPlace: '＋ Add a place',
           addTitle: 'Add a place',
@@ -1939,6 +1945,7 @@
       let selected = null;
       let rateMode = false;
       let addListMode = false;   // after 'Añade baños nuevos': list nearby places not on Poodies yet
+      let mapOnly = false;   // from the subtitle: the nearest bathrooms on the map, without the list below
       let need = null;   // 'has_baby_changer' or 'is_accessible': the map and the list show only bathrooms that have it
       let nearPlaces = { key: null, state: 'idle', items: [] };   // after 'Valora baños existentes': list every bathroom under the map
       // 1-5 items and how much each one weighs in the score (same as public.rating_value in Supabase).
@@ -2956,6 +2963,17 @@
         document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
         locateBtn.click();
       }));
+      // The subtitle: like "Usar mi ubicación", without filters and with no list under the map.
+      document.querySelectorAll('.near-btn').forEach(btn => btn.addEventListener('click', () => {
+        if (adding) closeAdd();
+        rateMode = false; addListMode = false; mapOnly = true;
+        searchInput.placeholder = T().addSearch;
+        setNeed(null);
+        select(null);
+        document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        keepModeOnLocate = true;
+        locateBtn.click();
+      }));
       function clearNeed() {
         setNeed(null);
         select(null);
@@ -3029,6 +3047,19 @@
         }
         renderList();
       }
+      // After "Añade tu opinión": the invitation to rate and the way to add a new bathroom, next to the map.
+      function renderRateIntro() {
+        const t = T(), box = document.getElementById('rate-intro');
+        box.innerHTML = '';
+        box.classList.toggle('hidden', !rateMode);
+        if (!rateMode) return;
+        box.appendChild(el('p', null, t.rateTitle));
+        if (window.poodiesAddReady === false) return;
+        const btn = el('button', 'locate-inline', t.rateNew);
+        btn.type = 'button';
+        btn.addEventListener('click', () => followHash('#anadir'));
+        box.appendChild(btn);
+      }
       function renderList() {
         const t = T();
         listEl.innerHTML = '';
@@ -3037,25 +3068,12 @@
         // The list only appears once the visitor shares their location: a ranking of the
         // bathrooms near them, best score first. Before that, the map alone avoids suggesting
         // places that may be far away.
-        // After "Valora baños existentes" every bathroom is listed: closest first once the visitor
-        // has shared their location, otherwise by name, so they can tap theirs without using the map.
+        // After "Añade tu opinión" there is no list either: people pick the bathroom on the map or search for it.
+        renderRateIntro();
         if (addListMode) { if (!selected && !adding) renderAddList(titleEl); return; }
-        if (selected || !bathrooms.length || (!me && !rateMode && !need)) return;
+        if (selected || rateMode || (mapOnly && !need) || !bathrooms.length || (!me && !need)) return;
         let items, near = false;
-        if (rateMode) {
-          items = me ? bathrooms.slice().sort((a, b) => distanceKm(me, a) - distanceKm(me, b))
-                     : bathrooms.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-          titleEl.textContent = t.rateListTitle;
-          titleEl.appendChild(el('span', 'list-explain', me ? t.rateListNear : t.rateListAbc));
-          if (window.poodiesAddReady !== false) {
-            const li = el('li', 'list-action');
-            const btn = el('button', 'locate-inline', t.rateNew);
-            btn.type = 'button';
-            btn.addEventListener('click', () => followHash('#anadir'));
-            li.appendChild(btn);
-            listEl.appendChild(li);
-          }
-        } else if (need) {
+        if (need) {
           items = me ? nearList().items : needList();
           titleEl.textContent = (me ? t.needNear : t.needAll)[need];
           titleEl.appendChild(el('span', 'list-explain', !items.length ? t.needNone : me ? t.needSource : t.needSource + ' ' + t.needLocate));
@@ -3072,7 +3090,7 @@
         items.forEach((b, i) => {
           const li = el('li');
           li.tabIndex = 0;
-          if (!rateMode && !need) li.appendChild(el('span', 'list-rank', String(i + 1)));
+          if (!need) li.appendChild(el('span', 'list-rank', String(i + 1)));
           li.appendChild(el('div', 'score-pin ' + scoreClass(b), scoreText(b)));
           const info = el('div', 'info');
           info.appendChild(el('div', 'name', baseName(b)));
@@ -3124,7 +3142,7 @@
       // Location is only requested when the visitor presses the button, never on page load.
       let keepModeOnLocate = false;
       locateBtn.addEventListener('click', () => {
-        if (!keepModeOnLocate) { rateMode = false; addListMode = false; searchInput.placeholder = T().addSearch; }
+        if (!keepModeOnLocate) { rateMode = false; addListMode = false; mapOnly = false; searchInput.placeholder = T().addSearch; }
         keepModeOnLocate = false;
         if (!navigator.geolocation) { setStatus('unsupported', true); return; }
         locateBtn.disabled = true;
