@@ -438,7 +438,7 @@
     .big-score .of { font-size: 0.9rem; font-weight: 700; opacity: 0.9; margin-top: 4px; }
     .score-side { min-width: 0; display: grid; gap: 4px; }
     .score-word { font-size: 1rem; font-weight: 700; color: #1a202c; }
-    .star-row { position: relative; display: inline-block; font-size: min(1.7rem, calc(20vw - 49px)); line-height: 1; letter-spacing: 2px; color: #e2e8f0; white-space: nowrap; }
+    .star-row { position: relative; display: inline-block; justify-self: start; font-size: min(1.7rem, calc(20vw - 49px)); line-height: 1; letter-spacing: 2px; color: #e2e8f0; white-space: nowrap; }
     .star-row .star-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #f5b301; }
     .score-count { font-size: 1rem; font-weight: 700; color: #4a5568; }
     .detail-badges { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -450,9 +450,27 @@
     .directions-btn { background: var(--teal); color: #fff; text-decoration: none; padding: 11px 16px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; }
     .directions-btn:hover { background: var(--teal-hover); }
     .detail-close { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
-    .detail-rate { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .detail-rate .rate-label { font-size: 0.92rem; margin-bottom: 6px; }
-    .detail-rate .rate-grid button { padding: 9px 0; font-size: 0.95rem; }
+    /* Your own rating: a dark-topped card, so it never reads as part of the other people's score. */
+    .rate-card { margin-top: 22px; background: #fff; border: 2px solid var(--header-bg); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(26,35,50,0.18); scroll-margin-top: 12px; }
+    .rate-card-head { background: var(--header-bg); color: #fff; padding: 18px 16px; text-align: center; }
+    .rate-card-title { font-size: 1.5rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .rate-card-title:focus { outline: none; }
+    .rate-card-sub { font-size: 0.95rem; margin-top: 6px; opacity: 0.9; }
+    .rate-card-body { padding: 16px; }
+    .rate-open { width: 100%; background: #fbbc04; color: #1a2332; border: none; border-radius: 12px; padding: 15px 12px; font: inherit; font-weight: 800; font-size: 1.15rem; cursor: pointer; }
+    .rate-open:hover { background: #ffce3a; }
+    .rate-jump { background: #fbbc04; color: #1a2332; border: none; padding: 11px 16px; border-radius: 8px; font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .rate-jump:hover { background: #ffce3a; }
+    .rate-open:focus-visible, .rate-jump:focus-visible { outline: 3px solid var(--header-bg); outline-offset: 2px; }
+    .rate-card .rate-label { display: none; } /* the card's title already asks for the score */
+    .rate-card .rate-help { font-size: 0.95rem; }
+    .rate-card .rate-row { grid-template-columns: 1fr; gap: 6px; margin-bottom: 16px; }
+    .rate-card .rate-row .rate-row-label { font-size: 1.05rem; font-weight: 700; }
+    .rate-card .rate-grid { gap: 6px; }
+    .rate-card .rate-grid button { padding: 12px 0; font-size: 1.25rem; font-weight: 800; border-radius: 10px; }
+    .rate-card .extra-row:has(.pick-3) { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 14px; }
+    .rate-card .guest-box input { min-width: 0; width: 100%; }
+    .rate-card .rate-msg:not(:empty) { font-size: 1rem; }
     .rate-help { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
     .rate-row, .extra-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; margin-bottom: 8px; }
     .rate-row .rate-grid { margin-bottom: 0; }
@@ -475,13 +493,13 @@
     .rate-send:disabled { cursor: not-allowed; }
     .missing { outline: 2px solid #c53030; outline-offset: 3px; border-radius: 8px; }
     .detail-sub { font-weight: 800; font-size: 1rem; color: #1a202c; margin: 18px 0 10px; }
-    /* Score per item: one tile each, with an icon, the score and a short bar. */
-    .crit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .crit-tile { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; }
+    /* General look: smell, toilet and floor, one tile each with an icon, the score and a short bar. */
+    .crit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .crit-tile { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
     .crit-icon { font-size: 1.5rem; line-height: 1; }
+    .crit-num { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
     .crit-name { font-size: 0.85rem; font-weight: 600; color: #4a5568; line-height: 1.2; }
-    .crit-num { font-size: 1.35rem; font-weight: 800; }
-    .crit-bar { grid-column: 1 / -1; height: 6px; background: var(--lavender-soft); border-radius: 3px; overflow: hidden; }
+    .crit-bar { width: 100%; height: 6px; margin-top: auto; background: var(--lavender-soft); border-radius: 3px; overflow: hidden; }
     .crit-bar span { display: block; height: 100%; border-radius: 3px; }
     .tone-good { color: #2c7a7b; } .tone-mid { color: #b7791f; } .tone-bad { color: #c53030; }
     .crit-bar .tone-good { background: var(--teal); } .crit-bar .tone-mid { background: #d69e2e; } .crit-bar .tone-bad { background: #c53030; }
@@ -490,22 +508,21 @@
     .sum-pill { font-size: 0.88rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
     .sum-pill.up { background: #e6f6f6; color: #2c6e70; }
     .sum-pill.down { background: #fff5f5; color: #c53030; }
-    /* What people say: quick facts and an icon grid of what the bathroom has. */
-    .fact-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .fact { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; color: #1a202c; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
-    .has-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .has-tile { position: relative; text-align: center; border-radius: 14px; padding: 12px 4px 8px; border: 1px solid var(--border); background: #fff; }
-    .has-tile .has-icon { font-size: 1.7rem; line-height: 1; display: block; }
-    .has-tile .has-name { display: block; font-size: 0.8rem; font-weight: 700; color: #1a202c; margin-top: 6px; line-height: 1.15; }
-    .has-tile .has-votes { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .has-tile .has-mark { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; font-size: 0.7rem; font-weight: 800; line-height: 18px; color: #fff; }
-    .has-tile.yes { background: #e6f6f6; border-color: #b2e0e1; }
-    .has-tile.yes .has-mark { background: var(--teal); }
-    .has-tile.no { background: #f7fafc; border-color: #e2e8f0; }
-    .has-tile.no .has-icon { filter: grayscale(1); opacity: 0.45; }
-    .has-tile.no .has-name { color: var(--muted); text-decoration: line-through; }
-    .has-tile.no .has-mark { background: #a0aec0; }
-    @media (min-width: 560px) { .has-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .crit-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    /* Two columns: what the bathroom has and what it doesn't. */
+    .has-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; align-items: start; }
+    .has-col { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .has-col h3 { font-size: 2.2rem; line-height: 1; text-align: center; padding: 10px 12px; }
+    .has-col.yes h3 { background: #e6f6f6; }
+    .has-col.no h3 { background: #fff5f5; }
+    .has-col ul { list-style: none; padding: 4px 12px; }
+    .has-col li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 8px 0; }
+    .has-col li + li { border-top: 1px solid var(--lavender-soft); }
+    .has-icon { grid-row: span 2; font-size: 1.4rem; line-height: 1; }
+    .has-name { font-size: 0.92rem; font-weight: 700; color: #1a202c; line-height: 1.2; }
+    .has-votes { font-size: 0.78rem; color: var(--muted); }
+    .has-col .has-none { display: block; color: var(--muted); font-size: 0.88rem; }
+    .has-note { color: var(--muted); font-size: 0.82rem; margin-top: 8px; line-height: 1.4; }
+    @media (max-width: 380px) { .has-col ul { padding: 4px 8px; } .has-col li { gap: 0 6px; } .has-name { font-size: 0.86rem; } }
     .list-explain { display: block; margin-top: 4px; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
     .bath-list li.list-note { color: var(--muted); cursor: default; }
     .bath-list li.list-action { border: none; background: none; padding: 0; }
@@ -1541,16 +1558,16 @@
           whyPlaceholder: 'Por ejemplo: no había papel y el suelo estaba mojado.',
           whyPrivate: '🌍 Se publicará con tu nombre de pila cuando el equipo apruebe la valoración. No pongas datos personales, insultos ni acusaciones.',
           whyMissing: 'Explica por qué le das esta nota',
-          byCriteria: 'Nota por apartados',
-          extrasSeen: 'Lo que dice la gente',
+          general: 'Aspecto general',
+          hasYes: 'Sí tiene', hasNo: 'No tiene', hasNothing: 'Nada por ahora',
+          hasNote: 'Según lo que ha respondido la gente.', noData: names => 'Aún sin respuestas: ' + names + '.',
+          niceScore: v => v + ' de 5',
+          rateAsk: '¿Quieres puntuarlo?', rateAskSub: 'La nota de arriba es la de los demás. Falta la tuya.', rateFirstSub: 'Nadie lo ha puntuado todavía. Sé la primera persona.',
+          rateOpen: '⭐ Poner mi nota', rateJump: '⭐ Puntuar', rateYours: 'Tu nota', rateYoursSub: name => 'Para el baño de ' + name,
           scoreWords: ['Muy malo', 'Malo', 'Normal', 'Bueno', 'Muy bueno', 'Excelente'],
           critShort: { smell: 'Olor', toilet: 'Limpieza WC', floor: 'Limpieza suelo', nice: 'Bonito' },
           extrasShort: { has_paper: 'Papel', has_soap: 'Jabón', has_brush: 'Escobilla', has_hygiene_products: 'Compresas', has_air_freshener: 'Ambientador', has_hand_dryer: 'Secamanos', has_lock: 'Pestillo', has_baby_changer: 'Cambiador', is_accessible: 'Accesible' },
-          sizeShort: ['Pequeño', 'Mediano', 'Grande'],
-          countShort: v => ['1 inodoro', '2 inodoros', '3 o más inodoros'][v - 1],
-          genderShort: ['Mejor el de mujeres', 'Mujeres y hombres igual', 'Mejor el de hombres'],
           best: 'Lo mejor', worst: 'A mejorar',
-          hasSays: (name, yes, n) => name + ': ' + yes + ' de ' + n + (n === 1 ? ' persona dice que sí' : ' personas dicen que sí'),
           votes: (y, n) => y + ' de ' + n,
           sending: 'Enviando…',
           thanks: '¡Gracias! Revisaremos tu valoración antes de publicarla.',
@@ -1719,16 +1736,16 @@
           whyPlaceholder: 'For example: there was no paper and the floor was wet.',
           whyPrivate: "🌍 It will be published with your first name once the team approves the rating. Don't include personal data, insults or accusations.",
           whyMissing: 'Explain why you give this score',
-          byCriteria: 'Score by item',
-          extrasSeen: 'What people say',
+          general: 'General look',
+          hasYes: 'Has', hasNo: 'Doesn’t have', hasNothing: 'Nothing so far',
+          hasNote: 'Based on what people answered.', noData: names => 'No answers yet: ' + names + '.',
+          niceScore: v => v + ' out of 5',
+          rateAsk: 'Want to rate it?', rateAskSub: 'The score above is from other people. Yours is missing.', rateFirstSub: 'Nobody has rated it yet. Be the first.',
+          rateOpen: '⭐ Give my score', rateJump: '⭐ Rate', rateYours: 'Your score', rateYoursSub: name => 'For the bathroom at ' + name,
           scoreWords: ['Very bad', 'Bad', 'OK', 'Good', 'Very good', 'Excellent'],
           critShort: { smell: 'Smell', toilet: 'Toilet cleanliness', floor: 'Floor cleanliness', nice: 'Nice' },
           extrasShort: { has_paper: 'Paper', has_soap: 'Soap', has_brush: 'Brush', has_hygiene_products: 'Pads', has_air_freshener: 'Air freshener', has_hand_dryer: 'Hand dryer', has_lock: 'Lock', has_baby_changer: 'Baby changer', is_accessible: 'Accessible' },
-          sizeShort: ['Small', 'Medium', 'Large'],
-          countShort: v => ['1 toilet', '2 toilets', '3+ toilets'][v - 1],
-          genderShort: ["Women's is better", "Women's and men's alike", "Men's is better"],
           best: 'Best', worst: 'Could be better',
-          hasSays: (name, yes, n) => name + ': ' + yes + ' of ' + n + (n === 1 ? ' person says yes' : ' people say yes'),
           votes: (y, n) => y + ' of ' + n,
           sending: 'Sending…',
           thanks: "Thanks! We'll review your rating before publishing it.",
@@ -1881,6 +1898,7 @@
       let nearPlaces = { key: null, state: 'idle', items: [] };   // after 'Valora baños existentes': list every bathroom under the map
       // 1-5 items and how much each one weighs in the score (same as public.rating_value in Supabase).
       const CRITERIA = ['smell', 'toilet', 'floor', 'nice'];
+      const GENERAL = ['smell', 'toilet', 'floor'];   // shown as "Aspecto general" on the card
       const WEIGHTS = { smell: 3, toilet: 3, floor: 2, nice: 1 };
       // Bathroom size (room_size 1-3): small takes a little off, medium nothing, large adds a little.
       const SIZE_ADJUST = { 1: -0.2, 2: 0, 3: 0.2 };
@@ -2251,32 +2269,65 @@
         return Math.round(Math.max(1, Math.min(5, avg + bonus)) + 1e-9);
       }
 
-      // Rating controls for one bathroom: log-in button, 1-5 buttons, or "already rated".
+      // Your own rating, in its own card: "¿Quieres puntuarlo?" with a big button that opens the empty form.
+      // The form is already open when nobody has rated the place yet or after "Valora baños existentes".
+      let rateOpenId = null;   // bathroom whose form was opened with the button
       function ratingBlock(b) {
         const t = T();
-        const box = el('div', 'detail-rate');
+        const card = el('div', 'rate-card');
+        const head = el('div', 'rate-card-head');
+        const title = el('div', 'rate-card-title');
+        title.tabIndex = -1;
+        const sub = el('div', 'rate-card-sub');
+        const box = el('div', 'rate-card-body');
         const msg = el('div', 'rate-msg');
-        if (!canRate()) {
-          const btn = el('button', 'rate-login', t.loginToRate);
-          btn.type = 'button';
-          btn.addEventListener('click', () => window.poodiesAuth.open());
-          box.appendChild(btn);
-        } else if (rated(b.id) && isGuest()) {
+        head.append(title, sub);
+        card.append(head, box);
+        const setHead = (a, c) => { title.textContent = a; sub.textContent = c; };
+        if (rated(b.id)) {
+          setHead(t.rateYours, t.rateYoursSub(b.name));
           msg.textContent = t.already;
-        } else if (rated(b.id)) {
-          msg.textContent = t.already;
-          const edit = el('button', 'my-edit edit-mine', t.editMine);
-          edit.type = 'button';
-          edit.addEventListener('click', () => openMyRatings(b.id));
-          box.append(msg, edit);
-          return box;
-        } else {
-          const guest = isGuest() ? guestBox() : null;
-          if (guest) box.appendChild(guest);
-          box.appendChild(buildRateForm(t.send, (answers, form, sendBtn) => sendRating(b, answers, form, sendBtn, msg, guest)));
+          box.appendChild(msg);
+          if (!isGuest()) {
+            const edit = el('button', 'my-edit edit-mine', t.editMine);
+            edit.type = 'button';
+            edit.addEventListener('click', () => openMyRatings(b.id));
+            box.appendChild(edit);
+          }
+          return card;
         }
-        box.appendChild(msg);
-        return box;
+        const openForm = () => {
+          setHead(t.rateYours, t.rateYoursSub(b.name));
+          box.innerHTML = '';
+          if (!canRate()) {
+            const btn = el('button', 'rate-login', t.loginToRate);
+            btn.type = 'button';
+            btn.addEventListener('click', () => window.poodiesAuth.open());
+            box.appendChild(btn);
+          } else {
+            const guest = isGuest() ? guestBox() : null;
+            if (guest) box.appendChild(guest);
+            box.appendChild(buildRateForm(t.send, (answers, form, sendBtn) => sendRating(b, answers, form, sendBtn, msg, guest)));
+          }
+          box.appendChild(msg);
+        };
+        // Opens the form if needed and brings it into view (also used by the "Puntuar" button at the top).
+        card.start = () => {
+          if (rateOpenId !== b.id && box.querySelector('.rate-open')) { rateOpenId = b.id; openForm(); }
+          title.focus({ preventScroll: true });
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        if (!b.ratings_count || rateMode || rateOpenId === b.id) {
+          openForm();
+          if (!b.ratings_count) setHead(t.rateAsk, t.rateFirstSub);
+        } else {
+          setHead(t.rateAsk, t.rateAskSub);
+          const open = el('button', 'rate-open', t.rateOpen);
+          open.type = 'button';
+          open.addEventListener('click', card.start);
+          box.appendChild(open);
+        }
+        return card;
       }
 
       const CRIT_ICONS = { smell: '👃', toilet: '🚽', floor: '🧽', nice: '✨' };
@@ -2296,7 +2347,7 @@
       function detailBadges(b) { return []; }
 
       // Tapping a bathroom shows only that bathroom under the map: big score with stars, place info,
-      // directions, a tile per rated item, what people say as icons, and the rating controls.
+      // directions, general look, what it has and doesn't have, and a separate card for your own rating.
       function renderDetail() {
         const t = T();
         detailEl.innerHTML = '';
@@ -2339,11 +2390,19 @@
         close.type = 'button';
         close.addEventListener('click', () => select(null));
         actions.appendChild(close);
+        // Straight to your own rating, which is further down.
+        const rate = b.pending ? null : ratingBlock(b);
+        if (rate && !rated(b.id)) {
+          const jump = el('button', 'rate-jump', t.rateJump);
+          jump.type = 'button';
+          jump.addEventListener('click', rate.start);
+          actions.insertBefore(jump, close);
+        }
         detailEl.appendChild(actions);
 
-        const scored = CRITERIA.filter(k => b['avg_' + k] != null);
+        const scored = GENERAL.filter(k => b['avg_' + k] != null);
         if (scored.length) {
-          detailEl.appendChild(el('div', 'detail-sub', t.byCriteria));
+          detailEl.appendChild(el('div', 'detail-sub', t.general));
           const grid = el('div', 'crit-grid');
           scored.forEach(k => {
             const v = Number(b['avg_' + k]);
@@ -2351,8 +2410,8 @@
             tile.title = t.criteria[k];
             tile.setAttribute('aria-label', t.criteria[k] + ': ' + t.num(String(v)) + ' ' + t.outOf);
             tile.appendChild(el('span', 'crit-icon', CRIT_ICONS[k]));
-            tile.appendChild(el('span', 'crit-name', t.critShort[k]));
             tile.appendChild(el('span', 'crit-num ' + tone(v), t.num(String(Math.round(v * 10) / 10))));
+            tile.appendChild(el('span', 'crit-name', t.critShort[k]));
             const bar = el('span', 'crit-bar');
             const fill = el('span', tone(v));
             fill.style.width = (v / 5 * 100) + '%';
@@ -2372,33 +2431,41 @@
           }
         }
 
-        const seen = Object.keys(MUST_HAVE).concat(EXTRAS).filter(k => b[EXTRA_COLS[k] + '_answers'] > 0);
-        if (seen.length || b.toilet_count || b.gender_diff || b.room_size) {
-          detailEl.appendChild(el('div', 'detail-sub', t.extrasSeen));
-          const facts = el('div', 'fact-row');
-          if (b.room_size) facts.appendChild(el('span', 'fact', '📐 ' + t.sizeShort[b.room_size - 1]));
-          if (b.toilet_count) facts.appendChild(el('span', 'fact', '🚽 ' + t.countShort(b.toilet_count)));
-          if (b.gender_diff) facts.appendChild(el('span', 'fact', '🚻 ' + t.genderShort[b.gender_diff - 1]));
-          if (facts.children.length) detailEl.appendChild(facts);
-          if (seen.length) {
-            const grid = el('div', 'has-grid');
-            // What most people found first, then what they missed.
-            seen.map(k => ({ k, yes: b[EXTRA_COLS[k] + '_yes'], n: b[EXTRA_COLS[k] + '_answers'] }))
-              .sort((x, y) => (y.yes * 2 >= y.n) - (x.yes * 2 >= x.n))
-              .forEach(({ k, yes, n }) => {
-                const ok = yes * 2 >= n;
-                const tile = el('div', 'has-tile ' + (ok ? 'yes' : 'no'));
-                tile.title = t.extras[k];
-                tile.setAttribute('role', 'img');
-                tile.setAttribute('aria-label', t.hasSays(t.extras[k], yes, n));
-                tile.appendChild(el('span', 'has-mark', ok ? '✓' : '✗'));
-                tile.appendChild(el('span', 'has-icon', EXTRA_ICONS[k]));
-                tile.appendChild(el('span', 'has-name', t.extrasShort[k]));
-                tile.appendChild(el('span', 'has-votes', yes + '/' + n + ' 👤'));
-                grid.appendChild(tile);
-              });
-            detailEl.appendChild(grid);
-          }
+        // Two columns, a smiling and a sad face: what at least half of the people found, and what they didn't.
+        // "Bonito" goes under the smile, only when its average is good. Size, number of toilets and women's vs men's
+        // are asked in the form but not shown here.
+        // Items nobody has answered go in neither column, only in the note below.
+        const items = Object.keys(MUST_HAVE).concat(EXTRAS).map(k => ({ k, yes: b[EXTRA_COLS[k] + '_yes'], n: b[EXTRA_COLS[k] + '_answers'] || 0 }));
+        const seen = items.filter(x => x.n > 0);
+        const nice = b.avg_nice >= 3.5;
+        if (seen.length || nice) {
+          const cols = el('div', 'has-cols');
+          [true, false].forEach(has => {
+            const col = el('section', 'has-col ' + (has ? 'yes' : 'no'));
+            const face = el('h3', null, has ? '😊' : '😞');
+            face.setAttribute('aria-label', has ? t.hasYes : t.hasNo);
+            face.title = has ? t.hasYes : t.hasNo;
+            col.appendChild(face);
+            const list = el('ul');
+            const addItem = (icon, name, note, title) => {
+              const li = el('li');
+              li.title = title;
+              const pic = el('span', 'has-icon', icon);
+              pic.setAttribute('aria-hidden', 'true');
+              li.append(pic, el('span', 'has-name', name), el('span', 'has-votes', note));
+              list.appendChild(li);
+            };
+            if (has && nice) addItem(CRIT_ICONS.nice, t.critShort.nice, t.niceScore(t.num(String(Math.round(b.avg_nice * 10) / 10))), t.criteria.nice);
+            // Each column counts the people who agree with it.
+            seen.filter(x => (x.yes * 2 >= x.n) === has)
+              .forEach(({ k, yes, n }) => addItem(EXTRA_ICONS[k], t.extrasShort[k], t.votes(has ? yes : n - yes, n), t.extras[k]));
+            if (!list.children.length) list.appendChild(el('li', 'has-none', t.hasNothing));
+            col.appendChild(list);
+            cols.appendChild(col);
+          });
+          detailEl.appendChild(cols);
+          const unknown = items.filter(x => !x.n).map(x => t.extrasShort[x.k]);
+          detailEl.appendChild(el('div', 'has-note', t.hasNote + (unknown.length ? ' ' + t.noData(unknown.join(', ')) : '')));
         }
         if (b.pending) { detailEl.appendChild(el('div', 'pending-note', t.pending)); return; }
         if (b.ratings_count) {
@@ -2413,7 +2480,7 @@
         const info = el('div', 'review-info');
         info.append(t.reviewInfo[0], link(t.reviewInfo[1], legalHref('reviews')));
         detailEl.appendChild(info);
-        detailEl.appendChild(ratingBlock(b));
+        detailEl.appendChild(rate);
         const legal = el('div', 'detail-legal');
         [['reportBtn', 'report'], ['replyBtn', 'reply']].forEach(([k, kind]) => {
           const btn = el('button', null, t[k]);
@@ -2575,6 +2642,7 @@
 
       function select(b) {
         if (b && adding) closeAdd();
+        if (!b || b.id !== rateOpenId) rateOpenId = null;
         selected = b;
         renderMarkers();
         renderList();
@@ -2606,6 +2674,8 @@
           markRated(b.id);
           form.remove();
           if (guest) guest.remove();
+          detailEl.querySelectorAll('.rate-jump').forEach(x => x.remove());
+          rateOpenId = null;
           msg.textContent = error ? t.already : window.poodiesAuth.isAdmin ? t.thanksAdmin : t.thanks;
           if (!error && window.poodiesAuth.isAdmin) loadBathrooms();
           const after = afterRate(b);
