@@ -164,19 +164,18 @@
       margin-bottom: 16px;
       color: #1a202c;
     }
-    /* The subtitle is a button: to the map, asking for the location */
-    .near-btn { background: none; border: none; padding: 4px 0; font: inherit; font-weight: 700; line-height: 1.5; color: #4a5568; text-align: inherit; cursor: pointer; }
+    /* The first line of the dark banner is a button: to the map, asking for the location */
+    .near-btn { background: none; border: none; padding: 4px 0; font: inherit; font-size: 1.1rem; font-weight: 700; line-height: 1.5; color: #fff; text-align: inherit; cursor: pointer; }
     .near-btn .near-text { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-    .near-btn:hover { color: #1a202c; }
-    /* "Add your say" banner and, right under it, the shortcuts that filter the map */
+    .near-btn:hover .near-text { text-decoration-color: #fff; }
+    /* Dark banner (bathrooms near you + "Add your say") and, right under it, the shortcuts that filter the map */
     .opinion-cta {
       display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 640px; margin: 16px auto 0; padding: 18px;
-      background: var(--header-bg); color: #fff; border-radius: 16px; text-align: center; text-decoration: none;
+      background: var(--header-bg); color: #fff; border-radius: 16px; text-align: center;
       box-shadow: 0 6px 18px rgba(26,35,50,0.22);
     }
-    .opinion-cta .opinion-text { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
-    .opinion-cta .opinion-btn { background: #fbbc04; color: #1a2332; font-weight: 800; font-size: 1.05rem; padding: 10px 22px; border-radius: 999px; }
-    .opinion-cta:hover .opinion-btn { background: #ffce3a; }
+    .opinion-cta .opinion-btn { background: #fbbc04; color: #1a2332; font-weight: 800; font-size: 1.05rem; padding: 10px 22px; border-radius: 999px; text-decoration: none; }
+    .opinion-cta .opinion-btn:hover { background: #ffce3a; }
     .need-links { display: grid; gap: 10px; max-width: 640px; margin: 12px auto 0; }
     .need-btn {
       display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; font: inherit; text-align: left; cursor: pointer;
@@ -187,7 +186,7 @@
     .need-btn .need-icon { flex: none; font-size: 1.6rem; line-height: 1; }
     .need-btn strong { display: block; font-size: 0.98rem; line-height: 1.3; }
     .need-btn .need-go { display: block; margin-top: 2px; font-size: 0.88rem; color: #2f7376; font-weight: 600; text-decoration: underline; }
-    .near-btn:focus-visible, .opinion-cta:focus-visible, .need-btn:focus-visible, .need-clear:focus-visible { outline: 3px solid #fbbc04; outline-offset: 2px; }
+    .near-btn:focus-visible, .opinion-btn:focus-visible, .need-btn:focus-visible, .need-clear:focus-visible { outline: 3px solid #fbbc04; outline-offset: 2px; }
     .need-clear { display: block; margin-top: 8px; background: #fff; color: #2f7376; border: 2px solid var(--teal); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .scale-hint { margin-top: 6px; font-size: 0.95rem; font-weight: 600; color: #4a5568; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .scale-hint .stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: 2px; line-height: 1; }
@@ -289,7 +288,6 @@
     .auth-dialog p.auth-legal a { color: var(--teal); }
     .hidden { display: none; }
     .hero.hero-intro { padding-bottom: 10px; }
-    .hero.hero-intro p.sub { margin-bottom: 0; }
     .signup { text-align: center; padding: 10px 0 20px; }
     .signup .cta-form { margin-top: 4px; }
     /* First screen: the map must be visible without scrolling */
@@ -297,7 +295,6 @@
     .first-screen .hero.hero-intro { padding: 0 0 18px; }
     .first-screen .big-logo-img { width: min(70%, 320px); margin: 0 auto 16px; }
     .first-screen .hero .tagline { font-size: clamp(1.5rem, 3.4vw, 2.2rem); margin-bottom: 10px; text-wrap: balance; }
-    .first-screen .hero p.sub { font-size: 1.05rem; }
     .first-screen .map-section { padding: 0; }
     .first-screen .map-section h2 { font-size: 1.3rem; margin-bottom: 4px; }
     .first-screen .map-section .map-sub { font-size: 0.95rem; margin-bottom: 12px; }
@@ -309,7 +306,6 @@
       .first-screen > .map-section { grid-column: 2; grid-row: 1; }
       .first-screen .hero { text-align: left; }
       .first-screen .big-logo-img { margin: 0 0 18px; width: min(100%, 340px); }
-      .first-screen .hero p.sub { margin: 0; }
       .first-screen .opinion-cta { align-items: flex-start; text-align: left; margin: 18px 0 0; }
       .first-screen .need-links { margin: 12px 0 0; }
       .first-screen .scale-hint { justify-content: flex-start; margin-top: 12px; }
@@ -324,8 +320,7 @@
       .first-screen .map-section h2 { display: none; }
       .first-screen .map-section .map-sub { display: none; }
       .first-screen #bath-map { height: 58vh; min-height: 260px; margin: 0 14px; }
-      .first-screen .hero .tagline { font-size: min(1.6rem, calc((100vw - 40px) / 19)); white-space: nowrap; letter-spacing: -0.01em; margin-bottom: 6px; }
-      .first-screen .hero p.sub { font-size: 1rem; }
+      .first-screen .hero .tagline { font-size: 1.6rem; letter-spacing: -0.01em; margin-bottom: 6px; }
       /* Location button floats on the map so the map starts right under the intro */
       .first-screen .map-section { position: relative; }
       .first-screen .map-wrap { position: relative; }
@@ -914,10 +909,9 @@
     <div class="lang lang-es">
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
-        <h1 class="tagline">El baño perfecto claro que existe</h1>
-        <p class="sub"><button type="button" class="near-btn"><span aria-hidden="true">📍</span> <span class="near-text">Consulta el estado de los baños cerca de ti, puntuados por la comunidad</span>.</button></p>
+        <h1 class="tagline">Por fin alguien te pregunta por el baño</h1>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Notas del 1 al 5</p>
-        <a class="opinion-cta" href="#valorar"><span class="opinion-text">Por fin alguien te pregunta por el baño.</span><span class="opinion-btn">Añade tu opinión</span></a>
+        <div class="opinion-cta"><button type="button" class="near-btn"><span aria-hidden="true">📍</span> <span class="near-text">Consulta el estado de los baños cerca de ti, puntuados por la comunidad</span>.</button><a class="opinion-btn" href="#valorar">Añade tu opinión</a></div>
         <div class="need-links">
           <button type="button" class="need-btn" data-need="has_baby_changer" aria-pressed="false"><span class="need-icon" aria-hidden="true">👶</span><span><strong>¿Necesitas baño con cambiador de bebés?</strong><span class="need-go">Clica aquí para ver los más cercanos</span></span></button>
           <button type="button" class="need-btn" data-need="is_accessible" aria-pressed="false"><span class="need-icon" aria-hidden="true">♿</span><span><strong>¿Necesitas baño con accesibilidad para silla de ruedas?</strong><span class="need-go">Clica aquí para ver los más cercanos</span></span></button>
@@ -927,10 +921,9 @@
     <div class="lang lang-en hidden">
       <section class="hero hero-intro">
         <img src="poodies-logo.svg" alt="Poodies" class="big-logo-img" />
-        <h2 class="tagline">The perfect bathroom sure exists</h2>
-        <p class="sub"><button type="button" class="near-btn"><span aria-hidden="true">📍</span> <span class="near-text">Check the state of the bathrooms near you, rated by the community</span>.</button></p>
+        <h2 class="tagline">Finally, someone asks you about the bathroom</h2>
         <p class="scale-hint"><span class="stars" aria-hidden="true">★★★★★</span> Scores from 1 to 5</p>
-        <a class="opinion-cta" href="#valorar"><span class="opinion-text">Finally, someone asks you about the bathroom.</span><span class="opinion-btn">Add your say</span></a>
+        <div class="opinion-cta"><button type="button" class="near-btn"><span aria-hidden="true">📍</span> <span class="near-text">Check the state of the bathrooms near you, rated by the community</span>.</button><a class="opinion-btn" href="#valorar">Add your say</a></div>
         <div class="need-links">
           <button type="button" class="need-btn" data-need="has_baby_changer" aria-pressed="false"><span class="need-icon" aria-hidden="true">👶</span><span><strong>Need a bathroom with a baby changing table?</strong><span class="need-go">Click here to see the closest ones</span></span></button>
           <button type="button" class="need-btn" data-need="is_accessible" aria-pressed="false"><span class="need-icon" aria-hidden="true">♿</span><span><strong>Need a wheelchair-accessible bathroom?</strong><span class="need-go">Click here to see the closest ones</span></span></button>
@@ -2971,7 +2964,7 @@
         document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
         locateBtn.click();
       }));
-      // The subtitle: like "Usar mi ubicación", without filters and with no list under the map.
+      // The first line of the dark banner: like "Usar mi ubicación", without filters and with no list under the map.
       document.querySelectorAll('.near-btn').forEach(btn => btn.addEventListener('click', () => {
         if (adding) closeAdd();
         rateMode = false; addListMode = false; mapOnly = true;
@@ -3892,7 +3885,7 @@
       window.addEventListener('hashchange', openShared);
       window.addEventListener('hashchange', followHash);
       // A click, not the hash: it has to work again when #valorar is already in the address.
-      document.querySelectorAll('.opinion-cta').forEach(a => a.addEventListener('click', e => { e.preventDefault(); followHash('#valorar'); }));
+      document.querySelectorAll('.opinion-btn').forEach(a => a.addEventListener('click', e => { e.preventDefault(); followHash('#valorar'); }));
 
       window.onAuthChange = async function (auth) {
         map.closePopup();
